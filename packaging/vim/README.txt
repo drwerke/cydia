@@ -5,7 +5,7 @@ Compiled for this repository, not by the upstream project. Provided as-is, witho
 
 Update of the vim package: terminal only, "huge" features, without scripting languages, :terminal or translations. Common syntax files; no spell files.
 
-Removed from the runtime: translations, spell files, tutors other than English, compiler and macro files,
+Removed from the runtime: translations, spell files, tutors other than English, macro files,
 less common syntax files, help pages about old versions, GUI and other systems.
 
 License: Vim license (see LICENSE); uses the ncurses package.

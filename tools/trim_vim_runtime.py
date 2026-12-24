@@ -39,7 +39,7 @@ def main(top):
         if base not in keep and entry not in ("shared", "modula2", "vim", "README.txt"):
             path = os.path.join(syn, entry)
             shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
-    for d in ("spell", "compiler", "macros", "tools"):
+    for d in ("spell", "macros", "tools"):
         shutil.rmtree(os.path.join(top, d), ignore_errors=True)
     for path in glob.glob(os.path.join(top, "tutor", "*")):
         if os.path.basename(path) not in ("en", "tutor", "tutor1", "tutor2", "tutor.vim", "tutor.tutor", "tutor.tutor.json"):
