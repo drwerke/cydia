@@ -85,6 +85,11 @@ EXPECTED.update({        # editors and tools
     "tmux": ["usr/bin/tmux", "usr/share/doc/tmux/COPYING", "usr/share/doc/tmux/LICENSE.libevent"],
 })
 
+EXPECTED["locale-utf8"] = ["usr/share/locale/UTF-8/LC_" + n for n in (
+    "CTYPE", "COLLATE", "TIME", "NUMERIC", "MONETARY", "MESSAGES/LC_MESSAGES")] + [
+    "usr/share/locale/en_US.UTF-8", "usr/share/locale/it_IT.UTF-8", "etc/profile.d/locale-utf8.sh",
+    "usr/share/doc/locale-utf8/LICENSE.unicode"]
+
 
 def read(*path):
     with open(os.path.join(ROOT, *path), "rb") as f:

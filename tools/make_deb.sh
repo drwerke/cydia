@@ -109,6 +109,7 @@ stage_socat() { stage_net socat "$SOCAT_VERSION" "$SOCAT_SHA256" COPYING COPYING
 . "$ROOT/tools/stage_cli.sh"
 
 . "$(dirname "$0")/stage_editors.sh"
+. "$(dirname "$0")/stage_sys.sh"
 
 
 # The interpreter and the standard library, without headers, Tk programs, tests and python3-config. The .pyc files are
@@ -211,7 +212,7 @@ modes_openssh() {
 }
 
 
-[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat $CLI_PACKAGES vim gawk zip unzip tmux python3 libssl0.9.8 openssl openssh
+[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat $CLI_PACKAGES vim gawk zip unzip tmux python3 libssl0.9.8 openssl openssh locale-utf8
 mkdir -p "$ROOT/debs"
 for name; do
     id=${name//[-.]/_}

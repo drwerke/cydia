@@ -299,6 +299,28 @@ Description: OpenSSL 3.5 libssl and libcrypto for iOS 6 (32-bit)
  1.3. They are installed beside OpenSSL 0.9.8, which they do not replace.
  Compiled for this repository, not by the OpenSSL project.
 
+Package: locale-utf8
+Name: UTF-8 locales
+Version: 17.0.0-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: profile.d, firmware (>= 6.0), firmware (<< 11.0)
+Section: System
+Priority: optional
+Installed-Size: 76
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://github.com/drwerke/cydia
+Filename: debs/locale-utf8_17.0.0-1_iphoneos-arm.deb
+Size: 20690
+MD5sum: 67787ecea064660d79c337ea0e171ec4
+SHA1: 7cb9633ebc0653220da6e6e7e669134f58e11ae8
+SHA256: ed467e3f608c5e14f719630b4e18a0844a4549f18651841973c87dff749599f0
+Depiction: https://drwerke.github.io/cydia/depictions/locale-utf8.html
+Description: UTF-8 for command line programs on iOS 6 (32-bit)
+ Locale files for en_US, it_IT, de_DE, fr_FR, es_ES and UTF-8, so that
+ terminal programs handle accented letters and other characters outside ASCII.
+ Generated from the Unicode Character Database. Apps are not affected.
+
 Package: lua
 Name: Lua
 Version: 5.5.1-1

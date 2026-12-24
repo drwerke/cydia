@@ -1,0 +1,15 @@
+Package: locale-utf8
+Name: UTF-8 locales
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: profile.d, firmware (>= 6.0), firmware (<< 11.0)
+Section: System
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://github.com/drwerke/cydia
+Description: UTF-8 for command line programs on iOS 6 (32-bit)
+ Locale files for en_US, it_IT, de_DE, fr_FR, es_ES and UTF-8, so that
+ terminal programs handle accented letters and other characters outside ASCII.
+ Generated from the Unicode Character Database. Apps are not affected.

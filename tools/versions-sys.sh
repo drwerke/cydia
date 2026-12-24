@@ -1,0 +1,10 @@
+# Pinned inputs of the system tools and data (sourced by tools/build_locale.sh and tools/make_deb.sh).
+
+# UTF-8 locale data, generated from the Unicode Character Database (https://www.unicode.org/Public/)
+UNICODE_VERSION=17.0.0
+UNICODE_DATA_SHA256=2e1efc1dcb59c575eedf5ccae60f95229f706ee6d031835247d843c11d96470c
+UNICODE_EAW_SHA256=ea7ce50f3444a050333448dffef1cadd9325af55cbb764b4a2280faf52170a33
+UNICODE_DERIVED_SHA256=24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08
+UNICODE_PROPLIST_SHA256=130dcddcaadaf071008bdfce1e7743e04fdfbc910886f017d9f9ac931d8c64dd
+UNICODE_LICENSE_SHA256=e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96
+LOCALE_UTF8_REVISION=1
