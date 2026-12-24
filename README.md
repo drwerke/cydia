@@ -34,7 +34,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `unzip` | 6.0-1 | Info-ZIP UnZip with the fixes of Debian |
 | `tmux` | 3.8a-1 | tmux, with libevent inside |
 | `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
-| `io.github.drwerke.openterminal` | 0.1.0 | [OpenTerminal](https://github.com/drwerke/openterminal), terminal emulator (early version: the interface has not been tried by hand yet) |
+| `io.github.drwerke.openterminal` | 0.1.1 | [OpenTerminal](https://github.com/drwerke/openterminal), terminal emulator (early version: the interface has not been tried by hand yet) |
 | `openssl` | 3.5.10-1 | The `openssl` 3.5 command and headers, using `libssl3` |
 | `libssl0.9.8` | 0.9.8zg-14 | The 0.9.8 libraries of saurik, unchanged |
 | `openssh` | 10.6p2-1 | OpenSSH server and client, using `libssl3`; read [openssh](#openssh) before installing |
@@ -75,8 +75,7 @@ Checked on a PC only:
 - install, upgrade, downgrade and removal with dpkg in temporary folders, with and without the `openssl` 0.9.8
   package (`tests/test_dpkg.py`).
 
-Upgrading `openssl` and `openssh` was tried with dpkg on a PC only; their programs were tried on the iPhone 3GS from a
-temporary folder. See their sections.
+`openssl` and `openssh` were upgraded with Cydia on the iPhone 3GS. See their sections.
 
 Never tried: PHP, SWORD, other devices and iOS versions. `tests/device/` has the tests to run on a device.
 
@@ -135,8 +134,8 @@ libraries are taken over before anything of the old package is removed.
   minimum, old algorithms need `-provider legacy`. A program that opens `libssl.dylib` by that name gets 3.x.
 - Back: `apt-get install openssl=0.9.8zg-13` (with the saurik source); `libssl0.9.8` stays installed.
 
-The 3.5 command was tried on an iPhone 3GS from a temporary folder (`tests/device/openssl-cmd.sh`). The upgrade was
-checked on a PC only: `tests/test_openssl_split.py` (dpkg and apt in temporary folders, interrupted runs, downgrade,
+The 3.5 command was tried on an iPhone 3GS from a temporary folder (`tests/device/openssl-cmd.sh`). Then the package
+was upgraded there with Cydia. Checked on a PC: `tests/test_openssl_split.py` (dpkg and apt in temporary folders, interrupted runs, downgrade,
 removal). To try the iOS command on a device
 without installing anything: `tools/build_openssl.sh ios-cmd`, `tools/build_device_openssl.sh`, copy
 `work/device-openssl/` and run `sh openssl-cmd.sh` there.
@@ -259,8 +258,7 @@ dpkg-deb -x python3_3.15.3-1_iphoneos-arm.deb /var/tmp/py && PYTHONHOME=/var/tmp
 It upgrades `openssh` 6.7p1-13 of apt.saurik.com, with the same file paths, and adds `/usr/libexec/sshd-session` and
 `sshd-auth`. SSH may be the only way into a device: keep another one before installing.
 
-On an iPhone 3GS with iOS 6.1.6 the new server and client were tried beside the old ones, on another port, with a key.
-The upgrade itself and a login with a password were tried on a PC only.
+Upgraded from 6.7p1-13 with Cydia on an iPhone 3GS with iOS 6.1.6: logins with a password and with a key work.
 
 - Before any file is replaced, `preinst` checks the existing `sshd_config` with the new `sshd` and does one login on
   127.0.0.1 with temporary keys; if either fails, the installation stops.

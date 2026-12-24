@@ -150,20 +150,20 @@ Description: Git for iOS 6 (32-bit)
 
 Package: io.github.drwerke.openterminal
 Name: OpenTerminal
-Version: 0.1.0
+Version: 0.1.1
 Architecture: iphoneos-arm
 Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses, bash
 Section: Terminal_Support
 Priority: optional
-Installed-Size: 641
+Installed-Size: 648
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Author: drwerke
 Homepage: https://github.com/drwerke/openterminal
-Filename: debs/io.github.drwerke.openterminal_0.1.0_iphoneos-arm.deb
-Size: 354242
-MD5sum: 5357a4651fce4e48dcb3c4ecad743be2
-SHA1: 5a2d3ec4338c02e0a682b00d33e56a61c1bc0cee
-SHA256: 3e4948e82f7b7b3b1426afdf993a14a5156572dc969855f5647228056e83dc7a
+Filename: debs/io.github.drwerke.openterminal_0.1.1_iphoneos-arm.deb
+Size: 362102
+MD5sum: e2a60d81cd1919c448b9177d2ae0e07f
+SHA1: 94411a0d8db2933126bd5506fddde3be2ebf53e2
+SHA256: 015ee2ccef48b7ab198c2d5d9a3beeae9eeb0fcb9207bf62f042a8479d368dd6
 Depiction: https://drwerke.github.io/cydia/depictions/io.github.drwerke.openterminal.html
 Description: terminal emulator for jailbroken iOS 6
  Tabs, extra key bar, scrollback, copy and paste, color themes. Runs your shell

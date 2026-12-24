@@ -6,16 +6,16 @@ Codename: ios
 Architectures: iphoneos-arm
 Components: main
 Description: Cydia repository with up-to-date command line tools and a terminal app for iOS 6 (32-bit). Provided as-is, without warranty.
-Date: Thu, 24 Dec 2026 21:38:00 GMT
+Date: Thu, 24 Dec 2026 21:47:24 GMT
 MD5Sum:
- 3234ad7ae2c2fabb131d325b8ab1c924 25444 Packages
- dc8fa4e87521e2b51ee32acc97bd1d17 6839 Packages.gz
- 677f64e7ed4c6edde003902e27af09a4 6454 Packages.bz2
+ ec1c51590ea41e3ff1f29118588a17e7 25444 Packages
+ cf8cd44ef7920f31c36712569cd43e68 6836 Packages.gz
+ 020150105bae8abb132f8343822fe34d 6438 Packages.bz2
 SHA1:
- 7be1b9220eefa97e66e3dff3cc662e406462b229 25444 Packages
- 7961d0508b608244482b05f78fd13e07ffdd1eee 6839 Packages.gz
- 2d16e9eef17d629c38f3bd24c9288075fbef355f 6454 Packages.bz2
+ e31bcacb75e1020c36df9eb2b98488c9a7c3227d 25444 Packages
+ b1fc927cbbbf5bd101b718032dc6a90aee411c43 6836 Packages.gz
+ e025133c8f55f46cab557db0d0e2c557f590f4ec 6438 Packages.bz2
 SHA256:
- b7ce992de4d393d5f5b2c588122d910d60dc0caf880a78f506b54b66b4714ef1 25444 Packages
- cb535a9b99c1e75386235968152477e1427403ea4c80dca3af7ac15d37c06647 6839 Packages.gz
- eebbc866437bf7f59af2bc8b3bb7da93d533e21db3df17c2cffec8b558d3101f 6454 Packages.bz2
+ 73342c721e8429f120cb66cd62e7b32778b681a1f473d81006d2fb45973da6be 25444 Packages
+ c8f5fd9af971f580b3111b888791aabea5681c9b962e4fc9bee9b36599137656 6836 Packages.gz
+ 0e3467b044bebfa05d346f792a5366480d630740a18363e4aebbe0ca1f7ead98 6438 Packages.bz2
