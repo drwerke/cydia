@@ -1,0 +1,112 @@
+version 3.5.10 / 3.5.10
+random ok
+digest-MD5 fef7ca96e1d719dc1d9102e3076dbc8d
+digest-SHA1 fc7b7456299cc65d91eb2c8c13c33b79
+digest-SHA224 66264f755d2105e8360134a429058e4d
+digest-SHA256 c99f92cc425d75796c9f0de03385888b
+digest-SHA384 36b0ebcde06387121e108318f3f4aff6
+digest-SHA512 f9d45690b7f7ce89ac4c5780ae0d21aa
+digest-SHA3-256 3f4e3eb4ee68d4d9258d3b497d848839
+digest-SHA3-512 3fa135ecf3753522e79f6f1344e1f944
+digest-RIPEMD160 32129adc13f82c4fc86b11a105f83fed
+digest-BLAKE2B512 fa12620ed997db91931b05266ee69bbf
+digest-SM3 577d583c3087702b940f17e8873f1b77
+hmac ok
+hmac-sha256 6751b7341c7d7f3dc6fd38ead4be7995
+pbkdf2 ok
+pbkdf2-sha256 6906ff82bf78be90f057929c97c8db8d
+scrypt ok
+scrypt ba1854fcfd44c14936aa81cf9b428e9f
+hkdf ok
+hkdf-sha384 56f0a54da264bbc3412cff554f035938
+cipher-AES-128-ECB b38c395c3a01e303ff586f9f7eec26fb
+decrypt-AES-128-ECB ok
+cipher-AES-128-CBC 9de40d06d5e480a430be59d504be6322
+decrypt-AES-128-CBC ok
+cipher-AES-256-CBC c9f93d6d6053b413c14be84ae6f9ac56
+decrypt-AES-256-CBC ok
+cipher-AES-128-CTR cdf10dad6eaf0ccc6a082f7fc329d33c
+decrypt-AES-128-CTR ok
+cipher-AES-256-CTR 141761c561226d26b1ecd152816d7fc2
+decrypt-AES-256-CTR ok
+cipher-AES-128-CFB 8c40a96b476c1e5d7c1cdf6bc4ce5f3a
+decrypt-AES-128-CFB ok
+cipher-AES-128-OFB 594b5b1a7cb314abd16d016367ccf14c
+decrypt-AES-128-OFB ok
+cipher-AES-128-GCM 9c9a0efc616a56f15a6d8067fd83e52e
+decrypt-AES-128-GCM ok
+cipher-AES-256-GCM ec731b371486dd90f7d80588ec6cb6ce
+decrypt-AES-256-GCM ok
+cipher-AES-128-CCM 6d07e5de7528271abcf1b717ad3d354c
+decrypt-AES-128-CCM ok
+cipher-AES-128-OCB e8bcd7af6f3cbc4ee1f61597c36486f3
+decrypt-AES-128-OCB ok
+cipher-AES-256-XTS 83b6efeffee5dea90cbc4335afe05b30
+decrypt-AES-256-XTS ok
+cipher-ChaCha20-Poly1305 48840de5aee643538404b1d962aa3621
+decrypt-ChaCha20-Poly1305 ok
+cipher-CAMELLIA-128-CBC 75ef0cdfa3802bedffb15e02e3f5446b
+decrypt-CAMELLIA-128-CBC ok
+cipher-CAMELLIA-256-CTR 2aaa65cff2559507aa1795f3be15f359
+decrypt-CAMELLIA-256-CTR ok
+cipher-ARIA-128-CBC 75bd82c91e6276cfa506fd38b7bf4a67
+decrypt-ARIA-128-CBC ok
+cipher-SM4-CBC 6c80b1e6009d6d60a24748d82c3d5d7f
+decrypt-SM4-CBC ok
+cipher-DES-EDE3-CBC 7d3feea8435be3cd0d19afb16bdd1267
+decrypt-DES-EDE3-CBC ok
+legacy-provider-built-in ok
+cipher-DES-CBC 81a3632079a8af5ea4ad0cd317607a55
+decrypt-DES-CBC ok
+cipher-BF-CBC b5cfd6b1116bcaa334fbf9f893d87bf9
+decrypt-BF-CBC ok
+cipher-RC4 7109a6143ef8fbe50d6cf70a3f70ba52
+decrypt-RC4 ok
+cipher-CAST5-CBC 21a4eb1cbe270ec3f9b3db1a83c09be5
+decrypt-CAST5-CBC ok
+cipher-IDEA-CBC 1e2683f8988b37c1a28713677d142032
+decrypt-IDEA-CBC ok
+cipher-SEED-CBC 09cbb632c9d0dc42dd1cd500a1408d54
+decrypt-SEED-CBC ok
+rsa-oaep ok
+sign-RSA-2048-SHA256 a8cf4cc2d60887c995f48ad8447d4a59
+verify-RSA-2048-SHA256 ok
+sign-DSA-2048-SHA256 96d4f910720fab390a9d80063790bcd8
+verify-DSA-2048-SHA256 ok
+sign-ECDSA-P256 df5ec2c8f37a04abbd3009851c1d3fe0
+verify-ECDSA-P256 ok
+sign-ECDSA-P384 15a8cf1a8589b6909136012b73e89eb3
+verify-ECDSA-P384 ok
+sign-Ed25519 8c35b12012082c746c5a677991c8e736
+verify-Ed25519 ok
+sign-Ed448 3749aa47f9bd783cbb5d410925a8d926
+verify-Ed448 ok
+sign-ML-DSA-65 94f347e40f8d1ce38668beb00dc8b4df
+verify-ML-DSA-65 ok
+exchange-X25519 bf39d01926468872fd1ac4c89ae35007
+exchange-X448 9b8e07da27fa6b563c3e35647a49c017
+exchange-ECDH-P256 e9e4843318e9cc0d8a0e697e11d60a87
+exchange-ECDH-P384 f3bbc3df63cd497b2434645d2a1d7b21
+exchange-DH-2048 26682f90f1d4e4aa76a1198f0eff2f1f
+kem-ML-KEM-768 ok
+kem-ML-KEM-768-ciphertext 6686b656f06bf065f4158dda9b8945d7
+pkcs12 ok
+cms-sign-verify ok
+tls-default ok TLSv1.3 TLS_AES_256_GCM_SHA384
+tls-13-aes128-x25519 ok TLSv1.3 TLS_AES_128_GCM_SHA256
+tls-13-aes256-p256 ok TLSv1.3 TLS_AES_256_GCM_SHA384
+tls-13-chacha-p384 ok TLSv1.3 TLS_CHACHA20_POLY1305_SHA256
+tls-13-mlkem ok TLSv1.3 TLS_AES_256_GCM_SHA384
+tls-12-ecdhe-aes128gcm ok TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256
+tls-12-ecdhe-chacha ok TLSv1.2 ECDHE-RSA-CHACHA20-POLY1305
+tls-12-ecdhe-aes256cbc ok TLSv1.2 ECDHE-RSA-AES256-SHA384
+tls-12-dhe-aes256gcm ok TLSv1.2 DHE-RSA-AES256-GCM-SHA384
+tls-12-rsa-aes128sha ok TLSv1.2 AES128-SHA
+tls-expired ok refused: certificate has expired
+tls-wrong-name ok refused: hostname mismatch
+tls-tls11-not-built ok refused: protocol
+tls-tls10-not-built ok refused: protocol
+tls-threads ok
+default-certificates 113
+default-store ok
+ssltest3: 0 failures
