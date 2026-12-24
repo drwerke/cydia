@@ -14,7 +14,7 @@ import os
 import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DESCRIPTION = "Cydia repository with up-to-date command line tools for iOS 6 (32-bit). Provided as-is, without warranty."
+DESCRIPTION = "Cydia repository with up-to-date command line tools and a terminal app for iOS 6 (32-bit). Provided as-is, without warranty."
 INDEXES = ("Packages", "Packages.gz", "Packages.bz2")
 
 

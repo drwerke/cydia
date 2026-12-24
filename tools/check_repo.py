@@ -55,6 +55,11 @@ EXPECTED = {
 EXPECTED.update({n: ["usr/bin/" + p for p in progs.split()] + ["usr/share/doc/%s/README.txt" % n] for n, progs in (
     ("jq", "jq"), ("tree", "tree"), ("lua", "lua luac"), ("iperf3", "iperf3"), ("socat", "socat filan procan"))})
 
+# the app, built in its own repository: https://github.com/drwerke/openterminal
+APP = "Applications/OpenTerminal.app/"
+EXPECTED["io.github.drwerke.openterminal"] = [APP + n for n in (
+    "OpenTerminal", "Info.plist", "Icon.png", "DejaVuSansMono.ttf", "LICENSE.txt", "it.lproj/Localizable.strings")]
+
 EXPECTED.update({        # editors and tools
     "vim": ["usr/bin/vim", "usr/bin/vimdiff", "usr/bin/view", "usr/bin/xxd", "usr/share/vim/vimrc", "etc/profile.d/vim.sh",
             "usr/share/vim/vim92/syntax/syntax.vim", "usr/share/doc/vim/LICENSE"],

@@ -34,6 +34,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `unzip` | 6.0-1 | Info-ZIP UnZip with the fixes of Debian |
 | `tmux` | 3.8a-1 | tmux, with libevent inside |
 | `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
+| `io.github.drwerke.openterminal` | 0.1.0 | [OpenTerminal](https://github.com/drwerke/openterminal), terminal emulator (early version: the interface has not been tried by hand yet) |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
