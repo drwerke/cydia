@@ -13,8 +13,8 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `libssl3` | 3.5.10-1 | OpenSSL 3.5 shared libraries, `libssl.3.dylib` and `libcrypto.3.dylib` |
 | `curl` | 8.24.0-2 | curl and libcurl, using `libssl3` (8.24.0-1, with OpenSSL inside, is still in the repository) |
 | `wget` | 1.25.0-1 | GNU Wget, using `libssl3` |
-| `expat` | 2.11.0-1 | Expat XML parser, headers and `xmlwf` (**not yet tried on a device**) |
-| `git` | 2.98.0-1 | Git, using `curl`, `expat` and `libssl3` (**not yet tried on a device**) |
+| `expat` | 2.11.0-1 | Expat XML parser, headers and `xmlwf` |
+| `git` | 2.98.0-1 | Git, using `curl`, `expat` and `libssl3` |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -32,6 +32,8 @@ installed:
   sites; expired, self-signed and wrong name certificates refused; a 3 MB download resumed and identical (wget);
 - git 2.8.1 of apt.saurik.com, a generic `arm` program from 2016 that knows nothing of these packages, reads a
   repository on GitHub through the new libcurl (run from a temporary folder, not installed);
+- `expat` 2.11.0-1 and `git` 2.98.0-1, new installations: `tests/device/git-expat.sh` (commits, merges, gc, fsck, local
+  push, SHA-1 and SHA-256, clone over HTTPS, expired certificate refused);
 - the old `openssl` command still works.
 
 On that device wget 1.16-4 was unpacked but not configured (its `gettext` was missing) when it was upgraded; the
@@ -110,10 +112,10 @@ here.
 
 ## expat and git
 
-Both update the packages of apt.saurik.com (`expat` 2.0.1-3, `git` 2.8.1-5). They have only been compiled and tested
-on a PC: the iOS symbol checks, `tests/test_git.py` with Linux builds of the same sources (HTTPS clone and push,
-certificates, SHA-1 and SHA-256 repositories) and `tests/test_dpkg.py`. Git over `http-push` (WebDAV), over SSH and
-`imap-send` were not tried. `tests/device/git-expat.sh` is the test to run on a device.
+Both update the packages of apt.saurik.com (`expat` 2.0.1-3, `git` 2.8.1-5). Tried on an iPhone 3GS with
+`tests/device/git-expat.sh`, as new installations; the upgrade from the old packages was tried only on a PC
+(`tests/test_dpkg.py`), like push over HTTPS (`tests/test_git.py`). Git over `http-push` (WebDAV), over SSH and
+`imap-send`, and other programs that use expat, were not tried.
 
 - expat: `libexpat.1.dylib` with all the names exported by 2.0.1; randomness only from `/dev/urandom`.
 - git: SHA-1 with collision detection, SHA-256 from `libcrypto.3`. No Rust (still optional in 2.98), translations,
