@@ -1,7 +1,7 @@
 htop @HTOP@ for iOS 6 (32-bit)
 =============================
 
-Compiled for this repository, not by the htop project. Provided as-is, without warranty. Not yet tried on a device.
+Compiled for this repository, not by the htop project. Provided as-is, without warranty. Tried on an iPhone 3GS with iOS 6.1.6 from a temporary folder: it lists the processes and quits.
 
 No disk, battery or GPU meters (the iOS SDK has no IOKit headers). The program is not setuid: as user mobile the CPU
 and memory of other users' processes may show as zero; run it as root to see them all. It is signed with the

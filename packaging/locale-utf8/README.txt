@@ -1,7 +1,7 @@
 UTF-8 locales for iOS 6 (32-bit)
 ================================
 
-Made for this repository. Provided as-is, without warranty. Not yet tried on a device.
+Made for this repository. Provided as-is, without warranty. Tried on an iPhone 3GS with iOS 6.1.6 from a temporary folder (character handling), not installed.
 
 Files for the C library in /usr/share/locale: the folder UTF-8, and en_US.UTF-8, it_IT.UTF-8, de_DE.UTF-8,
 fr_FR.UTF-8 and es_ES.UTF-8 as links to it. They describe the characters (classes, upper and lower case, width on a

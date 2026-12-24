@@ -202,10 +202,10 @@ Installed-Size: 202
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Homepage: https://htop.dev
 Filename: debs/htop_3.5.3-1_iphoneos-arm.deb
-Size: 102008
-MD5sum: 9955cb3e56ddf72c874ccb1c7db6e986
-SHA1: 86c2ab2e02d908e46d10830c81f74cedbde06854
-SHA256: c49a8baee5d41b6de280686c0af1df8bd3c8645ed7b721d987123bea545650a3
+Size: 102046
+MD5sum: 789004aaa4b3948fd7f846a5318b1186
+SHA1: 019e064552420e38d8b115e516487ff37e4b4d1a
+SHA256: 60be00cc006e979e067ec791470770f1c52017e1f8f412fa5d644d6729725bb6
 Depiction: https://drwerke.github.io/cydia/depictions/htop.html
 Description: htop 3.5.3 process viewer for iOS 6 (32-bit)
  Processes, CPU, memory and load in a terminal. No disk, battery or GPU meters.
@@ -354,10 +354,10 @@ Installed-Size: 76
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Homepage: https://github.com/drwerke/cydia
 Filename: debs/locale-utf8_17.0.0-1_iphoneos-arm.deb
-Size: 20690
-MD5sum: 67787ecea064660d79c337ea0e171ec4
-SHA1: 7cb9633ebc0653220da6e6e7e669134f58e11ae8
-SHA256: ed467e3f608c5e14f719630b4e18a0844a4549f18651841973c87dff749599f0
+Size: 20732
+MD5sum: 460f0b45e651da945550d80f9f61aaad
+SHA1: f9550ad33ebe7aeaf2f063490d26f878b2f7141a
+SHA256: dbf9d4c47145d4f671e14527caafd0ef1eee0b045d7a4dc258c6fa0d26d01460
 Depiction: https://drwerke.github.io/cydia/depictions/locale-utf8.html
 Description: UTF-8 for command line programs on iOS 6 (32-bit)
  Locale files for en_US, it_IT, de_DE, fr_FR, es_ES and UTF-8, so that

@@ -33,9 +33,9 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `zip` | 3.0-1 | Info-ZIP zip with the fixes of Debian |
 | `unzip` | 6.0-1 | Info-ZIP UnZip with the fixes of Debian |
 | `tmux` | 3.8a-1 | tmux, with libevent inside |
-| `adv-cmds` | 158-1 | ps, finger, last, locale and more of Apple (not yet tried on a device) |
-| `htop` | 3.5.3-1 | htop process viewer (new, not yet tried on a device) |
-| `locale-utf8` | 17.0.0-1 | UTF-8 locale files for command line programs (new, not yet tried on a device) |
+| `adv-cmds` | 158-1 | ps, finger, last, locale and more of Apple (ps, finger, last, lsvfs tried from a temporary folder) |
+| `htop` | 3.5.3-1 | htop process viewer (new, tried from a temporary folder) |
+| `locale-utf8` | 17.0.0-1 | UTF-8 locale files for command line programs (new, tried from a temporary folder) |
 | `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
 | `fastfetch` | 2.73.1-1 | System information in the terminal, from the [iOS 6 fork](https://github.com/drwerke/fastfetch) |
 | `io.github.drwerke.openterminal` | 0.1.1 | [OpenTerminal](https://github.com/drwerke/openterminal), terminal emulator (early version: the interface has not been tried by hand yet) |
@@ -102,19 +102,19 @@ iOS 6 has no `/usr/share/locale`, so command line programs cannot switch to UTF-
 files the C library reads there (formats of Apple's published Libc-825) from the Unicode Character Database;
 `tools/build_locale.sh` runs it and `tests/test_locale.py` reads the files back. Only character handling changes: the
 other categories are those of the C locale for every language. Login shells get `LANG=en_US.UTF-8` when no language
-is set. Not yet tried on a device.
+is set. Tried on an iPhone 3GS from a temporary folder.
 
 ## htop
 
 `tools/build_htop.sh` builds it with the ncursesw library of saurik. htop was chosen over Apple's `top`: its macOS code
 needs only small changes for iOS 6, while `top` depends on IOKit and on statistics the 32-bit kernel may not give. No
-disk, battery or GPU meters. Not yet tried on a device.
+disk, battery or GPU meters. Tried on an iPhone 3GS from a temporary folder.
 
 ## adv-cmds
 
 `tools/build_adv_cmds.sh` builds the commands of saurik's adv-cmds (`ps`, `finger`, `fingerd`, `last`, `locale`,
-`lsvfs`, `md`, `tabs`) from the sources Apple publishes, with the headers of xnu that the iOS SDK leaves out. Not yet
-tried on a device.
+`lsvfs`, `md`, `tabs`) from the sources Apple publishes, with the headers of xnu that the iOS SDK leaves out. `locale` is rewritten in C because
+the C++ of Apple's does not start on iOS 6.
 
 ## vim, gawk, zip, unzip, tmux
 
