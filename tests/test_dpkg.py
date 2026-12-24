@@ -27,6 +27,8 @@ OTHERS = {
              "1e10da5c5835e319f482d05c8ad9f76a6869b3e52d360231e1958c4ab6edf3d3"),
     "wget": ("https://apt.saurik.com/debs/wget_1.16-4_iphoneos-arm.deb",
              "e35a50a6e4d9be59c46b822062c2aead1fe48512bb2fd4b6c8e646b8de08bd64"),
+    "python": ("https://apt.saurik.com/debs/python_2.5.1-5p_iphoneos-arm.deb",
+               "7f95dcf246248343fd90663f1da32aa3e58ba4ec5f459a39168467c1234f6e95"),
     "expat": ("https://apt.saurik.com/debs/expat_2.0.1-3_iphoneos-arm.deb",
               "9c187fd9bf69e217faec8bcb4f98df32c35c64bd4f9a7e348041e69cc53957b8"),
     "git": ("https://apt.saurik.com/debs/git_2.8.1-5_iphoneos-arm.deb",
@@ -265,13 +267,31 @@ def git_expat(tmp):
     d.audit()
 
 
+def python3(tmp):
+    """python3 beside the python 2.5.1 of saurik: nothing shared, removal leaves nothing."""
+    d = Device("python3", tmp)
+    d.run("install openssl and the python of saurik", "--force-depends", "-i", old("openssl"), old("python"))
+    before = d.snapshot("python")
+    d.run("python3 alone is refused", "-i", new("python3"), fails=True)
+    d.run("install python3 with its dependencies", "-i", new("ca-certificates"),
+          new("libssl3"), new("expat"), new("python3"))
+    d.check("installed", d.version("python3") == "3.15.3-1")
+    d.check("python of saurik untouched", d.snapshot("python") == before)
+    d.check("python3 leads to the program", d.read("usr/bin/python3") == d.read("usr/bin/python3.15") is not None)
+    d.check("expat cannot be removed while python3 needs it", d.dpkg("-r", "expat")[0] != 0)
+    d.run("remove python3", "-r", "python3")
+    d.check("nothing left", not any(os.path.lexists(os.path.join(d.root, n)) for n in
+            ("usr/bin/python3", "usr/bin/python3.15", "usr/lib/python3.15")))
+    d.check("python of saurik still untouched", d.snapshot("python") == before)
+
+
 def main():
     for name in OTHERS:
         old(name)
     tmp = tempfile.mkdtemp(prefix="dpkgtest-", dir=os.environ.get("TEST_TMP"))
     try:
         with concurrent.futures.ThreadPoolExecutor(5) as pool:
-            for f in [pool.submit(g, tmp) for g in (upgrade, without_openssl, edited_wgetrc, bingner, git_expat)]:
+            for f in [pool.submit(g, tmp) for g in (upgrade, without_openssl, edited_wgetrc, bingner, git_expat, python3)]:
                 f.result()
     finally:
         shutil.rmtree(tmp)

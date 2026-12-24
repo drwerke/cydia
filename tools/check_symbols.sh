@@ -21,6 +21,12 @@ XPLIB=$(echo "$W"/expat/root/usr/lib/libexpat.1.*.dylib); GITBIN="$W/git/root/us
 BINARIES+=("$XPLIB" "$W/expat/root/usr/bin/xmlwf" "$GITBIN/bin/git" "$GITBIN/bin/git-shell"
     "$GITBIN"/libexec/git-core/git-{http-fetch,http-push,imap-send,remote-http,sh-i18n--envsubst})
 
+PYBIN="$W/python3/root/usr/bin/python${PYTHON_VERSION%.*}"
+BINARIES+=("$PYBIN")
+# a package that was not built here is skipped, and said so
+ALL=("${BINARIES[@]}"); BINARIES=()
+for f in "${ALL[@]}"; do if [ -f "$f" ]; then BINARIES+=("$f"); else echo "not built, skipped: ${f#"$W"/}"; fi; done
+
 # libraries each binary may load (besides itself)
 allowed() {
     case $(basename "$1") in
@@ -31,6 +37,7 @@ allowed() {
         wget) echo "libssl.3 libcrypto.3 libSystem.B" ;;
         libexpat.1.*.dylib) echo "libexpat.1 libSystem.B" ;;
         xmlwf) echo "libexpat.1 libSystem.B" ;;
+        python3.*) echo "libz.1 libexpat.1 libssl.3 libcrypto.3 libSystem.B" ;;
         git-imap-send) echo "libcurl.4 libssl.3 libcrypto.3 libz.1 libiconv.2 libSystem.B" ;;
         git*) echo "libcurl.4 libexpat.1 libcrypto.3 libz.1 libiconv.2 libSystem.B" ;;
     esac
@@ -44,6 +51,7 @@ for f in "${BINARIES[@]}"; do
     sed -n 's/.* external \(.*\) (from \(libSystem\|libz\|libiconv\))$/\1/p' "$TMP/und" >> "$TMP/system"
     unbound=$(grep -cv '(from ' "$TMP/und" || true); [ "$unbound" = 0 ] || fail "$n: $unbound symbols without a library"
     weak=$(grep -c 'weak' "$TMP/und" || true); [ "$weak" = 0 ] || fail "$n: $weak weak imports"
+    ! grep -E "__tlv_|___atomic_|_clock_gettime|_getentropy" "$TMP/und" || fail "$n: thread-local storage, libatomic or functions newer than iOS 6"
     libs=$("$T/otool" -L "$f" | tail -n +2 | awk '{print $1}' | grep -v "/$n\$" | tr '\n' ' ')
     echo "$n: $("$T/lipo" -info "$f" | sed 's/.*: //'), links $libs"
     for l in $libs; do
@@ -72,7 +80,9 @@ CC=("$T/clang" -target armv7-apple-ios6.0 -isysroot "$SDK" -miphoneos-version-mi
            pthread pwd regex sched setjmp signal stdio stdlib string strings syslog termios time unistd utime utmpx \
            wchar wctype xlocale zlib arpa/inet net/if netinet/in netinet/tcp sys/file sys/ioctl sys/mman sys/param \
            sys/resource sys/select sys/socket sys/stat sys/time sys/times sys/types sys/uio sys/un sys/utsname \
-           sys/wait sys/xattr mach/mach_time; do echo "#include <$h.h>"; done
+           sys/wait sys/xattr mach/mach_time copyfile execinfo math pthread_spis semaphore spawn util wchar \
+           arpa/nameser resolv sys/event sys/mount sys/socket mach/mach mach/mach_init malloc/malloc mach-o/dyld \
+           sys/fcntl fcntl; do echo "#include <$h.h>"; done
   echo 'void *refs[] = {'
   sed -n 's/^_\([a-z][A-Za-z0-9_]*\)$/    (void *)\&\1,/p' "$TMP/sys" | grep -v '&environ,'
   echo '    0 };'; } > "$TMP/ref.c"
@@ -84,7 +94,8 @@ if "${CC[@]}" -c "$TMP/neg.c" -o "$TMP/neg.o" 2> /dev/null; then fail "the avail
 
 # OpenSSL symbols: everything that libssl.3 and libcrypto.3 export
 "$T/nm" -gU "$SSLLIB" "$CRYPTO" | awk 'NF == 3 {print $3}' | LC_ALL=C sort -u > "$TMP/ossl"
-for f in "$LIB" "$CURL" "$WGET" "$SSLLIB" "$GITBIN/bin/git"; do
+for f in "$LIB" "$CURL" "$WGET" "$SSLLIB" "$GITBIN/bin/git" "$PYBIN"; do
+    [ -f "$f" ] || continue
     n=$(basename "$f")
     "$T/nm" -m "$f" | sed -n 's/.*(undefined.* external \(.*\) (from \(.*\))$/\1 \2/p' | LC_ALL=C sort > "$TMP/bound"
     # names that libSystem has too are not OpenSSL's
@@ -95,6 +106,7 @@ for f in "$LIB" "$CURL" "$WGET" "$SSLLIB" "$GITBIN/bin/git"; do
     ! "$T/otool" -L "$f" | grep -q '0\.9\.8' || fail "$n links OpenSSL 0.9.8"
 done
 
+if [ -f "$LIB" ]; then
 "$T/nm" -gU "$LIB" | awk '{print $3}' | LC_ALL=C sort > "$TMP/exp"
 other=$(grep -vc '^_curl_' "$TMP/exp" || true); echo "libcurl exports $(wc -l < "$TMP/exp") symbols, not curl_*: $other"
 [ "$other" = 0 ] || fail "libcurl exports other symbols"
@@ -102,6 +114,7 @@ missing=$(LC_ALL=C comm -13 "$TMP/exp" <(grep -v '^#' "$ROOT/tools/saurik-7.33.0
 echo "exports of saurik 7.33.0-9 missing here: ${missing:-none}"; [ -z "$missing" ] || fail "missing exports"
 compat=$("$T/otool" -L "$LIB" | sed -n 's|.*libcurl.4.dylib (compatibility version \([0-9]*\)\..*|\1|p' | head -1)
 echo "libcurl compatibility version: $compat (dependents ask for 8 or less)"; [ "$compat" -ge 8 ] || fail compatibility
+fi
 "$T/nm" -gU "$XPLIB" | awk '{print $3}' | LC_ALL=C sort > "$TMP/xp"
 missing=$(LC_ALL=C comm -13 "$TMP/xp" <(grep -v '^#' "$ROOT/tools/saurik-expat-2.0.1-exports.txt" | LC_ALL=C sort))
 echo "exports of saurik expat 2.0.1-3 missing here: ${missing:-none}"; [ -z "$missing" ] || fail "missing expat exports"

@@ -1,0 +1,106 @@
+--- a/Include/internal/pycore_pystate.h
++++ b/Include/internal/pycore_pystate.h
+@@ -88,7 +88,20 @@
+ /* Variable and static inline functions for in-line access to current thread
+    and interpreter state */
+ 
+-#if !defined(Py_BUILD_CORE_MODULE)
++#ifdef PY_PTHREAD_TLS
++// No compiler thread-local storage (32-bit iOS older than 9): one struct per
++// thread, kept with pthread_setspecific().
++struct _Py_pthread_tls {
++    PyThreadState *tstate;
++    PyThreadState *gilstate;
++    PyInterpreterState *interp;
++    const char *pkgcontext;
++};
++extern struct _Py_pthread_tls *_Py_GetPthreadTls(void);
++#  define _Py_tss_tstate (_Py_GetPthreadTls()->tstate)
++#  define _Py_tss_gilstate (_Py_GetPthreadTls()->gilstate)
++#  define _Py_tss_interp (_Py_GetPthreadTls()->interp)
++#elif !defined(Py_BUILD_CORE_MODULE)
+ extern _Py_thread_local PyThreadState *_Py_tss_tstate;
+ extern _Py_thread_local PyInterpreterState *_Py_tss_interp;
+ #endif
+--- a/Include/cpython/pystate.h
++++ b/Include/cpython/pystate.h
+@@ -276,7 +276,7 @@
+ PyAPI_FUNC(void) PyThreadState_LeaveTracing(PyThreadState *tstate);
+ 
+ #ifdef Py_STATS
+-#if defined(HAVE_THREAD_LOCAL) && !defined(Py_BUILD_CORE_MODULE)
++#if defined(HAVE_THREAD_LOCAL) && !defined(Py_BUILD_CORE_MODULE) && !defined(PY_PTHREAD_TLS)
+ extern _Py_thread_local PyThreadState *_Py_tss_tstate;
+ 
+ static inline PyStats*
+--- a/Python/pystate.c
++++ b/Python/pystate.c
+@@ -2,6 +2,9 @@
+ /* Thread and interpreter state structures and their interfaces */
+ 
+ #include "Python.h"
++#ifdef PY_PTHREAD_TLS
++#  include <pthread.h>
++#endif
+ #include "pycore_abstract.h"      // _PyIndex_Check()
+ #include "pycore_audit.h"         // _Py_AuditHookEntry
+ #include "pycore_backoff.h"       // JUMP_BACKWARD_INITIAL_VALUE, SIDE_EXIT_INITIAL_VALUE
+@@ -69,6 +72,32 @@
+  */
+ 
+ 
++#ifdef PY_PTHREAD_TLS
++static pthread_key_t pthread_tls_key;
++static pthread_once_t pthread_tls_once = PTHREAD_ONCE_INIT;
++
++static void
++pthread_tls_create_key(void)
++{
++    if (pthread_key_create(&pthread_tls_key, free) != 0) {
++        abort();
++    }
++}
++
++struct _Py_pthread_tls *
++_Py_GetPthreadTls(void)
++{
++    pthread_once(&pthread_tls_once, pthread_tls_create_key);
++    struct _Py_pthread_tls *tls = pthread_getspecific(pthread_tls_key);
++    if (tls == NULL) {
++        tls = calloc(1, sizeof(*tls));
++        if (tls == NULL || pthread_setspecific(pthread_tls_key, tls) != 0) {
++            abort();
++        }
++    }
++    return tls;
++}
++#else
+ /* The attached thread state for the current thread. */
+ _Py_thread_local PyThreadState *_Py_tss_tstate = NULL;
+ 
+@@ -80,6 +109,8 @@
+    and is same as tstate->interp. */
+ _Py_thread_local PyInterpreterState *_Py_tss_interp = NULL;
+ 
++#endif
++
+ static inline PyThreadState *
+ current_fast_get(void)
+ {
+--- a/Python/import.c
++++ b/Python/import.c
+@@ -906,9 +906,14 @@
+    substitute this (if the name actually matches).
+ */
+ 
++#ifdef PY_PTHREAD_TLS
++# undef PKGCONTEXT
++# define PKGCONTEXT (_Py_GetPthreadTls()->pkgcontext)
++#else
+ static _Py_thread_local const char *pkgcontext = NULL;
+ # undef PKGCONTEXT
+ # define PKGCONTEXT pkgcontext
++#endif
+ 
+ const char *
+ _PyImport_ResolveNameWithPackageContext(const char *name)

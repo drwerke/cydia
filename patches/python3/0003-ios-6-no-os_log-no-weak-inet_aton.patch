@@ -1,0 +1,25 @@
+--- a/Python/pylifecycle.c
++++ b/Python/pylifecycle.c
+@@ -57,7 +57,7 @@
+ #  include <mach-o/loader.h>
+ // The os_log unified logging APIs were introduced in macOS 10.12, iOS 10.0,
+ // tvOS 10.0, and watchOS 3.0;
+-#  if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
++#  if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE && __IPHONE_OS_VERSION_MIN_REQUIRED >= 100000
+ #    define HAS_APPLE_SYSTEM_LOG 1
+ #  elif defined(TARGET_OS_OSX) && TARGET_OS_OSX
+ #    if defined(MAC_OS_X_VERSION_10_12) && MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_X_VERSION_10_12
+--- a/Modules/socketmodule.c
++++ b/Modules/socketmodule.c
+@@ -102,7 +102,10 @@
+    * that was build on 10.4 or later to work on that release, weak linking
+    * comes to the rescue.
+    */
+-# pragma weak inet_aton
++# include <TargetConditionals.h>
++# if !TARGET_OS_IPHONE
++#  pragma weak inet_aton
++# endif
+ #endif
+ 
+ #include "Python.h"
