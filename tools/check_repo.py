@@ -90,6 +90,8 @@ EXPECTED["locale-utf8"] = ["usr/share/locale/UTF-8/LC_" + n for n in (
     "usr/share/locale/en_US.UTF-8", "usr/share/locale/it_IT.UTF-8", "etc/profile.d/locale-utf8.sh",
     "usr/share/doc/locale-utf8/LICENSE.unicode"]
 
+EXPECTED["htop"] = ["usr/bin/htop", "usr/share/doc/htop/COPYING", "usr/share/doc/htop/README.txt"]
+
 
 def read(*path):
     with open(os.path.join(ROOT, *path), "rb") as f:

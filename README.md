@@ -33,6 +33,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `zip` | 3.0-1 | Info-ZIP zip with the fixes of Debian |
 | `unzip` | 6.0-1 | Info-ZIP UnZip with the fixes of Debian |
 | `tmux` | 3.8a-1 | tmux, with libevent inside |
+| `htop` | 3.5.3-1 | htop process viewer (new, not yet tried on a device) |
 | `locale-utf8` | 17.0.0-1 | UTF-8 locale files for command line programs (new, not yet tried on a device) |
 | `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
 | `fastfetch` | 2.73.1-1 | System information in the terminal, from the [iOS 6 fork](https://github.com/drwerke/fastfetch) |
@@ -101,6 +102,12 @@ files the C library reads there (formats of Apple's published Libc-825) from the
 `tools/build_locale.sh` runs it and `tests/test_locale.py` reads the files back. Only character handling changes: the
 other categories are those of the C locale for every language. Login shells get `LANG=en_US.UTF-8` when no language
 is set. Not yet tried on a device.
+
+## htop
+
+`tools/build_htop.sh` builds it with the ncursesw library of saurik. htop was chosen over Apple's `top`: its macOS code
+needs only small changes for iOS 6, while `top` depends on IOKit and on statistics the 32-bit kernel may not give. No
+disk, battery or GPU meters. Not yet tried on a device.
 
 ## vim, gawk, zip, unzip, tmux
 

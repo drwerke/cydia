@@ -168,6 +168,27 @@ Description: Git for iOS 6 (32-bit)
  1.2 and 1.3. No Perl, Python, Subversion or graphical tools. Compiled for this
  repository, not by the Git project.
 
+Package: htop
+Name: htop
+Version: 3.5.3-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: ncurses, firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: optional
+Installed-Size: 202
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://htop.dev
+Filename: debs/htop_3.5.3-1_iphoneos-arm.deb
+Size: 102008
+MD5sum: 9955cb3e56ddf72c874ccb1c7db6e986
+SHA1: 86c2ab2e02d908e46d10830c81f74cedbde06854
+SHA256: c49a8baee5d41b6de280686c0af1df8bd3c8645ed7b721d987123bea545650a3
+Depiction: https://drwerke.github.io/cydia/depictions/htop.html
+Description: htop 3.5.3 process viewer for iOS 6 (32-bit)
+ Processes, CPU, memory and load in a terminal. No disk, battery or GPU meters.
+ Compiled for this repository, not by the htop project.
+
 Package: io.github.drwerke.openterminal
 Name: OpenTerminal
 Version: 0.1.1

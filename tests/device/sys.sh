@@ -39,6 +39,24 @@ else
 fi
 unset PATH_LOCALE
 
+# --- htop: a few screens into a file; -n ends it
+if [ -n "$DIR" ]; then H=$DIR/htop; else H=/usr/bin/htop; fi
+if [ -x "$H" ]; then
+    check "htop --version" "$H --version | grep -q '^htop 3'"
+    mkdir -p "$T/home"
+    # stopped after 20 seconds if -n should not end it
+    TERM=vt100 HOME="$T/home" LINES=30 COLUMNS=100 "$H" -d 10 -n 2 < /dev/null > "$T/htop.out" 2> "$T/htop.err" &
+    PIDS=$!
+    ( sleep 20; kill $PIDS 2> /dev/null ) > /dev/null 2>&1 & W=$!
+    wait $PIDS; RC=$?; PIDS=
+    kill $W 2> /dev/null
+    check "htop draws and ends (status $RC)" "[ $RC = 0 ] && grep -q Tasks '$T/htop.out' && grep -q PID '$T/htop.out'"
+    [ $RC = 0 ] || head -5 "$T/htop.err"
+else
+    echo "      (no htop at $H: skipped)"
+fi
+
 echo
 echo "$OK ok, $BAD FAIL"
+echo "By hand, in a terminal: htop (CPU and memory meters move, F5 tree, F10 quit)."
 [ $BAD = 0 ]

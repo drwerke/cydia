@@ -16,13 +16,19 @@ BAD=0; fail() { echo "FAIL: $*"; BAD=1; }
 
 BINARIES=("$W/rsync/root/usr/bin/rsync" "$W"/less/root/usr/bin/{less,lesskey,lessecho} "$W/nano/root/usr/bin/nano"
     "$W/sqlite3/root/usr/bin/sqlite3" "$W/make/root/usr/bin/make" "$W/patch/root/usr/bin/patch"
-    "$W/file/root/usr/bin/file" "$W/file/root/usr/lib/libmagic.1.dylib" "$W/screen/root/usr/bin/screen-$SCREEN_VERSION")
+    "$W/file/root/usr/bin/file" "$W/file/root/usr/lib/libmagic.1.dylib" "$W/screen/root/usr/bin/screen-$SCREEN_VERSION"
+    "$W/htop/root/usr/bin/htop")
+# ONLY="htop ..." checks just those programs (when the others are not built)
+if [ -n "${ONLY:-}" ]; then
+    ALL=("${BINARIES[@]}"); BINARIES=()
+    for f in "${ALL[@]}"; do case " $ONLY " in *" $(basename "$f") "*) BINARIES+=("$f") ;; esac; done
+fi
 
 : > "$TMP/system"
 for f in "${BINARIES[@]}"; do
     n=$(basename "$f")
     "$T/nm" -m "$f" | grep '(undefined' > "$TMP/und" || true
-    sed -n 's/.* external \(.*\) (from \(libSystem\|libz\|libiconv\|libutil\))$/\1/p' "$TMP/und" >> "$TMP/system"
+    sed -n 's/.* external \(.*\) (from \(libSystem\|libz\|libiconv\|libutil\|CoreFoundation\))$/\1/p' "$TMP/und" >> "$TMP/system"
     unbound=$(grep -cv '(from ' "$TMP/und" || true); [ "$unbound" = 0 ] || fail "$n: $unbound symbols without a library"
     weak=$(grep -c 'weak' "$TMP/und" || true); [ "$weak" = 0 ] || fail "$n: $weak weak imports"
     libs=$("$T/otool" -L "$f" | tail -n +2 | awk '{print $1}' | grep -v "/$n\$" | tr '\n' ' ')
@@ -38,6 +44,7 @@ for f in "${BINARIES[@]}"; do
                 echo "  $(wc -l < "$TMP/use") symbols from $lib, missing: $(echo ${missing:-none})"
                 [ -z "$missing" ] || fail "$n: $lib does not export them" ;;
             /usr/lib/libmagic.1.dylib) ;;
+            /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation) ;;
             *) fail "$n links $l" ;;
         esac
     done
@@ -64,22 +71,25 @@ CC=("$T/clang" -target armv7-apple-ios6.0 -isysroot "$SDK" -miphoneos-version-mi
            pthread pwd regex sched setjmp signal spawn stdio stdlib string strings syslog termios time unistd util utime \
            wchar wctype xlocale zlib arpa/inet net/if netinet/in netinet/tcp sys/file sys/ioctl sys/mman sys/param \
            sys/resource sys/select sys/socket sys/stat sys/statvfs sys/sysctl sys/time sys/times sys/types sys/uio sys/un \
-           sys/utsname sys/wait sys/xattr sys/mount malloc/malloc mach/mach_time copyfile sys/attr sys/clonefile; do
-      [ ! -f "$SDK/usr/include/$h.h" ] || echo "#include <$h.h>"; done
+           sys/utsname sys/wait sys/xattr sys/mount malloc/malloc mach/mach_time copyfile sys/attr sys/clonefile execinfo \
+           mach/mach mach/mach_host mach/clock CoreFoundation/CoreFoundation; do
+      [ ! -f "$SDK/usr/include/$h.h" ] && [ "$h" != CoreFoundation/CoreFoundation ] || echo "#include <$h.h>"; done
   echo 'void *refs[] = {'
   # not the names with a suffix, the compiler helpers and data symbols of the C library
-  sed -n 's/^_\([a-z][A-Za-z0-9_]*\)$/    (void *)\&\1,/p' "$TMP/sys" | grep -v '&environ,'
+  sed -n 's/^_\([a-z][A-Za-z0-9_]*\)$/    (void *)\&\1,/p' "$TMP/sys" | grep -v '&environ,\|&proc_pid'     # libproc.h is not in the SDK
   echo '    0 };'; } > "$TMP/ref.c"
 if "${CC[@]}" -c "$TMP/ref.c" -o "$TMP/ref.o" 2> "$TMP/ref.log"; then echo "availability according to the headers: ok"
 else grep error "$TMP/ref.log" | head -30; fail availability; fi
 printf '#include <string.h>\nvoid *p = (void *)&memset_s;\n' > "$TMP/neg.c"     # memset_s is iOS 7
 if "${CC[@]}" -c "$TMP/neg.c" -o "$TMP/neg.o" 2> /dev/null; then fail "the availability check does NOT fire"; fi
 
+if [ -z "${ONLY:-}" ]; then
 compat=$("$T/otool" -L "$W/file/root/usr/lib/libmagic.1.dylib" | sed -n 's|.*libmagic.1.dylib (compatibility version \([0-9]*\)\..*|\1|p' | head -1)
 echo "libmagic compatibility version: $compat (programs built for 4.23 ask for 2)"; [ "$compat" -ge 2 ] || fail compatibility
 "$T/nm" -gU "$W/file/root/usr/lib/libmagic.1.dylib" | awk '{print $3}' | LC_ALL=C sort > "$TMP/magic"
 for s in buffer check close compile descriptor errno error file load open setflags; do
     grep -qx "_magic_$s" "$TMP/magic" || fail "libmagic: magic_$s missing"; done
+fi
 
 [ $BAD = 0 ] && echo "SYMBOL CHECKS PASSED" || echo "SYMBOL CHECKS FAILED"
 exit $BAD

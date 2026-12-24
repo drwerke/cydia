@@ -11,3 +11,12 @@ stage_locale_utf8() {
     cp "$WORK/ios/locale-utf8/ucd/license.txt" "$D/LICENSE.unicode"
     sed -i "s/@UNICODE@/$UNICODE_VERSION/g" "$D/README.txt"
 }
+
+version_htop() { echo "$HTOP_VERSION-$HTOP_REVISION"; }
+stage_htop() {
+    mkdir -p "$P/usr/bin"
+    cp "$WORK/ios/htop/root/usr/bin/htop" "$P/usr/bin/"
+    chmod 755 "$P/usr/bin/htop"
+    cp "$WORK/ios/htop/COPYING" "$D/COPYING"
+    sed -i -e "s/@HTOP@/$HTOP_VERSION/g" -e "s/@HTOPSHA@/$HTOP_SHA256/" "$D/README.txt"
+}

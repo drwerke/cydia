@@ -1,0 +1,14 @@
+Package: htop
+Name: htop
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: ncurses, firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://htop.dev
+Description: htop 3.5.3 process viewer for iOS 6 (32-bit)
+ Processes, CPU, memory and load in a terminal. No disk, battery or GPU meters.
+ Compiled for this repository, not by the htop project.
