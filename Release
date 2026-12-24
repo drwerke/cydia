@@ -8,14 +8,14 @@ Components: main
 Description: Cydia repository with up-to-date command line tools and a terminal app for iOS 6 (32-bit). Provided as-is, without warranty.
 Date: Thu, 24 Dec 2026 21:47:24 GMT
 MD5Sum:
- ec1c51590ea41e3ff1f29118588a17e7 25444 Packages
- cf8cd44ef7920f31c36712569cd43e68 6836 Packages.gz
- 020150105bae8abb132f8343822fe34d 6438 Packages.bz2
+ 4828257d4b190499acb1eab1ed4084ce 26243 Packages
+ 02c9367c2dbe24f373e51385c929732d 7074 Packages.gz
+ 5eff9cb20ce93b432dea85df9ed89c33 6641 Packages.bz2
 SHA1:
- e31bcacb75e1020c36df9eb2b98488c9a7c3227d 25444 Packages
- b1fc927cbbbf5bd101b718032dc6a90aee411c43 6836 Packages.gz
- e025133c8f55f46cab557db0d0e2c557f590f4ec 6438 Packages.bz2
+ d05d4d155105b7230a6fecbebbf36ae38027e287 26243 Packages
+ 7f195b1230ae9dd79aef66e8c8cf39b6cba7bb85 7074 Packages.gz
+ 34e6f023a4fa38c0e67619926c894ba243401cc4 6641 Packages.bz2
 SHA256:
- 73342c721e8429f120cb66cd62e7b32778b681a1f473d81006d2fb45973da6be 25444 Packages
- c8f5fd9af971f580b3111b888791aabea5681c9b962e4fc9bee9b36599137656 6836 Packages.gz
- 0e3467b044bebfa05d346f792a5366480d630740a18363e4aebbe0ca1f7ead98 6438 Packages.bz2
+ 19aa8a648e504f04f8e5b9753f4e2b4137aff7fd20ad07cfffd59d983d89f0d3 26243 Packages
+ fa74fe7f3b781598daddff1f09e59f0e0216a2135e5b7e5034bae42ea73d2c19 7074 Packages.gz
+ 03112727ecef262c473c3b878983cfb9d1c30769ea3573b99008198a048ec356 6641 Packages.bz2

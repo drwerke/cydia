@@ -83,6 +83,26 @@ Description: Expat XML parser for iOS 6 (32-bit)
  Update of the expat package: libexpat, its headers and xmlwf. Compiled for
  this repository, not by the Expat project.
 
+Package: fastfetch
+Name: fastfetch
+Version: 2.73.1-1
+Architecture: iphoneos-arm
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: optional
+Installed-Size: 1672
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://github.com/drwerke/fastfetch
+Filename: debs/fastfetch_2.73.1-1_iphoneos-arm.deb
+Size: 647816
+MD5sum: 6a75428122a4e2e20d4a5a24ed00a4d3
+SHA1: 2fc8d85312c29c01b97824372453875561cfb8f5
+SHA256: 06d6d80a7b976825c8a73eb71b53389fa82d74dad71f19812746119d4c65a9f5
+Depiction: https://drwerke.github.io/cydia/depictions/fastfetch.html
+Description: system information next to a logo, in the terminal
+ Shows the iOS version, model, packages, memory, disks, battery and more.
+ A build of fastfetch for iOS 6, not made by the fastfetch project.
+
 Package: file
 Name: file
 Version: 5.48-1

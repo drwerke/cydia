@@ -72,6 +72,10 @@ APP = "Applications/OpenTerminal.app/"
 EXPECTED["io.github.drwerke.openterminal"] = [APP + n for n in (
     "OpenTerminal", "Info.plist", "Icon.png", "DejaVuSansMono.ttf", "LICENSE.txt", "it.lproj/Localizable.strings")]
 
+# built in its own repository: https://github.com/drwerke/fastfetch
+EXPECTED["fastfetch"] = ["usr/bin/fastfetch", "usr/share/fastfetch/presets/neofetch.jsonc", "usr/share/doc/fastfetch/LICENSE",
+                         "usr/share/doc/fastfetch/README.md"]
+
 EXPECTED.update({        # editors and tools
     "vim": ["usr/bin/vim", "usr/bin/vimdiff", "usr/bin/view", "usr/bin/xxd", "usr/share/vim/vimrc", "etc/profile.d/vim.sh",
             "usr/share/vim/vim92/syntax/syntax.vim", "usr/share/doc/vim/LICENSE"],
