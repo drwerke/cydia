@@ -1,0 +1,21 @@
+Origin: drwerke
+Label: drwerke
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm
+Components: main
+Description: Cydia repository with up-to-date command line tools for iOS 6 (32-bit). Provided as-is, without warranty.
+Date: Wed, 09 Dec 2026 06:47:27 GMT
+MD5Sum:
+ 1cedf83cea57009d23496452774bc9cd 816 Packages
+ cdab2acff4aa6c524f3b9adffdaccaf3 546 Packages.gz
+ 196702fe84ade7ac9b5e3b22719d9491 610 Packages.bz2
+SHA1:
+ f0cca275015c87349103e86e6af1e9469b6d4999 816 Packages
+ 5c0d20c6a5440449963342e7fc56e28921c2a7af 546 Packages.gz
+ 3129414de65e203baf6f5b35eb9493953bbca5b1 610 Packages.bz2
+SHA256:
+ 95e54938dff36cd86109abcc9ca66847c42fc0b4590ff96177410f11c7363c24 816 Packages
+ a80ee7ce7f2506accb56142ef9dd0288611d1ba0f0b80cd18b407a41f4157791 546 Packages.gz
+ bd328c7887311f2274ad6d4302dcb48ce7871de85abc42ece52db913736a8de5 610 Packages.bz2

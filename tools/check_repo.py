@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Checks the repository: indexes against the .deb files, the packages themselves, apt, and no personal data."""
+import bz2
+import getpass
+import glob
+import gzip
+import hashlib
+import io
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+failures = []
+
+
+def check(name, ok, detail=""):
+    print(("ok    " if ok else "FAIL  ") + name + ("" if ok else "  " + detail))
+    if not ok:
+        failures.append(name)
+
+
+def read(*path):
+    with open(os.path.join(ROOT, *path), "rb") as f:
+        return f.read()
+
+
+def members(deb):
+    """ar members of a .deb, in order."""
+    data, pos = read(deb), 8
+    while pos < len(data):
+        name, size = data[pos:pos + 16].decode().strip().rstrip("/"), int(data[pos + 48:pos + 58])
+        yield name, data[pos + 60:pos + 60 + size]
+        pos += 60 + size + size % 2
+
+
+def stanza(text):
+    return dict(re.findall(r"(?m)^([\w-]+): (.*(?:\n[ \t].*)*)", text))
+
+
+def private_patterns():
+    found = [b"/ho" + b"me/", b"/Us" + b"ers/", b"/tmp/" + b"claude"]
+    user = getpass.getuser()
+    if user not in ("root", "mobile"):
+        found.append(user.encode())
+    return found
+
+
+def scan(name, data, bad):
+    for pattern in private_patterns():
+        if pattern in data:
+            bad.append("%s (%s)" % (name, pattern.decode()))
+
+
+def main():
+    index = read("Packages")
+    check("Packages.gz matches Packages", gzip.decompress(read("Packages.gz")) == index)
+    check("Packages.bz2 matches Packages", bz2.decompress(read("Packages.bz2")) == index)
+    release = read("Release").decode()
+    for title, algorithm in (("MD5Sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256")):
+        block = re.search(r"(?m)^%s:\n((?: .*\n)+)" % title, release).group(1).split("\n")[:-1]
+        listed = {line.split()[2]: line.split()[:2] for line in block}
+        check("Release %s" % title, set(listed) == {"Packages", "Packages.gz", "Packages.bz2"} and all(
+            listed[n] == [hashlib.new(algorithm, read(n)).hexdigest(), str(len(read(n)))] for n in listed))
+
+    entries = {e["Filename"]: e for e in map(stanza, index.decode().split("\n\n"))}
+    debs = sorted("debs/" + os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "debs", "*.deb")))
+    check("Packages lists exactly the files in debs/", sorted(entries) == debs, "%s %s" % (sorted(entries), debs))
+    bad_private = []
+    for deb in debs:
+        data, entry = read(deb), entries.get(deb, {})
+        check(deb + ": size and hashes", entry.get("Size") == str(len(data)) and all(
+            entry.get(k) == hashlib.new(a, data).hexdigest() for k, a in
+            (("MD5sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256"))))
+        parts = list(members(deb))
+        check(deb + ": only gzip members", [n for n, _ in parts] == ["debian-binary", "control.tar.gz", "data.tar.gz"])
+        files, control, problems = {}, {}, []
+        for name, blob in parts[1:]:
+            with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
+                for m in tar:
+                    path = m.name.lstrip("./")
+                    content = tar.extractfile(m).read() if m.isfile() else m.linkname.encode()
+                    scan(deb + ":" + path, content, bad_private)
+                    if m.uid or m.gid:
+                        problems.append(path + " is not root:wheel")
+                    if not m.issym() and m.mode not in (0o755, 0o644):
+                        problems.append("%s has mode %o" % (path, m.mode))
+                    if name.startswith("control"):
+                        control[path] = content
+                    elif not m.isdir():
+                        files[path] = content
+        check(deb + ": owner and permissions", not problems, ", ".join(problems))
+        info = stanza(control["control"].decode())
+        check(deb + ": control matches Packages", all(entry.get(k) == v for k, v in info.items()))
+        check(deb + ": no Replaces, Conflicts or Provides", not {"Replaces", "Conflicts", "Provides"} & set(info))
+        sums = dict(reversed(line.split("  ", 1)) for line in control["md5sums"].decode().splitlines())
+        check(deb + ": md5sums", all(hashlib.md5(files[p]).hexdigest() == h for p, h in sums.items()))
+        check(deb + ": depiction page", os.path.isfile(os.path.join(ROOT, "depictions", info["Package"] + ".html")))
+        if info["Package"] == "curl":
+            wanted = ["usr/bin/curl", "usr/bin/curl-config", "usr/lib/libcurl.4.dylib", "usr/lib/libcurl.dylib",
+                      "usr/lib/libcurl.la", "usr/lib/pkgconfig/libcurl.pc", "usr/include/curl/curl.h",
+                      "usr/share/curl/cacert.pem", "usr/share/doc/curl/LICENSE.curl",
+                      "usr/share/doc/curl/LICENSE.openssl", "usr/share/doc/curl/LICENSE.cacert"]
+            check(deb + ": expected files", all(p in files for p in wanted))
+
+    tracked = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard"], check=True,
+                             capture_output=True, text=True).stdout.split("\n")
+    for name in filter(None, tracked):
+        if not name.endswith(".deb"):
+            scan(name, read(name), bad_private)
+    check("no home folders or user name in files and packages", not bad_private, ", ".join(bad_private))
+
+    before = {n: read(n) for n in ["Packages", "Packages.gz", "Packages.bz2", "Release", "index.html"]}
+    subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "repo.py")], check=True, capture_output=True)
+    check("indexes are up to date and reproducible", all(read(n) == d for n, d in before.items()))
+
+    if shutil.which("apt-get"):
+        with tempfile.TemporaryDirectory() as t:
+            for d in ("lists/partial", "cache/archives/partial", "parts"):
+                os.makedirs(os.path.join(t, d))
+            with open(os.path.join(t, "sources.list"), "w") as f:
+                f.write("deb [trusted=yes] file:%s ./\n" % ROOT)
+            open(os.path.join(t, "status"), "w").close()
+            options = []
+            for key, value in (("Dir::Etc::SourceList", t + "/sources.list"), ("Dir::Etc::SourceParts", t + "/parts"),
+                               ("Dir::Etc::PreferencesParts", t + "/parts"), ("Dir::State::Lists", t + "/lists"),
+                               ("Dir::State::status", t + "/status"), ("Dir::Cache", t + "/cache"),
+                               ("APT::Architecture", "iphoneos-arm"), ("APT::Architectures::", "iphoneos-arm")):
+                options += ["-o", "%s=%s" % (key, value)]
+            up = subprocess.run(["apt-get", *options, "update"], capture_output=True, text=True)
+            show = subprocess.run(["apt-cache", *options, "show", "curl"], capture_output=True, text=True)
+            check("apt reads the repository", up.returncode == 0 and "Version: 8.24.0" in show.stdout,
+                  up.stderr[-500:] + show.stderr[-500:])
+    print("%d failures" % len(failures))
+    sys.exit(1 if failures else 0)
+
+
+main()

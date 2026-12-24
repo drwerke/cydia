@@ -1,0 +1,20 @@
+Package: curl
+Name: cURL
+Version: 8.24.0-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: openssl, firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: standard
+Installed-Size: 3054
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://curl.se/
+Filename: debs/curl_8.24.0-1_iphoneos-arm.deb
+Size: 1697286
+MD5sum: e7e87881bf30ea6ccaeffac3d5507fd2
+SHA1: 85fec0722ec7907b6fe16ac0619713d643e73d2f
+SHA256: e68257d7dec00080143abb50203f0b7aeb15d228549faefc4b80482650431491
+Depiction: https://drwerke.github.io/cydia/depictions/curl.html
+Description: curl 8.24.0 with OpenSSL 3.5 for iOS 6 (32-bit)
+ Update of the curl package: the curl command and libcurl, with TLS 1.2 and 1.3
+ and a current CA list. Compiled for this repository, not by the curl authors.

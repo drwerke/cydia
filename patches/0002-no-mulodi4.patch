@@ -1,0 +1,18 @@
+Multiply without __builtin_mul_overflow in the URL globbing code.
+
+On 32-bit ARM clang turns the 64-bit checked multiplication into a call to __mulodi4, a compiler runtime helper
+whose presence in iOS 6 is not certain. Both operands are positive here, so a division is enough.
+
+--- a/src/tool_urlglob.c
++++ b/src/tool_urlglob.c
+@@ -76,7 +76,7 @@
+     sum = 0;
+   }
+   else {
+-#if (defined(__GNUC__) && \
+-  ((__GNUC__ > 5) || ((__GNUC__ == 5) && (__GNUC_MINOR__ >= 1)))) || \
+-  (defined(__clang__) && __clang_major__ >= 8)
++#if !defined(__arm__) && ((defined(__GNUC__) && \
++  ((__GNUC__ > 5) || ((__GNUC__ == 5) && (__GNUC_MINOR__ >= 1)))) || \
++  (defined(__clang__) && __clang_major__ >= 8))
+     if(__builtin_mul_overflow(*amount, with, &sum))

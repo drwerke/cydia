@@ -1,0 +1,22 @@
+Accept zlib 1.2.5, the system library of iOS 6.
+
+curl asks for 1.2.5.2 because that release introduced z_const. It is only a type qualifier: defining it as empty
+is enough to compile against the 1.2.5 headers.
+
+--- a/lib/content_encoding.c
++++ b/lib/content_encoding.c
+@@ -64,8 +64,12 @@
+ 
+ #ifdef CURL_HAVE_ZLIB
+ 
+-#if !defined(ZLIB_VERNUM) || (ZLIB_VERNUM < 0x1252)
+-#error "zlib 1.2.5.2 or greater required"
++#if !defined(ZLIB_VERNUM) || (ZLIB_VERNUM < 0x1250)
++#error "zlib 1.2.5 or greater required"
++#endif
++
++#ifndef z_const
++#define z_const
+ #endif
+ 
+ typedef enum {
