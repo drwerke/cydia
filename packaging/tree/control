@@ -1,0 +1,14 @@
+Package: tree
+Name: tree
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://oldmanprogrammer.net/source.php?dir=projects/tree
+Description: Directory listing as a tree for iOS 6 (32-bit)
+ Lists folders recursively, also as JSON, XML or HTML. Compiled for this
+ repository, not by the tree project.

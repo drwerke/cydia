@@ -43,3 +43,23 @@ GIT_REVISION=1
 
 # fixed timestamp for reproducible builds and packages (24 December 2026)
 EPOCH=1798070400
+
+# jq (oniguruma and decNumber of the jq archive, linked statically)
+JQ_VERSION=1.8.2
+JQ_SHA256=71b8d6e8f5fe81f6c6d0d110e3892251f6ce76ed095abd315e26e6e1193af3af
+# signing key of the jq releases (sig/jq-release-new.key of the jq repository)
+JQ_KEY_FPR=93079A9511EFC0B7D6CDBFB5B0DA60FB454BAF18
+JQ_REVISION=1
+# tree, Lua, iperf3, socat: no signature published, the SHA-256 is pinned (Lua and iperf3 publish the same value)
+TREE_VERSION=2.3.2
+TREE_SHA256=22cf32e84e3eb508d97a9e991c2c3cc006b9dcf4afed201d96311c5c57d08fcf
+TREE_REVISION=1
+LUA_VERSION=5.5.1
+LUA_SHA256=1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce
+LUA_REVISION=1
+IPERF_VERSION=3.22.2
+IPERF_SHA256=b9c1cc6c7e16152e0fff7921bd3a88d9d242c4670edf4df6ef815e89d9b260a4
+IPERF_REVISION=1
+SOCAT_VERSION=1.8.1.3
+SOCAT_SHA256=06602ffd591e98c75b3dc1d66f0f19136cc666b0b2d95caad987d6ab2cb28097
+SOCAT_REVISION=1

@@ -41,6 +41,8 @@ EXPECTED = {
             "usr/libexec/git-core/git-http-push", "usr/etc/gitconfig", "usr/share/git-core/templates/description",
             "usr/share/doc/git/COPYING", "usr/share/doc/git/README.txt"],
 }
+EXPECTED.update({n: ["usr/bin/" + p for p in progs.split()] + ["usr/share/doc/%s/README.txt" % n] for n, progs in (
+    ("jq", "jq"), ("tree", "tree"), ("lua", "lua luac"), ("iperf3", "iperf3"), ("socat", "socat filan procan"))})
 
 
 def read(*path):

@@ -1,0 +1,14 @@
+Package: lua
+Name: Lua
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Development
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.lua.org/
+Description: Lua 5.5 interpreter and compiler for iOS 6 (32-bit)
+ The commands lua and luac, with 64-bit integers and floating point numbers.
+ Compiled for this repository, not by the Lua authors.

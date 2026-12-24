@@ -33,9 +33,11 @@ OTHERS = {
             "9356d45144672ce51d555292f3395fe3cbf31333cfb70723a33abab9f950ff8b"),
     "ca-certificates": ("https://apt.bingner.com/debs/1443.00/ca-certificates_20231103-1_iphoneos-arm.deb",
                         "0ad2ad987e7336ff37285a533a2404de7c3963123794d79e4adbebf44d22e2de"),
+    "socat": ("https://apt.saurik.com/debs/socat_1.7.1.1-3_iphoneos-arm.deb",
+              "757a70f23dc55a2ca10bcc297061b1dc652dbd1fcfb7a3f52a52efbefa830196"),
 }
 # packages a device has and that are not part of the test
-PRESENT = (("dpkg", "1.16"), ("firmware", "6.1.6"), ("gettext", "0.17-7"))
+PRESENT = (("dpkg", "1.16"), ("firmware", "6.1.6"), ("gettext", "0.17-7"), ("readline", "6.0-8"))
 CA = "etc/ssl/certs/cacert.pem"
 failures = []
 
@@ -265,13 +267,33 @@ def git_expat(tmp):
     d.audit()
 
 
+def net(tmp):
+    """jq, tree, lua, iperf3 (new) and socat (upgrade of the one of saurik)."""
+    d = Device("network tools", tmp)
+    d.run("install openssl and socat 1.7.1.1-3", "-i", old("openssl"), old("socat"))
+    before = d.snapshot("socat")
+    d.run("socat 1.8 alone is refused before anything changes", "-i", new("socat"), fails=True)
+    d.check("socat still the old one", d.snapshot("socat") == before)
+    d.run("step 1: certificates and libssl3", "-i", new("ca-certificates"), new("libssl3"))
+    names = ("socat", "jq", "tree", "lua", "iperf3")
+    d.run("step 2: the new packages", "-i", *(new(n) for n in names))
+    d.check("programs", all(d.read("usr/bin/" + n) for n in names + ("luac", "filan", "procan")))
+    d.check("socat upgraded", d.version("socat") != "1.7.1.1-3")
+    d.run("libssl3 cannot be removed while they need it", "-r", "libssl3", fails=True)
+    d.run("back to socat of saurik", "-i", old("socat"))
+    d.check("socat exactly as before", d.snapshot("socat") == before)
+    d.run("remove everything", "-r", *names)
+    d.check("programs gone", not any(os.path.lexists(d.path("usr/bin/" + n)) for n in names))
+    d.audit()
+
+
 def main():
     for name in OTHERS:
         old(name)
     tmp = tempfile.mkdtemp(prefix="dpkgtest-", dir=os.environ.get("TEST_TMP"))
     try:
         with concurrent.futures.ThreadPoolExecutor(5) as pool:
-            for f in [pool.submit(g, tmp) for g in (upgrade, without_openssl, edited_wgetrc, bingner, git_expat)]:
+            for f in [pool.submit(g, tmp) for g in (upgrade, without_openssl, edited_wgetrc, bingner, git_expat, net)]:
                 f.result()
     finally:
         shutil.rmtree(tmp)

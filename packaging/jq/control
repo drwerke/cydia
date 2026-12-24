@@ -1,0 +1,14 @@
+Package: jq
+Name: jq
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://jqlang.org/
+Description: Command line JSON processor for iOS 6 (32-bit)
+ jq filters and transforms JSON, with regular expressions (oniguruma inside).
+ Compiled for this repository, not by the jq project.

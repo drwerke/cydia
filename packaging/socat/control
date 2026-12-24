@@ -1,0 +1,15 @@
+Package: socat
+Name: SOcket CAT
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8), ca-certificates (>= @CA_VERSION@), libssl3 (>= @LIBSSL_VERSION@)
+Depends: ca-certificates (>= @CA_VERSION@), libssl3 (>= @LIBSSL_VERSION@), firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: http://www.dest-unreach.org/socat/
+Description: socat 1.8 for iOS 6 (32-bit), TLS 1.2 and 1.3
+ Update of the socat package: relays data between sockets, files, programs and
+ TLS connections, using libssl3. Without the READLINE address. Compiled for
+ this repository, not by the socat project.

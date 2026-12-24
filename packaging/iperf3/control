@@ -1,0 +1,14 @@
+Package: iperf3
+Name: iperf3
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8), libssl3 (>= @LIBSSL_VERSION@)
+Depends: libssl3 (>= @LIBSSL_VERSION@), firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://software.es.net/iperf/
+Description: Network speed test for iOS 6 (32-bit)
+ Measures TCP and UDP throughput between two computers, as client or server.
+ Compiled for this repository, not by the iperf3 authors.

@@ -79,7 +79,30 @@ stage_git() {
     sed -i -e "s/@GIT_VERSION@/$GIT_VERSION/g" -e "s/@GIT_SHA256@/$GIT_SHA256/" "$D/README.txt"
 }
 
-[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git
+# jq, tree, lua, iperf3, socat (tools/build_net.sh): programs, license files, README with version and checksum
+version_jq() { echo "$JQ_VERSION-$JQ_REVISION"; }
+version_tree() { echo "$TREE_VERSION-$TREE_REVISION"; }
+version_lua() { echo "$LUA_VERSION-$LUA_REVISION"; }
+version_iperf3() { echo "$IPERF_VERSION-$IPERF_REVISION"; }
+version_socat() { echo "$SOCAT_VERSION-$SOCAT_REVISION"; }
+stage_net() {   # name version sha256 license-file...
+    local n=$1 v=$2 sha=$3; shift 3
+    mkdir -p "$P/usr/bin"
+    cp "$WORK/ios/$n/root/usr/bin/"* "$P/usr/bin/"
+    chmod 755 "$P"/usr/bin/*
+    ( cd "$WORK/ios/$n" && cp "$@" "$D/" )
+    sed -i -e "s/@V@/$v/g" -e "s/@SHA256@/$sha/" "$D/README.txt"
+}
+stage_jq() {
+    stage_net jq "$JQ_VERSION" "$JQ_SHA256" COPYING
+    cp "$WORK/ios/jq/vendor/oniguruma/COPYING" "$D/LICENSE.oniguruma"
+}
+stage_tree() { stage_net tree "$TREE_VERSION" "$TREE_SHA256" LICENSE; }
+stage_lua() { stage_net lua "$LUA_VERSION" "$LUA_SHA256" COPYING; }
+stage_iperf3() { stage_net iperf3 "$IPERF_VERSION" "$IPERF_SHA256" LICENSE; }
+stage_socat() { stage_net socat "$SOCAT_VERSION" "$SOCAT_SHA256" COPYING COPYING.OpenSSL; }
+
+[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat
 mkdir -p "$ROOT/debs"
 for name; do
     id=${name//-/_}

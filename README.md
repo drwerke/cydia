@@ -15,6 +15,11 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `wget` | 1.25.0-1 | GNU Wget, using `libssl3` |
 | `expat` | 2.11.0-1 | Expat XML parser, headers and `xmlwf` |
 | `git` | 2.98.0-1 | Git, using `curl`, `expat` and `libssl3` |
+| `jq` | 1.8.2-1 | JSON processor, with oniguruma inside (not tried on a device) |
+| `tree` | 2.3.2-1 | Directory listing as a tree (not tried on a device) |
+| `lua` | 5.5.1-1 | Lua interpreter and compiler, 64-bit integers (not tried on a device) |
+| `iperf3` | 3.22.2-1 | Network speed test, using `libssl3` (not tried on a device) |
+| `socat` | 1.8.1.3-1 | socat, using `libssl3`, without READLINE (not tried on a device) |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -49,6 +54,19 @@ Checked on a PC only:
   package (`tests/test_dpkg.py`).
 
 Never tried: PHP, SWORD, other devices and iOS versions. `tests/device/` has the tests to run on a device.
+
+## jq, tree, lua, iperf3, socat
+
+Built by `tools/build_net.sh`. Compiled and tried on a PC only: the Linux builds of the same sources and options pass
+`tests/test_net.py` (with AddressSanitizer, 127.0.0.1 only), the iOS binaries pass `tools/check_symbols.sh`, and
+install, upgrade, downgrade and removal pass in `tests/test_dpkg.py`. After installing them, `sh net.sh`
+(`tests/device/net.sh`) tries them on the device in under a minute, on 127.0.0.1 only.
+
+`socat` updates the package of apt.saurik.com (1.7.1.1), which also had the `READLINE` address: this build does not.
+To go back, install `socat` 1.7.1.1-3 of apt.saurik.com again (Cydia, or `dpkg -i`); the other four are new and can
+simply be removed. Not included: nmap (its libraries libpcap and libdnet have not been ported).
+
+Sources are pinned by SHA-256; only jq publishes a signature, which is checked.
 
 ## Using the repository
 
