@@ -2,8 +2,7 @@ Lua for iOS 6 (32-bit)
 ======================
 
 Compiled for this repository, not by the Lua authors. Provided as-is, without warranty of any kind.
-Use at your own risk. Compiled and tried on a PC only (Linux build of the same sources and options, and checks of
-the iOS binaries); not yet tried on a device.
+Use at your own risk. Tried on an iPhone 3GS with iOS 6.1.6.
 
 /usr/bin/lua and /usr/bin/luac. Integers have 64 bits and floats are doubles, as on a PC.
 Modules are searched in /usr/share/lua/5.5 and /usr/lib/lua/5.5. No line editing in the interactive prompt.

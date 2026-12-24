@@ -1,0 +1,13 @@
+Package: rsync
+Name: rsync
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://rsync.samba.org/
+Description: File copy and synchronisation for iOS 6 (32-bit)
+ Update of the rsync package. Compiled for this repository, not by the rsync project.

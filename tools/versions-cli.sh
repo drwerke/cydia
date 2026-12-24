@@ -1,0 +1,45 @@
+# Pinned inputs of the command line tools (sourced by tools/build_cli.sh and tools/make_deb.sh).
+
+# rsync; signed by Zen Dodd, fingerprint published on https://rsync.samba.org/download.html
+RSYNC_VERSION=3.5.2
+RSYNC_SHA256=a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
+RSYNC_KEY_FPR=C0E1054505704F757D925AB26A64E8AA2EFBCF5D
+# less; signed by Mark Nudelman
+LESS_VERSION=704
+LESS_SHA256=20a0b0a2bb2525fa53c7eee9beb854b4c9cf172eabb209af7020743547bfe9fb
+LESS_KEY_FPR=AE27252BD6846E7D6EAE1DD6F153A7C833235259
+# GNU nano; signed by Benno Schulenberg
+NANO_VERSION=9.4
+NANO_SHA256=f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be
+NANO_KEY_FPR=168E6F4297BFD7A79AFD4496514BBE2EB8E1961F
+# SQLite (no PGP signature; the SHA-256 is of the file whose SHA3-256 is published on https://sqlite.org/download.html)
+SQLITE_VERSION=3.55.0
+SQLITE_TAR_VERSION=3550000
+SQLITE_YEAR=2026
+SQLITE_SHA256=1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8
+# GNU make; primary key of Paul D. Smith (expired since the signature)
+MAKE_VERSION=4.4.1
+MAKE_SHA256=dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3
+MAKE_KEY_FPR=6D4EEB02AD834703510B117680CB727A20C79BB2
+# GNU patch; Andreas Gruenbacher (the key has expired since)
+PATCH_VERSION=2.8.1
+PATCH_SHA256=3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17
+PATCH_KEY_FPR=259B3792B3D6D319212CC4DCD5BF9FEB0313653A
+# file and libmagic; Christos Zoulas (the key has expired since)
+FILE_VERSION=5.48
+FILE_SHA256=ed14656883b23a364b4057c05595d93252da9bc473d30106519519d0da141283
+FILE_KEY_FPR=BE04995BA8F90ED0C0C176C471112AB16CB33B3A
+# GNU screen; Alexander Naumov
+SCREEN_VERSION=5.0.4
+SCREEN_SHA256=8abd465f20e7f5e0eb506557bfdb8f9dea411667a34403aad20b6391c718aa21
+SCREEN_KEY_FPR=7832918905C6D316DFB54313898D726C87C5AFE3
+
+CLI_REVISION=1
+
+# packages of apt.saurik.com used to build (headers, libraries) and as source of unchanged files (name SHA-256)
+SAURIK_DEBS="ncurses_5.7-15 d8fa54475605a6c48c3b1647e936da4b11b5029890174c8cb19cc99b6216b3da
+readline_6.0-8 bc26a670d3e0987085b6296f4f94f60c540c2e0e77f52e637aee7b452d9d18c0
+nano_2.2.6-6 dc4a3fb0a82a3cbbf0459b600c06adb64e5efb607f60a2996d8f66812a03f32c
+screen_4.0.3-4 d491f7de40b90bf27f4e199c4876b5b41ff1fa3cf1b6074ff3af63949da8fe93
+sqlite3_3.5.9-13 d8d0672daa091b1dbd598dc53c00de390a517b8f1f499108817ba9ed39f54403"
+CLI_PACKAGES="rsync less nano sqlite3 make patch file screen"

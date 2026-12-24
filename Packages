@@ -83,6 +83,26 @@ Description: Expat XML parser for iOS 6 (32-bit)
  Update of the expat package: libexpat, its headers and xmlwf. Compiled for
  this repository, not by the Expat project.
 
+Package: file
+Name: file
+Version: 5.48-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: important
+Installed-Size: 10724
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.darwinsys.com/file/
+Filename: debs/file_5.48-1_iphoneos-arm.deb
+Size: 539534
+MD5sum: 36b63f7ebbe87daebd9a29420f1e3142
+SHA1: 7e3b297a358cb048b6c6bfeccbe410b49d2dcc13
+SHA256: 850cc037c4be62badf422936c3fb4f88e6c369f3699757547d83f06a67460329
+Depiction: https://drwerke.github.io/cydia/depictions/file.html
+Description: Guess the type of a file for iOS 6 (32-bit)
+ Update of the file package. Compiled for this repository, not by their authors.
+
 Package: git
 Name: Git
 Version: 2.98.0-1
@@ -118,10 +138,10 @@ Installed-Size: 157
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Homepage: https://software.es.net/iperf/
 Filename: debs/iperf3_3.22.2-1_iphoneos-arm.deb
-Size: 64810
-MD5sum: a7088184fcd02dba9a64ff4baa19c0ff
-SHA1: cb8db7c420df2c5adf7d61a981d4148be5322790
-SHA256: 8746ed195f74f0dd180a17026fafe25540b18ab83941e644516b12dd174f790f
+Size: 64766
+MD5sum: f94aac4458ddfdbcfcf0e78db182587b
+SHA1: 42712cfbc1182dca8c6b2b76edb8bea1b60ac4c9
+SHA256: 1188df98777e6d2555ae64d2aa698e25b5889185a5ce86f82709b6d7e962e740
 Depiction: https://drwerke.github.io/cydia/depictions/iperf3.html
 Description: Network speed test for iOS 6 (32-bit)
  Measures TCP and UDP throughput between two computers, as client or server.
@@ -139,14 +159,36 @@ Installed-Size: 740
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Homepage: https://jqlang.org/
 Filename: debs/jq_1.8.2-1_iphoneos-arm.deb
-Size: 324066
-MD5sum: f31cbdcd41baff59ff26535f8ea45e22
-SHA1: bee57fe7e463861f126bc4f5ac9d6a365a277bb9
-SHA256: 851a60bded6c6f12ff012297c5b4d1e50499d287f571e4b25a96d0b0d50e5096
+Size: 324018
+MD5sum: 67fa3bd795e1cd9cd6b7cf092362512a
+SHA1: 38eefa6af962178edd9ba00eda2ce0ef4a343959
+SHA256: d1cbc872f7ed54a89a473824b016dc026872c1aa3efd00ce416d1948d344ada2
 Depiction: https://drwerke.github.io/cydia/depictions/jq.html
 Description: Command line JSON processor for iOS 6 (32-bit)
  jq filters and transforms JSON, with regular expressions (oniguruma inside).
  Compiled for this repository, not by the jq project.
+
+Package: less
+Name: less
+Version: 704-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Replaces: system-cmds (<= 433.4-11)
+Provides: more
+Section: Utilities
+Priority: important
+Installed-Size: 350
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.greenwoodsoftware.com/less/
+Filename: debs/less_704-1_iphoneos-arm.deb
+Size: 133412
+MD5sum: a4de410ff1a5963f0bddbdab4141eef3
+SHA1: 431d0e8605cb7c5e92a5e5a6e9831988ecaeb1f8
+SHA256: 29ffa4c1f67034e0af5ddf7b667e86db823b02486e1a772067899acb7dae0db1
+Depiction: https://drwerke.github.io/cydia/depictions/less.html
+Description: Pager for iOS 6 (32-bit)
+ Update of the less package. Compiled for this repository, not by its authors.
 
 Package: libssl3
 Name: OpenSSL 3 libraries
@@ -182,14 +224,114 @@ Installed-Size: 459
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Homepage: https://www.lua.org/
 Filename: debs/lua_5.5.1-1_iphoneos-arm.deb
-Size: 231928
-MD5sum: 088f6b421afebd1b83ff762b844e2f9b
-SHA1: 226c4196a6e233c7c4fd23a2683ab2df1d2c9ed4
-SHA256: 5304279aed09c29959ce25bb775cdc7bfbd702241d6955bfa50082b8bcd0b12c
+Size: 231880
+MD5sum: eaa70997a00079077f357ada57e1ec54
+SHA1: 73b45603edcefbe1983926e4b003930ab43395ec
+SHA256: 0e77af6c6184c6004713aab7f4b14eb63c449acc1dc96c652f85c8f741fbfff2
 Depiction: https://drwerke.github.io/cydia/depictions/lua.html
 Description: Lua 5.5 interpreter and compiler for iOS 6 (32-bit)
  The commands lua and luac, with 64-bit integers and floating point numbers.
  Compiled for this repository, not by the Lua authors.
+
+Package: make
+Name: Make
+Version: 4.4.1-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Development
+Priority: important
+Installed-Size: 227
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.gnu.org/software/make/
+Filename: debs/make_4.4.1-1_iphoneos-arm.deb
+Size: 114718
+MD5sum: 20092b969199e4e2887b04b77631829f
+SHA1: ab8f6615801517308371e014464ca0b66559dc36
+SHA256: e237bda7f5ec0ece0442c2f14c6741710d6d74f9d2561001431daa18caf6963e
+Depiction: https://drwerke.github.io/cydia/depictions/make.html
+Description: Build tool for iOS 6 (32-bit)
+ Update of the make package. Compiled for this repository, not by the GNU project.
+
+Package: nano
+Name: nano
+Version: 9.4-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Section: Text_Editors
+Priority: standard
+Installed-Size: 447
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.nano-editor.org/
+Filename: debs/nano_9.4-1_iphoneos-arm.deb
+Size: 231692
+MD5sum: e16f45114967e19a50a455c7deb4afdf
+SHA1: 1a2af4f1295bd3d3dcc91671a243a6018a70e1d4
+SHA256: 09b092585c394300ae8483cecb4e89a4c188d32a88a9ed053ba3616e7aad4edb
+Depiction: https://drwerke.github.io/cydia/depictions/nano.html
+Description: Text editor for iOS 6 (32-bit)
+ Update of the nano package. Compiled for this repository, not by the nano project.
+
+Package: patch
+Name: patch
+Version: 2.8.1-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Development
+Priority: important
+Installed-Size: 210
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://savannah.gnu.org/projects/patch/
+Filename: debs/patch_2.8.1-1_iphoneos-arm.deb
+Size: 97342
+MD5sum: 4ed3cc70fff7dc761217aeb397c29162
+SHA1: b254223e2478e87fa2eb96150fdd5ec9251a704b
+SHA256: f22bc807b42b1e931d800c8fc697798df4343b6e4454722c49f1557c0c939842
+Depiction: https://drwerke.github.io/cydia/depictions/patch.html
+Description: Apply diff files for iOS 6 (32-bit)
+ Update of the patch package. Compiled for this repository, not by the GNU project.
+
+Package: rsync
+Name: rsync
+Version: 3.5.2-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: important
+Installed-Size: 489
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://rsync.samba.org/
+Filename: debs/rsync_3.5.2-1_iphoneos-arm.deb
+Size: 269832
+MD5sum: dba0820f2893aa297b6f8c35af686cc9
+SHA1: fe3a71b71a24dbebc93748c69e78c5fe10f6e6ca
+SHA256: 038348fc21cff0ffcabc2713e09cf4c3042e3d084093596b98210f72551cab93
+Depiction: https://drwerke.github.io/cydia/depictions/rsync.html
+Description: File copy and synchronisation for iOS 6 (32-bit)
+ Update of the rsync package. Compiled for this repository, not by the rsync project.
+
+Package: screen
+Name: Screen
+Version: 5.0.4-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Section: Terminal_Support
+Priority: important
+Installed-Size: 643
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.gnu.org/software/screen/
+Filename: debs/screen_5.0.4-1_iphoneos-arm.deb
+Size: 466140
+MD5sum: 808cb6313f1aa26d09f27391afaecf2a
+SHA1: c4775b49456046cb52eb54e43661543afea4a02d
+SHA256: bddb81f1f1d096c7524e7efabfd7eea6787cb211e9c9cb120792ef1a821a0a4c
+Depiction: https://drwerke.github.io/cydia/depictions/screen.html
+Description: Terminal multiplexer for iOS 6 (32-bit)
+ Update of the screen package. Compiled for this repository, not by the GNU project.
 
 Package: socat
 Name: SOcket CAT
@@ -203,15 +345,35 @@ Installed-Size: 435
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Homepage: http://www.dest-unreach.org/socat/
 Filename: debs/socat_1.8.1.3-1_iphoneos-arm.deb
-Size: 169430
-MD5sum: 1a0f8c31d716346238e28a2efb681d64
-SHA1: 4a56966f789545e574716604fb0d24520cc84c47
-SHA256: 00a1d71075a3b46d185b676a7cc61d10bce3792bed1e5b7de1fb4245c77611fb
+Size: 169394
+MD5sum: a9e2b753a145bf4c72b413df332c0da8
+SHA1: d31b6c191b2c7e92d1ac3fd26f4f995bc112968a
+SHA256: 066080c728c9c5c976bfad21c01212e7672913c95fdef5692d29a178ac7121b8
 Depiction: https://drwerke.github.io/cydia/depictions/socat.html
 Description: socat 1.8 for iOS 6 (32-bit), TLS 1.2 and 1.3
  Update of the socat package: relays data between sockets, files, programs and
  TLS connections, using libssl3. Without the READLINE address. Compiled for
  this repository, not by the socat project.
+
+Package: sqlite3
+Name: SQLite 3.x
+Version: 3.55.0-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), sqlite3-lib, readline (>= 6.0)
+Section: Data_Storage
+Priority: standard
+Installed-Size: 1874
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://sqlite.org/
+Filename: debs/sqlite3_3.55.0-1_iphoneos-arm.deb
+Size: 1068892
+MD5sum: cab06e0b20f17052340423399e14ce2c
+SHA1: 66af6fdd3c95ee793455a6cd332d3185ece383cd
+SHA256: ebb65ac938208be930883ed55715aee15de8c49df0f94832b0bf0d74bf8116e8
+Depiction: https://drwerke.github.io/cydia/depictions/sqlite3.html
+Description: SQLite command line shell for iOS 6 (32-bit)
+ Update of the sqlite3 package. Compiled for this repository, not by the SQLite project.
 
 Package: tree
 Name: tree
@@ -225,10 +387,10 @@ Installed-Size: 107
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Homepage: https://oldmanprogrammer.net/source.php?dir=projects/tree
 Filename: debs/tree_2.3.2-1_iphoneos-arm.deb
-Size: 40416
-MD5sum: e33295a753f6707208128dedfebaa070
-SHA1: eff5f3c984401b359dc7e675e3ed35aff0243d59
-SHA256: b916913b1d008a995ba4b8a68c8a487b85609b6606d3750fa9ad9823774161ba
+Size: 40374
+MD5sum: 6f2f168561c84251a94ec5c8ec29951a
+SHA1: 673b2ae8dbfeaed3a31f5dc2a76aa4fec36b0e59
+SHA256: 6049b7c3dbc7364289e05a5cd34fba93ada3aeb30daa549ee5c1e72cf0daf5eb
 Depiction: https://drwerke.github.io/cydia/depictions/tree.html
 Description: Directory listing as a tree for iOS 6 (32-bit)
  Lists folders recursively, also as JSON, XML or HTML. Compiled for this

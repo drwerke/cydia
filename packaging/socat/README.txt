@@ -2,8 +2,7 @@ socat for iOS 6 (32-bit)
 ========================
 
 Compiled for this repository, not by the socat project. Provided as-is, without warranty of any kind.
-Use at your own risk. Compiled and tried on a PC only (Linux build of the same sources and options, and checks of
-the iOS binaries); not yet tried on a device.
+Use at your own risk. Tried on an iPhone 3GS with iOS 6.1.6.
 
 /usr/bin/socat, filan and procan, as in the package socat of apt.saurik.com (1.7.1.1).
 TLS uses the package libssl3 (TLS 1.2 minimum); certificates are checked against those of ca-certificates.

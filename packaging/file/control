@@ -1,0 +1,13 @@
+Package: file
+Name: file
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.darwinsys.com/file/
+Description: Guess the type of a file for iOS 6 (32-bit)
+ Update of the file package. Compiled for this repository, not by their authors.

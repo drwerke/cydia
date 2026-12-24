@@ -2,8 +2,7 @@ jq for iOS 6 (32-bit)
 =====================
 
 Compiled for this repository, not by the jq project. Provided as-is, without warranty of any kind.
-Use at your own risk. Compiled and tried on a PC only (Linux build of the same sources and options, and checks of
-the iOS binaries); not yet tried on a device.
+Use at your own risk. Tried on an iPhone 3GS with iOS 6.1.6.
 
 /usr/bin/jq, with libjq, oniguruma and decNumber of the jq sources linked inside.
 Differences from a PC build: exp10 is computed with pow (the system function needs iOS 7).

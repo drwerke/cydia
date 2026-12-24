@@ -2,8 +2,7 @@ tree for iOS 6 (32-bit)
 =======================
 
 Compiled for this repository, not by the author of tree. Provided as-is, without warranty of any kind.
-Use at your own risk. Compiled and tried on a PC only (Linux build of the same sources and options, and checks of
-the iOS binaries); not yet tried on a device.
+Use at your own risk. Tried on an iPhone 3GS with iOS 6.1.6.
 
 /usr/bin/tree. File names that are not ASCII need a UTF-8 locale, or the option -N.
 

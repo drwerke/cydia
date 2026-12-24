@@ -102,7 +102,9 @@ stage_lua() { stage_net lua "$LUA_VERSION" "$LUA_SHA256" COPYING; }
 stage_iperf3() { stage_net iperf3 "$IPERF_VERSION" "$IPERF_SHA256" LICENSE; }
 stage_socat() { stage_net socat "$SOCAT_VERSION" "$SOCAT_SHA256" COPYING COPYING.OpenSSL; }
 
-[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat
+. "$ROOT/tools/stage_cli.sh"
+
+[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat $CLI_PACKAGES
 mkdir -p "$ROOT/debs"
 for name; do
     id=${name//-/_}

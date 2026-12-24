@@ -15,11 +15,19 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `wget` | 1.25.0-1 | GNU Wget, using `libssl3` |
 | `expat` | 2.11.0-1 | Expat XML parser, headers and `xmlwf` |
 | `git` | 2.98.0-1 | Git, using `curl`, `expat` and `libssl3` |
-| `jq` | 1.8.2-1 | JSON processor, with oniguruma inside (not tried on a device) |
-| `tree` | 2.3.2-1 | Directory listing as a tree (not tried on a device) |
-| `lua` | 5.5.1-1 | Lua interpreter and compiler, 64-bit integers (not tried on a device) |
-| `iperf3` | 3.22.2-1 | Network speed test, using `libssl3` (not tried on a device) |
-| `socat` | 1.8.1.3-1 | socat, using `libssl3`, without READLINE (not tried on a device) |
+| `jq` | 1.8.2-1 | JSON processor, with oniguruma inside |
+| `tree` | 2.3.2-1 | Directory listing as a tree |
+| `lua` | 5.5.1-1 | Lua interpreter and compiler, 64-bit integers |
+| `iperf3` | 3.22.2-1 | Network speed test, using `libssl3` |
+| `socat` | 1.8.1.3-1 | socat, using `libssl3`, without READLINE |
+| `rsync` | 3.5.2-1 | File copy and synchronisation |
+| `less` | 704-1 | Pager |
+| `nano` | 9.4-1 | Text editor |
+| `sqlite3` | 3.55.0-1 | SQLite command line shell |
+| `make` | 4.4.1-1 | GNU make |
+| `patch` | 2.8.1-1 | GNU patch |
+| `file` | 5.48-1 | File type detection, with libmagic |
+| `screen` | 5.0.4-1 | GNU screen, not setuid |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -39,6 +47,8 @@ installed:
   repository on GitHub through the new libcurl (run from a temporary folder, not installed);
 - `expat` 2.11.0-1 and `git` 2.98.0-1, new installations: `tests/device/git-expat.sh` (commits, merges, gc, fsck, local
   push, SHA-1 and SHA-256, clone over HTTPS, expired certificate refused);
+- `jq`, `tree`, `lua`, `iperf3`, `socat` (`tests/device/net.sh`) and `rsync`, `less`, `nano`, `sqlite3`, `make`, `patch`,
+  `file`, `screen` (`tests/device/tools.sh`), new installations; `less`, `nano` and `screen` not interactively;
 - the old `openssl` command still works.
 
 On that device wget 1.16-4 was unpacked but not configured (its `gettext` was missing) when it was upgraded; the
@@ -57,7 +67,7 @@ Never tried: PHP, SWORD, other devices and iOS versions. `tests/device/` has the
 
 ## jq, tree, lua, iperf3, socat
 
-Built by `tools/build_net.sh`. Compiled and tried on a PC only: the Linux builds of the same sources and options pass
+Built by `tools/build_net.sh`. Tried on an iPhone 3GS with `tests/device/net.sh`. On a PC, the Linux builds of the same sources and options pass
 `tests/test_net.py` (with AddressSanitizer, 127.0.0.1 only), the iOS binaries pass `tools/check_symbols.sh`, and
 install, upgrade, downgrade and removal pass in `tests/test_dpkg.py`. After installing them, `sh net.sh`
 (`tests/device/net.sh`) tries them on the device in under a minute, on 127.0.0.1 only.
@@ -149,6 +159,23 @@ Both update the packages of apt.saurik.com (`expat` 2.0.1-3, `git` 2.8.1-5). Tri
 - git is under the GPL, version 2: unmodified
   [git-2.98.0.tar.xz](https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz) (SHA-256 in
   `versions.sh`) plus `patches/git/`, built by `tools/build_git.sh`; the license is in `/usr/share/doc/git/COPYING`.
+
+## Command line tools
+
+`rsync`, `less`, `nano`, `sqlite3`, `make`, `patch`, `file` and `screen` were tried on an
+iPhone 3GS with `tests/device/tools.sh`, as new installations and not interactively. Provided as-is.
+
+- Built for the PC with the same options (with AddressSanitizer): `tests/test_cli.py`. Upgrade, downgrade and removal
+  with dpkg: `tests/test_dpkg_cli.py`. iOS binaries: `tools/check_symbols_cli.sh`. On the device, after installing:
+  `sh tests/device/tools.sh`.
+- ncurses, readline, bash and the other base packages are not changed. `less` and `nano` use `libncursesw`, `screen`
+  and `sqlite3` use `libncurses`, all of the `ncurses` package of saurik.
+- `rsync`: iOS 6 has no `*at()` system calls, so the protection against symlink races of newer versions is missing;
+  no ACLs, extended attributes, xxhash, zstd or lz4.
+- `sqlite3`: SQLite is inside the command; the library of iOS and `sqlite3-lib` are not touched.
+- `screen`: not setuid, sockets in `~/.screen`; close the sessions of 4.0.3 before upgrading.
+- Build: `tools/build_cli.sh host file`, then `tools/build_cli.sh ios`, then
+  `tools/make_deb.sh rsync less nano sqlite3 make patch file screen`.
 
 ## Building
 
