@@ -20,6 +20,7 @@ BINARIES=("$CRYPTO" "$SSLLIB" "$LIB" "$CURL" "$WGET")
 XPLIB=$(echo "$W"/expat/root/usr/lib/libexpat.1.*.dylib); GITBIN="$W/git/root/usr"
 BINARIES+=("$XPLIB" "$W/expat/root/usr/bin/xmlwf" "$GITBIN/bin/git" "$GITBIN/bin/git-shell"
     "$GITBIN"/libexec/git-core/git-{http-fetch,http-push,imap-send,remote-http,sh-i18n--envsubst})
+OSSL="$W/openssl-cmd/src/apps/openssl"; BINARIES+=("$OSSL")
 
 # libraries each binary may load (besides itself)
 allowed() {
@@ -28,6 +29,7 @@ allowed() {
         libssl.3.dylib) echo "libcrypto.3 libSystem.B" ;;
         libcurl.4.dylib) echo "libssl.3 libcrypto.3 libz.1 libSystem.B" ;;
         curl) echo "libcurl.4 libssl.3 libcrypto.3 libz.1 libSystem.B" ;;
+        openssl) echo "libssl.3 libcrypto.3 libSystem.B" ;;
         wget) echo "libssl.3 libcrypto.3 libSystem.B" ;;
         libexpat.1.*.dylib) echo "libexpat.1 libSystem.B" ;;
         xmlwf) echo "libexpat.1 libSystem.B" ;;
@@ -84,7 +86,7 @@ if "${CC[@]}" -c "$TMP/neg.c" -o "$TMP/neg.o" 2> /dev/null; then fail "the avail
 
 # OpenSSL symbols: everything that libssl.3 and libcrypto.3 export
 "$T/nm" -gU "$SSLLIB" "$CRYPTO" | awk 'NF == 3 {print $3}' | LC_ALL=C sort -u > "$TMP/ossl"
-for f in "$LIB" "$CURL" "$WGET" "$SSLLIB" "$GITBIN/bin/git"; do
+for f in "$LIB" "$CURL" "$WGET" "$SSLLIB" "$OSSL" "$GITBIN/bin/git"; do
     n=$(basename "$f")
     "$T/nm" -m "$f" | sed -n 's/.*(undefined.* external \(.*\) (from \(.*\))$/\1 \2/p' | LC_ALL=C sort > "$TMP/bound"
     # names that libSystem has too are not OpenSSL's

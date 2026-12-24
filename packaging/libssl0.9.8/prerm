@@ -1,0 +1,9 @@
+#!/bin/sh
+# The old openssl package (0.9.8) does not depend on this one: while it is installed, removing this package would
+# delete the libraries of OpenSSH.
+[ "$1" = remove ] || exit 0
+set -- $(dpkg-query -W -f='${Status} ${Version}' openssl 2>/dev/null)
+case "$3" in ''|not-installed|config-files) exit 0 ;; esac
+dpkg --compare-versions "$4" ge 3.5 && exit 0
+echo "libssl0.9.8 is not removed: openssl $4 and programs such as OpenSSH need these libraries." >&2
+exit 1

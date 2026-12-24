@@ -15,6 +15,8 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `wget` | 1.25.0-1 | GNU Wget, using `libssl3` |
 | `expat` | 2.11.0-1 | Expat XML parser, headers and `xmlwf` |
 | `git` | 2.98.0-1 | Git, using `curl`, `expat` and `libssl3` |
+| `openssl` | 3.5.10-1 | The `openssl` 3.5 command and headers, using `libssl3` (tried on a PC only) |
+| `libssl0.9.8` | 0.9.8zg-14 | The 0.9.8 libraries of saurik, unchanged (tried on a PC only) |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -65,15 +67,35 @@ links are absolute, so they work with and without the `openssl` package of sauri
 a link to `/etc/ssl/certs`; the two packages share no file. No environment variable is set. The certificates of iOS
 are not changed.
 
+## openssl 3.5 and libssl0.9.8
+
+Together they upgrade `openssl` 0.9.8zg-13 of saurik. `libssl0.9.8` takes over, byte for byte, `libssl.0.9.8.dylib`
+and `libcrypto.0.9.8.dylib` (OpenSSH and the other old programs load them), the engines (drivers for hardware iOS
+devices do not have, kept only to remove nothing), `/etc/ssl/openssl.cnf`, `/etc/ssl/certs`, `/etc/ssl/private` and
+`/usr/lib/ssl`. `openssl` now has `/usr/bin/openssl` 3.5, `c_rehash`, the headers, the `.pc` files, `libssl.dylib` and
+`libcrypto.dylib` (now pointing to 3.x) and `/usr/lib/ssl3/openssl.cnf`; it pre-depends on `libssl0.9.8`, so the
+libraries are taken over before anything of the old package is removed.
+
+- Upgrade with Cydia or `apt-get install openssl` (`apt-get upgrade` keeps it back, as it needs new packages).
+- Do not remove `libssl0.9.8`. While the old `openssl` is installed, its removal script refuses.
+- Scripts and programs written for the 0.9.8 command, or building against the headers, now get 3.5: TLS 1.2 is the
+  minimum, old algorithms need `-provider legacy`. A program that opens `libssl.dylib` by that name gets 3.x.
+- Back: `apt-get install openssl=0.9.8zg-13` (with the saurik source); `libssl0.9.8` stays installed.
+
+Checked on a PC only: `tests/test_openssl_split.py` (dpkg and apt in temporary folders, interrupted runs, downgrade,
+removal) and `tests/device/openssl-cmd.sh` with a Linux build of the same command. To try the iOS command on a device
+without installing anything: `tools/build_openssl.sh ios-cmd`, `tools/build_device_openssl.sh`, copy
+`work/device-openssl/` and run `sh openssl-cmd.sh` there.
+
 ## libssl3: why it sits beside OpenSSL 0.9.8
 
-The `openssl` package of saurik (0.9.8zg) is not touched. Existing programs look for its libraries under their own
+The 0.9.8 libraries of saurik stay. Existing programs look for its libraries under their own
 file names (`libssl.0.9.8.dylib`, `libcrypto.0.9.8.dylib`), and 0.9.8 and 3.x are not compatible: a program compiled
 for the first cannot use the second. So the new libraries are added under their names, `libssl.3.dylib` and
 `libcrypto.3.dylib`, and programs move to them as they are rebuilt. A process may load both (git and PHP do, through
 libcurl): each program and library is bound to its own, with the two-level namespace of Mach-O.
 
-The package has no headers and no command. It has all the algorithms of a default OpenSSL build; the "legacy"
+The package has no headers and no command (those are in `openssl` 3.5). It has all the algorithms of a default OpenSSL build; the "legacy"
 provider is inside `libcrypto`. TLS 1.2 is the minimum (TLS 1.0, 1.1 and SSL 3 are not built). No configuration file
 is read by default, and the `openssl.cnf` of 0.9.8 is in another folder (`OPENSSLDIR` is `/usr/lib/ssl3`).
 
@@ -142,6 +164,7 @@ On Linux you need:
 ```
 export TC=/path/to/toolchain
 tools/build_openssl.sh ios   # downloads the sources, checks SHA-256 and PGP signature, builds
+tools/build_openssl.sh ios-cmd   # the openssl command, without touching the libraries above
 tools/build_curl.sh ios
 tools/build_wget.sh ios
 tools/build_expat.sh ios
@@ -159,10 +182,12 @@ Tests on the PC (needs `zlib` headers, the `openssl` command, `fakeroot`):
 
 ```
 for p in openssl curl wget; do tools/build_$p.sh host; done
+tools/build_openssl.sh host-cmd
 tools/build_device_test.sh   # test program for the device (work/device/), compared with a run on the PC
 python3 tests/test_host.py
 for p in expat git; do tools/build_$p.sh host; done; python3 tests/test_git.py
 python3 tests/test_dpkg.py   # downloads a few old packages of saurik and Bingner into dl/saurik/
+python3 tests/test_openssl_split.py
 ```
 
 On the device, as root, in a copy of `work/device/`: `sh run.sh lib` after installing `ca-certificates` and `libssl3`

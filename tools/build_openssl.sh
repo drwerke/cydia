@@ -3,11 +3,14 @@
 # Builds OpenSSL as shared libraries (libssl.3, libcrypto.3) from the pinned source.
 #   tools/build_openssl.sh ios    for iOS 6, armv7        -> work/ios/openssl/root/usr/{lib,include}
 #   tools/build_openssl.sh host   same options for this Linux computer, for the tests -> work/host/openssl/root
+#   tools/build_openssl.sh ios-cmd|host-cmd   the "openssl" command (package openssl), in a separate tree
+#                                      (work/<target>/openssl-cmd): the libraries of libssl3 are not touched
 # OPENSSLDIR is /usr/lib/ssl3 (for "host": work/host/ssl3): not /usr/lib/ssl, where the openssl.cnf of the
 # OpenSSL 0.9.8 package is.  Environment: see tools/common.sh.
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
-TARGET="${1:?usage: tools/build_openssl.sh ios|host}"
+TARGET="${1:?usage: tools/build_openssl.sh ios|host[-cmd]}"
+CMD=; case $TARGET in *-cmd) CMD=1; TARGET=${TARGET%-cmd} ;; esac
 TAR=openssl-$OPENSSL_VERSION.tar.gz
 URL=https://github.com/openssl/openssl/releases/download/openssl-$OPENSSL_VERSION
 fetch "$URL/$TAR" "$TAR"
@@ -23,7 +26,9 @@ OPTS=(shared no-dso no-module no-engine no-apps no-tests no-docs no-async no-com
     no-ssl3 no-tls1 no-tls1_1 no-dtls1 no-weak-ssl-ciphers no-autoload-config no-filenames
     --with-rand-seed=devrandom --prefix=/usr --libdir=lib -DBROKEN_CLANG_ATOMICS)
 
-B="$WORK/$TARGET/openssl"; rm -rf "$B"; mkdir -p "$B/src"
+[ -z "$CMD" ] || for i in "${!OPTS[@]}"; do [ "${OPTS[i]}" != no-apps ] || unset "OPTS[i]"; done
+
+B="$WORK/$TARGET/openssl${CMD:+-cmd}"; rm -rf "$B"; mkdir -p "$B/src"
 tar xzf "$DL/$TAR" -C "$B/src" --strip-components=1
 for p in "$ROOT"/patches/openssl/*.patch; do patch -s -d "$B/src" -p1 < "$p"; done
 cd "$B/src"
@@ -41,6 +46,13 @@ else
     SAN="${HOST_SAN--fsanitize=address}"
     ./Configure "${OPTS[@]}" ${SAN:+enable-asan} --openssldir="$WORK/host/ssl3" > ../configure.log
     MAKE_ARGS=()
+fi
+if [ -n "$CMD" ]; then
+    { make -j"$JOBS" build_generated "${MAKE_ARGS[@]}" && make -j"$JOBS" apps/openssl "${MAKE_ARGS[@]}"; } \
+        > ../build.log 2>&1 || { tail -40 ../build.log; exit 1; }
+    [ "$TARGET" != ios ] || strip_sign apps/openssl
+    ls -l apps/openssl
+    exit 0
 fi
 make -j"$JOBS" build_libs "${MAKE_ARGS[@]}" > ../build.log 2>&1 || { tail -40 ../build.log; exit 1; }
 make install_dev DESTDIR="$B/root" "${MAKE_ARGS[@]}" > ../install.log 2>&1 || { tail -40 ../install.log; exit 1; }
