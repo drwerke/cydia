@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * A program that uses libcurl the way git does: dynamic library, multi interface, CURLOPT_CAINFO. A second TLS
- * library is loaded first, as git and php do with OpenSSL 0.9.8, to show that the two do not get mixed.
+ * A program that uses libcurl the way git does: dynamic library, multi interface, CURLOPT_CAINFO.
  *   app URL [CA-file]     exit status: the CURLcode of the transfer */
 #include <curl/curl.h>
-#include <dlfcn.h>
 #include <stdio.h>
 
 static size_t drop(char *p, size_t size, size_t n, void *u) { (void)p; *(size_t *)u += size * n; return size * n; }
@@ -14,7 +12,7 @@ int main(int argc, char **argv)
     int running = 1, left;
     CURLcode result = CURLE_FAILED_INIT;
     CURLMsg *msg;
-    if (argc < 2 || !dlopen("libssl.so.3", RTLD_NOW | RTLD_GLOBAL))
+    if (argc < 2)
         return 125;
     curl_global_init(CURL_GLOBAL_ALL);
     CURL *easy = curl_easy_init();

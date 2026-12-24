@@ -57,12 +57,12 @@ if [ "$PART" != lib ]; then
     echo "== wget"
     wget -V > "$T/v" 2>&1
     t "wget 1.25.0" grep 'GNU Wget 1\.25\.0' "$T/v"
-    t "https://www.gnu.org/" wget -q -O "$T/page" https://www.gnu.org/
+    t "https://curl.se/" wget -q -O "$T/page" https://curl.se/
     code "expired certificate refused" 5 wget -q -O "$T/x" https://expired.badssl.com/
     code "wrong name refused" 5 wget -q -O "$T/x" https://wrong.host.badssl.com/
     code "self-signed certificate refused" 5 wget -q -O "$T/x" https://self-signed.badssl.com/
-    URL=https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz
-    t "5 MB download" wget -q -O "$T/big" "$URL"
+    URL=https://curl.se/download/curl-8.24.0.tar.xz
+    t "3 MB download" wget -q -O "$T/big" "$URL"
     # keep the first part only, then resume
     t "part of the file" curl -fsS -r 0-999999 -o "$T/part" "$URL"
     t "resume with -c" wget -q -c -O "$T/part" "$URL"
