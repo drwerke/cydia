@@ -3,7 +3,7 @@ verification with a current Mozilla CA list, IPv6. OpenSSL 3.5 is built into the
 <p>It upgrades the older <code>curl</code> 7.33.0 package, so programs that depend on it (git, PHP, SWORD) use the
 new library. Compiled for this repository, not by the curl authors.</p>
 <h2>Status</h2>
-<p>Built and tested on a PC only. Not yet tried on a device.</p>
+<p>Tried on an iPhone 3GS with iOS 6.1.6: upgrade from 7.33.0, HTTPS sites, invalid certificates refused, downloads, and git 2.8.1 reading a repository on GitHub. Not tried on other devices, nor with PHP and SWORD.</p>
 <h2>Differences from 7.33.0</h2>
 <ul>
 <li>TLS 1.2 is the minimum: servers that only speak TLS 1.0 or 1.1, or SSL, are refused.</li>

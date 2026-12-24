@@ -15,14 +15,18 @@ The packages are compiled here, not by their upstream authors. This is not the r
 
 ## Status
 
-**Not yet tried on a device.** What has been done, on a PC:
+`curl` 8.24.0-1 has been tried on one device, an iPhone 3GS with iOS 6.1.6 (24 December 2026):
 
-- the iOS binaries are built, and their symbols, architecture, minimum version and signature are checked;
-- the same source, patches and configure options, built for Linux, pass `tests/test_host.py` (certificate
-  verification, TLS 1.2 and 1.3, HTTP, FTP, IPv6, resume, a download above 2 GB, a program loading libcurl).
+- upgrade from curl 7.33.0-9 with dpkg; that version could not open https://curl.se/, the new one does;
+- HTTPS to five public sites with certificate verification; expired, self-signed and wrong name certificates refused;
+- a 3 MB download with the expected SHA-256, the same after being resumed, and a compressed page;
+- git 2.8.1 of apt.saurik.com, a generic `arm` program from 2016, reads a repository on GitHub through the new libcurl
+  (it was run from a temporary folder, not installed).
 
-The PC tests use a 64-bit build and a newer zlib: they say nothing about 32-bit behaviour or about the libraries
-of iOS 6.
+Not tried on a device: PHP, SWORD, other devices and iOS versions, FTP, mail protocols, files above 2 GB.
+
+On a PC, the same source, patches and options built for Linux pass `tests/test_host.py` (certificates, TLS 1.2 and 1.3,
+HTTP, FTP, IPv6, resume, a download above 2 GB, a program loading libcurl). They use a 64-bit build and a newer zlib.
 
 ## Using the repository
 
@@ -37,8 +41,9 @@ It has the name of the `curl` package of apt.saurik.com (7.33.0-9) and a higher 
 git, PHP and SWORD depend on that package and load the new `/usr/lib/libcurl.4.dylib`.
 
 - armv7 only, iOS 6.0 to 10.x. armv7s devices run it too; a second slice would double the size for no clear gain.
-  The older 32-bit programs that load libcurl are generic `arm` executables: they should load an armv7 library on
-  an armv7 device, but this still has to be tried.
+  Older generic `arm` programs load it on an armv7 device (seen with git).
+- The old 7.33.0 `curl` command does not work with this library: it always sets an option that curl removed in 8.17
+  (`CURLOPT_KRBLEVEL`). The package replaces that command, so this only matters for a copy kept elsewhere.
 - OpenSSL is linked inside libcurl and only `curl_*` names are exported, so it does not mix with the OpenSSL
   0.9.8 that git and PHP load. The `openssl` dependency stays: PHP links it and gets it through this package.
 - TLS 1.2 is the minimum. Certificates are verified against `/usr/share/curl/cacert.pem`.
