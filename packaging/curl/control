@@ -2,12 +2,12 @@ Package: curl
 Name: cURL
 Version: @VERSION@
 Architecture: iphoneos-arm
-Pre-Depends: dpkg (>= 1.14.25-8)
-Depends: openssl, firmware (>= 6.0), firmware (<< 11.0)
+Pre-Depends: dpkg (>= 1.14.25-8), ca-certificates (>= @CA_VERSION@), libssl3 (>= @LIBSSL_VERSION@)
+Depends: openssl, ca-certificates (>= @CA_VERSION@), libssl3 (>= @LIBSSL_VERSION@), firmware (>= 6.0), firmware (<< 11.0)
 Section: Networking
 Priority: standard
 Installed-Size: @SIZE@
-Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Maintainer: @MAINTAINER@
 Homepage: https://curl.se/
 Description: curl 8.24.0 with OpenSSL 3.5 for iOS 6 (32-bit)
  Update of the curl package: the curl command and libcurl, with TLS 1.2 and 1.3

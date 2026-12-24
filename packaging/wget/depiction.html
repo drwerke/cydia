@@ -1,0 +1,18 @@
+<p>GNU Wget, updated: HTTP, HTTPS (TLS 1.2 and 1.3, certificates verified) and FTP. It upgrades the
+<code>wget</code> 1.16 package and keeps <code>/usr/etc/wgetrc</code>. Compiled for this repository, not by the GNU
+project.</p>
+<h2>Status</h2>
+<p>Compiled and checked on a PC. Not tried on a device.</p>
+<h2>Differences from 1.16</h2>
+<ul>
+<li>TLS 1.2 is the minimum.</li>
+<li>No translated messages, no international domain names, no NTLM, no PCRE.</li>
+<li>No need for the <code>gettext</code> and <code>openssl</code> packages.</li>
+</ul>
+<h2>Going back</h2>
+<p>With the source of saurik still added, as root:<br><code>apt-get install wget=1.16-4</code></p>
+<h2>License and source</h2>
+<p>GNU GPL version 3 or later (text in <code>/usr/share/doc/wget/</code>). The source is the unmodified
+<a href="https://ftp.gnu.org/gnu/wget/">wget release of ftp.gnu.org</a>; the build scripts are in the
+<a href="https://github.com/drwerke/cydia">repository of this package</a>.</p>
+<p>Provided as-is, without warranty of any kind. Use at your own risk.</p>

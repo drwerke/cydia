@@ -1,0 +1,14 @@
+Package: ca-certificates
+Name: CA Certificates
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Security
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://curl.se/docs/caextract.html
+Description: Mozilla root certificates in /etc/ssl/certs
+ The list of certificate authorities of Mozilla, used by programs to verify
+ the certificates of servers. It does not change the certificates of iOS.

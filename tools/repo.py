@@ -104,7 +104,7 @@ def main():
         'tlsroot.litten.ca</a> in Safari (a third-party site). Without them iOS 6 may not be able to open this '
         'source.</li>\n'
         '<li>In Cydia, go to Sources, Edit, Add and enter:<br><code>%s</code></li>\n'
-        '<li>Install or upgrade the package.</li>\n</ol>\n'
+        '<li>Install or upgrade the packages.</li>\n</ol>\n'
         '<h2>Packages</h2>\n<ul>\n%s</ul>\n'
         '<p>The source is not signed. Provided as-is, without warranty of any kind. Use at your own risk.</p>\n')
         % (html.escape(conf["LABEL"]), html.escape(DESCRIPTION), html.escape(base), rows)))

@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Installs, upgrades, downgrades and removes the packages with dpkg in temporary folders, never on this system.
+
+    python3 tests/test_dpkg.py
+
+Uses the .deb files of debs/ and, next to them, the packages of apt.saurik.com and apt.bingner.com listed in OTHERS
+(downloaded once into dl/saurik/ and checked). dpkg runs as a normal user (fakeroot) with --root: it cannot change the system.
+TEST_TMP: folder for temporary files.
+"""
+import concurrent.futures
+import glob
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CACHE = os.path.join(os.path.abspath(os.environ.get("DL", os.path.join(ROOT, "dl"))), "saurik")
+OTHERS = {
+    "openssl": ("https://apt.saurik.com/debs/openssl_0.9.8zg-13_iphoneos-arm.deb",
+                "0e57f4b5968fc32c1fb56c1361d163a1ffdcda9173145551aff839cfc19be664"),
+    "curl": ("https://apt.saurik.com/debs/curl_7.33.0-9_iphoneos-arm.deb",
+             "1e10da5c5835e319f482d05c8ad9f76a6869b3e52d360231e1958c4ab6edf3d3"),
+    "wget": ("https://apt.saurik.com/debs/wget_1.16-4_iphoneos-arm.deb",
+             "e35a50a6e4d9be59c46b822062c2aead1fe48512bb2fd4b6c8e646b8de08bd64"),
+    "ca-certificates": ("https://apt.bingner.com/debs/1443.00/ca-certificates_20231103-1_iphoneos-arm.deb",
+                        "0ad2ad987e7336ff37285a533a2404de7c3963123794d79e4adbebf44d22e2de"),
+}
+# packages a device has and that are not part of the test
+PRESENT = (("dpkg", "1.16"), ("firmware", "6.1.6"), ("gettext", "0.17-7"))
+CA = "etc/ssl/certs/cacert.pem"
+failures = []
+
+
+def old(name):
+    url, sha256 = OTHERS[name]
+    path = os.path.join(CACHE, url.rsplit("/", 1)[1])
+    if not os.path.isfile(path):
+        os.makedirs(CACHE, exist_ok=True)
+        urllib.request.urlretrieve(url, path)
+    with open(path, "rb") as f:
+        if hashlib.sha256(f.read()).hexdigest() != sha256:
+            sys.exit("wrong SHA-256: " + path)
+    return path
+
+
+def new(name, revision=None):
+    """The .deb of debs/: the given version, or the newest."""
+    found = glob.glob(os.path.join(ROOT, "debs", "%s_%s_*.deb" % (name, revision or "*")))
+    best = found[0]
+    for deb in found[1:]:
+        if subprocess.run(["dpkg", "--compare-versions", deb.split("_")[1], "gt", best.split("_")[1]]).returncode == 0:
+            best = deb
+    return best
+
+
+class Device:
+    def __init__(self, label, tmp):
+        self.label = label
+        self.root = os.path.join(tmp, label)
+        self.admin = os.path.join(self.root, "var/lib/dpkg")
+        for d in (self.admin + "/info", self.admin + "/updates", self.root + "/private/etc", self.root + "/usr/lib"):
+            os.makedirs(d)
+        os.symlink("private/etc", os.path.join(self.root, "etc"))        # as on iOS
+        with open(self.admin + "/status", "w") as f:
+            for name, version in PRESENT:
+                f.write("Package: %s\nStatus: install ok installed\nVersion: %s\nArchitecture: iphoneos-arm\n"
+                        "Maintainer: test\nDescription: test\n\n" % (name, version))
+                for kind in (".list", ".md5sums"):
+                    open(os.path.join(self.admin, "info", name + kind), "w").close()
+        host = subprocess.run(["dpkg", "--print-architecture"], capture_output=True, text=True).stdout
+        with open(self.admin + "/arch", "w") as f:
+            f.write(host + "iphoneos-arm\n")
+
+    def check(self, name, ok, detail=""):
+        print(("ok    " if ok else "FAIL  ") + self.label + ": " + name + ("" if ok else "  " + detail), flush=True)
+        if not ok:
+            failures.append(name)
+
+    def dpkg(self, *args):
+        p = subprocess.run(["fakeroot", "dpkg", "--root=" + self.root, "--admindir=" + self.admin,
+                            "--log=" + os.path.join(self.root, "dpkg.log"), "--force-architecture",
+                            "--force-script-chrootless", *args], stdin=subprocess.DEVNULL, capture_output=True,
+                           text=True, timeout=55, env=dict(os.environ, LC_ALL="C",
+                                                          PATH=os.environ["PATH"] + ":/usr/sbin:/sbin"))
+        return p.returncode, p.stdout + p.stderr
+
+    def run(self, name, *args, fails=False):
+        rc, out = self.dpkg(*args)
+        self.check(name, (rc != 0) == fails, "dpkg exit %d\n%s" % (rc, out[-1500:]))
+        return out
+
+    def path(self, name):
+        """The file a path of the device leads to (links followed inside the temporary root)."""
+        done, parts = self.root, name.strip("/").split("/")
+        for _ in range(200):
+            if not parts:
+                return done
+            here = os.path.join(done, parts.pop(0))
+            if os.path.islink(here):
+                target = os.readlink(here)
+                if target.startswith("/"):
+                    done = self.root
+                parts = [p for p in target.split("/") if p not in ("", ".")] + parts
+            else:
+                done = os.path.normpath(here)
+        return done
+
+    def read(self, name):
+        try:
+            with open(self.path(name), "rb") as f:
+                return f.read()
+        except OSError:
+            return None
+
+    def version(self, package):
+        p = subprocess.run(["dpkg-query", "--admindir=" + self.admin, "-W", "-f=${db:Status-Status} ${Version}",
+                            package], capture_output=True, text=True)
+        state = p.stdout.split()
+        return state[1] if len(state) == 2 and state[0] == "installed" else None
+
+    def snapshot(self, package):
+        """Every file and link of an installed package, with its content."""
+        with open(os.path.join(self.admin, "info", package + ".list")) as f:
+            names = f.read().split("\n")
+        result = {}
+        for name in filter(None, names):
+            full = os.path.join(self.root, name.lstrip("/"))
+            if os.path.islink(full):
+                result[name] = "-> " + os.readlink(full)
+            elif os.path.isfile(full):
+                with open(full, "rb") as f:
+                    result[name] = hashlib.sha256(f.read()).hexdigest()
+        return result
+
+    def certificates(self, what):
+        ca = self.read(CA)
+        self.check("certificates through every path, " + what,
+                   ca is not None and self.read("usr/lib/ssl/cert.pem") == ca and self.read("usr/lib/ssl3/cert.pem") == ca)
+
+    def audit(self):
+        rc, out = self.dpkg("--audit")
+        self.check("no half installed package", rc == 0 and not out.strip(), out)
+
+
+def upgrade(tmp):
+    """A device with the packages of saurik and curl 8.24.0-1, upgraded step by step."""
+    d = Device("upgrade", tmp)
+    d.run("install openssl 0.9.8zg", "-i", old("openssl"))
+    d.run("install curl 7.33.0-9 and wget 1.16-4", "-i", old("curl"), old("wget"))
+    openssl = d.snapshot("openssl")
+    wgetrc = d.read("usr/etc/wgetrc")
+    d.run("upgrade to curl 8.24.0-1", "-i", new("curl", "8.24.0-1"))
+    d.run("curl -2 alone is refused before anything changes", "-i", new("curl"), fails=True)
+    d.check("curl -1 is still complete", d.version("curl") == "8.24.0-1" and d.read("usr/share/curl/cacert.pem"))
+    d.run("step 1: ca-certificates and libssl3", "-i", new("ca-certificates"), new("libssl3"))
+    d.certificates("with openssl 0.9.8")
+    d.check("curl untouched by step 1", d.version("curl") == "8.24.0-1")
+    out = d.run("step 2: curl -2 and wget 1.25.0", "-i", new("curl"), new("wget"))
+    d.check("no question about wgetrc", "Configuration file" not in out, out)
+    d.check("versions", d.version("curl") == "8.24.0-2" and d.version("wget") == "1.25.0-1")
+    d.check("wgetrc unchanged", d.read("usr/etc/wgetrc") == wgetrc)
+    d.check("old certificate file of curl removed", not os.path.exists(os.path.join(d.root, "usr/share/curl")))
+    d.check("openssl 0.9.8 untouched", d.snapshot("openssl") == openssl)
+    d.check("libssl of 0.9.8 and 3 side by side", all(d.read("usr/lib/" + n) for n in (
+        "libssl.0.9.8.dylib", "libcrypto.0.9.8.dylib", "libssl.3.dylib", "libcrypto.3.dylib")))
+    d.check("libssl.dylib is still 0.9.8",
+            os.readlink(os.path.join(d.root, "usr/lib/libssl.dylib")) == "libssl.0.9.8.dylib")
+    d.audit()
+    d.run("libssl3 cannot be removed while curl needs it", "-r", "libssl3", fails=True)
+    d.run("downgrade to curl 8.24.0-1", "-i", new("curl", "8.24.0-1"))
+    d.check("curl -1 has its certificate file again", d.read("usr/share/curl/cacert.pem"))
+    d.run("downgrade to curl 7.33.0-9 and wget 1.16-4", "-i", old("curl"), old("wget"))
+    d.check("older versions", d.version("curl") == "7.33.0-9" and d.version("wget") == "1.16-4")
+    d.run("remove libssl3 and ca-certificates", "-r", "libssl3", "ca-certificates")
+    d.check("their files are gone", not os.path.lexists(os.path.join(d.root, "usr/lib/libssl.3.dylib"))
+            and not os.path.lexists(os.path.join(d.root, "usr/lib/ssl/cert.pem")))
+    d.check("openssl 0.9.8 still untouched", d.snapshot("openssl") == openssl)
+    d.audit()
+
+
+def without_openssl(tmp):
+    """No openssl package at first: it arrives later and leaves again."""
+    d = Device("without openssl", tmp)
+    d.run("install ca-certificates and libssl3", "-i", new("ca-certificates"), new("libssl3"))
+    d.run("install wget", "-i", new("wget"))
+    d.certificates("without openssl")
+    d.run("install openssl 0.9.8zg afterwards", "-i", old("openssl"))
+    d.certificates("with openssl installed later")
+    d.check("directory links of openssl are links",
+            os.readlink(os.path.join(d.root, "usr/lib/ssl/certs")) == "/etc/ssl/certs")
+    d.run("install curl", "-i", new("curl"))
+    d.run("remove curl", "-r", "curl")
+    d.run("remove openssl", "-r", "openssl")
+    d.certificates("after removing openssl")
+    d.run("purge everything", "-P", "wget", "libssl3", "ca-certificates")
+    left = [n for n in ("usr/bin/wget", "usr/etc/wgetrc", "usr/lib/libcrypto.3.dylib", "etc/ssl/certs/cacert.pem",
+                        "usr/lib/ssl3/cert.pem") if os.path.lexists(d.path(n))]
+    d.check("nothing left", not left, str(left))
+    d.audit()
+
+
+def edited_wgetrc(tmp):
+    """The user changed wgetrc of 1.16-4: it must not be overwritten without asking."""
+    d = Device("edited wgetrc", tmp)
+    d.run("install openssl and wget 1.16-4", "-i", old("openssl"), old("wget"))
+    with open(d.path("usr/etc/wgetrc"), "ab") as f:
+        f.write(b"tries = 3\n")
+    mine = d.read("usr/etc/wgetrc")
+    d.run("upgrade", "-i", new("ca-certificates"), new("libssl3"))
+    d.run("upgrade wget, keeping the configuration", "--force-confold", "-i", new("wget"))
+    d.check("the edited wgetrc is kept", d.read("usr/etc/wgetrc") == mine)
+    d.run("remove wget", "-r", "wget")
+    d.check("and stays after removal", d.read("usr/etc/wgetrc") == mine)
+
+
+def bingner(tmp):
+    """ca-certificates of apt.bingner.com upgraded by the one of this repository."""
+    d = Device("Bingner certificates", tmp)
+    d.run("install ca-certificates 20231103-1", "-i", old("ca-certificates"))
+    d.run("upgrade", "-i", new("ca-certificates"))
+    d.certificates("after the upgrade")
+    d.check("its profile script is gone", not os.path.exists(d.path("etc/profile.d/cacerts.bootstrap.sh")))
+    d.audit()
+
+
+def main():
+    for name in OTHERS:
+        old(name)
+    tmp = tempfile.mkdtemp(prefix="dpkgtest-", dir=os.environ.get("TEST_TMP"))
+    try:
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            for f in [pool.submit(g, tmp) for g in (upgrade, without_openssl, edited_wgetrc, bingner)]:
+                f.result()
+    finally:
+        shutil.rmtree(tmp)
+    print("%d failures" % len(failures))
+    sys.exit(1 if failures else 0)
+
+
+main()

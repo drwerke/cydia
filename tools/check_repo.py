@@ -25,6 +25,18 @@ def check(name, ok, detail=""):
         failures.append(name)
 
 
+# files that each package must have (the newest version of each)
+EXPECTED = {
+    "ca-certificates": ["etc/ssl/certs/cacert.pem", "usr/lib/ssl/cert.pem", "usr/lib/ssl3/cert.pem",
+                        "usr/share/doc/ca-certificates/LICENSE.cacert"],
+    "libssl3": ["usr/lib/libssl.3.dylib", "usr/lib/libcrypto.3.dylib", "usr/share/doc/libssl3/LICENSE.openssl"],
+    "curl": ["usr/bin/curl", "usr/bin/curl-config", "usr/lib/libcurl.4.dylib", "usr/lib/libcurl.dylib",
+             "usr/lib/libcurl.la", "usr/lib/pkgconfig/libcurl.pc", "usr/include/curl/curl.h",
+             "usr/share/doc/curl/LICENSE.curl"],
+    "wget": ["usr/bin/wget", "usr/etc/wgetrc", "usr/share/doc/wget/COPYING", "usr/share/doc/wget/README.txt"],
+}
+
+
 def read(*path):
     with open(os.path.join(ROOT, *path), "rb") as f:
         return f.read()
@@ -71,7 +83,7 @@ def main():
     entries = {e["Filename"]: e for e in map(stanza, index.decode().split("\n\n"))}
     debs = sorted("debs/" + os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "debs", "*.deb")))
     check("Packages lists exactly the files in debs/", sorted(entries) == debs, "%s %s" % (sorted(entries), debs))
-    bad_private = []
+    bad_private, owners = [], {}
     for deb in debs:
         data, entry = read(deb), entries.get(deb, {})
         check(deb + ": size and hashes", entry.get("Size") == str(len(data)) and all(
@@ -101,12 +113,16 @@ def main():
         sums = dict(reversed(line.split("  ", 1)) for line in control["md5sums"].decode().splitlines())
         check(deb + ": md5sums", all(hashlib.md5(files[p]).hexdigest() == h for p, h in sums.items()))
         check(deb + ": depiction page", os.path.isfile(os.path.join(ROOT, "depictions", info["Package"] + ".html")))
-        if info["Package"] == "curl":
-            wanted = ["usr/bin/curl", "usr/bin/curl-config", "usr/lib/libcurl.4.dylib", "usr/lib/libcurl.dylib",
-                      "usr/lib/libcurl.la", "usr/lib/pkgconfig/libcurl.pc", "usr/include/curl/curl.h",
-                      "usr/share/curl/cacert.pem", "usr/share/doc/curl/LICENSE.curl",
-                      "usr/share/doc/curl/LICENSE.openssl", "usr/share/doc/curl/LICENSE.cacert"]
-            check(deb + ": expected files", all(p in files for p in wanted))
+        newest = all(subprocess.run(["dpkg", "--compare-versions", e["Version"], "le", info["Version"]]).returncode == 0
+                     for e in entries.values() if e["Package"] == info["Package"])
+        if newest:
+            missing = [p for p in EXPECTED[info["Package"]] if p not in files]
+            check(deb + ": expected files", not missing, str(missing))
+        for path in files:
+            owners.setdefault(path, set()).add(info["Package"])
+
+    shared = sorted(p for p, names in owners.items() if len(names) > 1)
+    check("no file belongs to two packages", not shared, ", ".join(shared))
 
     tracked = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard"], check=True,
                              capture_output=True, text=True).stdout.split("\n")
@@ -125,17 +141,24 @@ def main():
                 os.makedirs(os.path.join(t, d))
             with open(os.path.join(t, "sources.list"), "w") as f:
                 f.write("deb [trusted=yes] file:%s ./\n" % ROOT)
-            open(os.path.join(t, "status"), "w").close()
+            with open(os.path.join(t, "status"), "w") as f:     # what a device has already
+                for name, version in (("dpkg", "1.16"), ("firmware", "6.1.6")):
+                    f.write("Package: %s\nStatus: install ok installed\nVersion: %s\nArchitecture: iphoneos-arm\n"
+                            "Maintainer: test\nDescription: test\n\n" % (name, version))
             options = []
             for key, value in (("Dir::Etc::SourceList", t + "/sources.list"), ("Dir::Etc::SourceParts", t + "/parts"),
                                ("Dir::Etc::PreferencesParts", t + "/parts"), ("Dir::State::Lists", t + "/lists"),
                                ("Dir::State::status", t + "/status"), ("Dir::Cache", t + "/cache"),
-                               ("APT::Architecture", "iphoneos-arm"), ("APT::Architectures::", "iphoneos-arm")):
+                               ("Debug::NoLocking", "1"), ("APT::Architecture", "iphoneos-arm"), ("APT::Architectures::", "iphoneos-arm")):
                 options += ["-o", "%s=%s" % (key, value)]
             up = subprocess.run(["apt-get", *options, "update"], capture_output=True, text=True)
             show = subprocess.run(["apt-cache", *options, "show", "curl"], capture_output=True, text=True)
-            check("apt reads the repository", up.returncode == 0 and "Version: 8.24.0" in show.stdout,
+            check("apt reads the repository", up.returncode == 0 and "Version: 8.24.0-2" in show.stdout,
                   up.stderr[-500:] + show.stderr[-500:])
+            plan = subprocess.run(["apt-get", *options, "-s", "install", "wget", "ca-certificates", "libssl3"],
+                                  capture_output=True, text=True)
+            check("apt resolves the dependencies between the packages", plan.returncode == 0 and "Inst libssl3" in
+                  plan.stdout, plan.stderr[-500:] + plan.stdout[-500:])
     print("%d failures" % len(failures))
     sys.exit(1 if failures else 0)
 

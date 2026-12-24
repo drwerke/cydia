@@ -1,0 +1,15 @@
+Package: libssl3
+Name: OpenSSL 3 libraries
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: ca-certificates (>= @CA_VERSION@), firmware (>= 6.0), firmware (<< 11.0)
+Section: Security
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://openssl-library.org/
+Description: OpenSSL 3.5 libssl and libcrypto for iOS 6 (32-bit)
+ The shared libraries libssl.3.dylib and libcrypto.3.dylib, with TLS 1.2 and
+ 1.3. They are installed beside OpenSSL 0.9.8, which they do not replace.
+ Compiled for this repository, not by the OpenSSL project.

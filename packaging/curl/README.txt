@@ -1,5 +1,5 @@
-curl for iOS 6 (32-bit), with OpenSSL built into libcurl
-=======================================================
+curl for iOS 6 (32-bit)
+=======================
 
 Compiled for this repository, not by the curl authors. Provided as-is, without warranty of any kind.
 Use at your own risk.
@@ -11,8 +11,9 @@ Quick help:
     curl -V                                  versions, protocols and features
     curl --help all                          every option
 
-Certificates: /usr/share/curl/cacert.pem (Mozilla list), used by default by curl and by every program that
-loads libcurl. To use another file: --cacert FILE, or the CURL_CA_BUNDLE variable for the curl command.
+TLS comes from the package libssl3, certificates from the package ca-certificates:
+/etc/ssl/certs/cacert.pem, used by default by curl and by every program that loads libcurl. To use another
+file: --cacert FILE, or the CURL_CA_BUNDLE variable for the curl command.
 The certificates installed in the iOS system are not used.
 
 Different from the older curl 7.33.0 package: TLS 1.2 is the minimum; no DICT, GOPHER, RTSP, TELNET, TFTP
