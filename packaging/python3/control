@@ -1,0 +1,16 @@
+Package: python3
+Name: Python 3
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ca-certificates, libssl3 (>= @LIBSSL_VERSION@), expat (>= @EXPAT_VERSION@)
+Section: Development
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.python.org/
+Tag: role::developer
+Description: Python 3 for iOS 6 (32-bit)
+ CPython @PYTHON_VERSION@ as the command python3, with ssl, sqlite3, ctypes, bz2 and lzma.
+ The python 2.5 package of apt.saurik.com is left as it is. Compiled for
+ this repository, not by the Python Software Foundation.

@@ -48,6 +48,9 @@ EXPECTED = {
     "git": ["usr/bin/git", "usr/bin/git-upload-pack", "usr/bin/git-receive-pack", "usr/libexec/git-core/git-remote-https",
             "usr/libexec/git-core/git-http-push", "usr/etc/gitconfig", "usr/share/git-core/templates/description",
             "usr/share/doc/git/COPYING", "usr/share/doc/git/README.txt"],
+    "python3": ["usr/bin/python3", "usr/bin/python3.15", "usr/lib/python3.15/os.py",
+                "usr/lib/python3.15/_sysconfigdata__darwin_darwin.py", "usr/lib/python3.15/ensurepip/__init__.py",
+                "usr/share/doc/python3/LICENSE", "usr/share/doc/python3/README.txt"],
 }
 EXPECTED.update({n: ["usr/bin/" + p for p in progs.split()] + ["usr/share/doc/%s/README.txt" % n] for n, progs in (
     ("jq", "jq"), ("tree", "tree"), ("lua", "lua luac"), ("iperf3", "iperf3"), ("socat", "socat filan procan"))})

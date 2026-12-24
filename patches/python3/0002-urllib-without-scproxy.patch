@@ -1,0 +1,16 @@
+--- a/Lib/urllib/request.py
++++ b/Lib/urllib/request.py
+@@ -2123,7 +2123,12 @@
+     return False
+ 
+ 
+-if sys.platform == 'darwin':
++try:
++    import _scproxy
++except ImportError:
++    _scproxy = None
++
++if sys.platform == 'darwin' and _scproxy is not None:
+     from _scproxy import _get_proxy_settings, _get_proxies
+ 
+     def proxy_bypass_macosx_sysconf(host):

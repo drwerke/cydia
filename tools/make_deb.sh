@@ -16,6 +16,7 @@ version_curl() { echo "$CURL_VERSION-$CURL_REVISION"; }
 version_wget() { echo "$WGET_VERSION-$WGET_REVISION"; }
 version_expat() { echo "$EXPAT_VERSION-$EXPAT_REVISION"; }
 version_git() { echo "$GIT_VERSION-$GIT_REVISION"; }
+version_python3() { echo "$PYTHON_VERSION-$PYTHON_REVISION"; }
 
 # The certificate list, and the two places where programs expect it: the path used by other distributions,
 # and the default of libssl3 (OPENSSLDIR /usr/lib/ssl3). The links are absolute, so they do not depend on
@@ -106,7 +107,47 @@ stage_socat() { stage_net socat "$SOCAT_VERSION" "$SOCAT_SHA256" COPYING COPYING
 
 . "$(dirname "$0")/stage_editors.sh"
 
-[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat $CLI_PACKAGES vim gawk zip unzip tmux
+
+# The interpreter and the standard library, without headers, Tk programs, tests and python3-config. The .pyc files are
+# written by the python3 of tools/build_python.sh host (same version) and are never rewritten on the device
+# (unchecked hash): the sources cannot change except with a new package.
+stage_python3() {
+    local r="$WORK/ios/python3/root/usr" mm="${PYTHON_VERSION%.*}" lib host="$WORK/host/python3/root/usr"
+    local lv="usr/lib/python${PYTHON_VERSION%.*}"
+    lib="$P/$lv"; ios_toolchain
+    mkdir -p "$P/usr/bin" "$P/usr/lib"
+    cp "$r/bin/python$mm" "$P/usr/bin/python$mm"
+    ln -s "python$mm" "$P/usr/bin/python3"
+    chmod 755 "$P/usr/bin/python$mm"
+    cp -a "$r/lib/python$mm" "$lib"
+    rm -rf "$lib"/{test,idlelib,tkinter,turtledemo} "$lib"/turtle.py "$lib"/config-"$mm"* "$lib"/lib-dynload \
+        "$lib"/site-packages "$lib"/_pyrepl/__main__.pyc
+    find "$lib" -depth \( -name __pycache__ -o -name '*.orig' \) -exec rm -rf {} +
+    # getpath looks for lib-dynload although every module is inside the interpreter
+    mkdir "$lib/lib-dynload" "$lib/site-packages"
+    # folders of this computer recorded by configure
+    local f
+    while IFS= read -r f; do
+        sed -i -e "s|$WORK/ios/openssl/root/usr|/usr|g" -e "s|$WORK/ios/expat/root/usr|/usr|g" \
+            -e "s|$WORK/ios/python3/atomic64.o||g" -e "s|$WORK/ios/python3/deps|/usr|g" \
+            -e "s|$WORK/ios/python3/src|.|g" -e "s|$WORK/host/python3/root/usr|/usr|g" -e "s|$WORK|.|g" \
+            -e "s|$TC/linux/iphone/bin/||g" -e "s|$SDK|/SDK|g" -e "s|$TC|.|g" -e "s|$ROOT|.|g" \
+            -e "s|$HOME|/var/mobile|g" "$f"
+    done < <(grep -rlIF -e "$ROOT" -e "$WORK" -e "$TC" -e "$HOME" "$lib")
+    # configure asks sw_vers for this, which a cross build does not have
+    sed -i -E "s/(MACOSX_DEPLOYMENT_TARGET['\"]: *['\"])\.(['\"])/\16.0\2/" "$lib"/_sysconfig*darwin*
+    rm -rf "$lib"/curses
+    "$host/bin/python3" -I -m compileall -q -j "$JOBS" -o 0 --invalidation-mode unchecked-hash \
+        -s "$lib" -p "/$lv" "$lib" > /dev/null
+    cp "$WORK/ios/python3/src/LICENSE" "$D/LICENSE"
+    cp "$WORK/ios/python3/bzip2/LICENSE" "$D/LICENSE.bzip2"
+    cp "$WORK/ios/python3/xz/COPYING.0BSD" "$D/LICENSE.xz"
+    cp "$WORK/ios/python3/ffi/LICENSE" "$D/LICENSE.libffi"
+    sed -i -e "s/@PYTHON_VERSION@/$PYTHON_VERSION/g" -e "s/@PYTHON_MM@/$mm/g" -e "s/@PYTHON_SHA256@/$PYTHON_SHA256/" \
+        "$D/README.txt"
+}
+
+[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat $CLI_PACKAGES vim gawk zip unzip tmux python3
 mkdir -p "$ROOT/debs"
 for name; do
     id=${name//-/_}
@@ -121,7 +162,7 @@ for name; do
     size=$(cd "$P" && du -sk --apparent-size --exclude=DEBIAN . | cut -f1)
     sed -e "s/@VERSION@/$VERSION/" -e "s/@SIZE@/$size/" -e "s/@MAINTAINER@/$MAINTAINER/" \
         -e "s/@CA_VERSION@/$CA_VERSION/" -e "s/@LIBSSL_VERSION@/$LIBSSL_VERSION/" \
-        -e "s/@CURL_VERSION@/$CURL_VERSION-$CURL_REVISION/" -e "s/@EXPAT_VERSION@/$EXPAT_VERSION-$EXPAT_REVISION/" \
+        -e "s/@CURL_VERSION@/$CURL_VERSION-$CURL_REVISION/" -e "s/@PYTHON_VERSION@/$PYTHON_VERSION/" -e "s/@EXPAT_VERSION@/$EXPAT_VERSION-$EXPAT_REVISION/" \
         "$ROOT/packaging/$name/control" > "$P/DEBIAN/control"
     ( cd "$P" && find . -type f ! -path './DEBIAN/*' | sed 's|^\./||' | LC_ALL=C sort | xargs md5sum ) > "$P/DEBIAN/md5sums"
     chmod 644 "$P/DEBIAN/"*

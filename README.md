@@ -33,6 +33,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `zip` | 3.0-1 | Info-ZIP zip with the fixes of Debian |
 | `unzip` | 6.0-1 | Info-ZIP UnZip with the fixes of Debian |
 | `tmux` | 3.8a-1 | tmux, with libevent inside |
+| `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -55,6 +56,7 @@ installed:
 - `jq`, `tree`, `lua`, `iperf3`, `socat` (`tests/device/net.sh`) and `rsync`, `less`, `nano`, `sqlite3`, `make`, `patch`,
   `file`, `screen` (`tests/device/tools.sh`), new installations; `less`, `nano` and `screen` not interactively;
 - `vim`, `gawk`, `zip`, `unzip`, `tmux` (`tests/device/editors.sh`), `zip` and `unzip` as upgrades, not interactively;
+- `python3`, a new installation (`tests/device/python3.sh`): modules, threads, subprocesses, ctypes, sqlite3, HTTPS;
 - the old `openssl` command still works.
 
 On that device wget 1.16-4 was unpacked but not configured (its `gettext` was missing) when it was upgraded; the
@@ -195,6 +197,35 @@ iPhone 3GS with `tests/device/tools.sh`, as new installations and not interactiv
 - Build: `tools/build_cli.sh host file`, then `tools/build_cli.sh ios`, then
   `tools/make_deb.sh rsync less nano sqlite3 make patch file screen`.
 
+## python3
+
+The command is `python3`; `python` 2.5.1 of apt.saurik.com is not touched and the two packages share no file.
+It depends on `ca-certificates`, `libssl3` and `expat` of this repository. About 33 MB installed. Tried on an iPhone 3GS
+with `tests/device/python3.sh`: it starts in about 0.4 s and uses 6 MB, 38 MB at most during the tests.
+
+- Built as a command line `darwin` platform, not as the official "iOS" one (iOS 13 and later, no subprocesses):
+  `sys.platform` is `darwin`, `fork` and `subprocess` are there. Every extension module is inside the interpreter.
+- Modules: `ssl` and `hashlib` with `libssl3` (certificates of `ca-certificates`), `sqlite3` (SQLite 3.55.0 inside),
+  `zlib` of iOS, `pyexpat` with `libexpat` of this repository, `bz2`, `lzma`, `decimal`, `ctypes` (libffi 3.8.3;
+  callbacks use trampoline tables, no writable and executable memory).
+- Left out: Tkinter, IDLE, curses, readline (the interactive prompt of 3.15 edits lines by itself), dbm.ndbm and
+  dbm.gnu, `compression.zstd`, `_uuid`, remote debugging, perf support, the macOS proxy settings (only the
+  `http_proxy` variables), the tests, C headers (no C extensions can be built).
+- pip: `python3 -m ensurepip` installs it from the wheel in the package, without network (about 15 MB more, in
+  `/usr/lib/python3.15/site-packages` and `/usr/bin/pip3`, not tracked by dpkg and left behind on removal).
+- Patches (`patches/python3/`): per-thread variables with `pthread_setspecific` (iOS before 9 has no `__thread` on
+  32 bits), `urllib.request` without `_scproxy`, no `os_log`, no weak `inet_aton`. `tools/python_atomic64.c` gives the
+  64-bit atomic operations that the compiler cannot inline, and `memset_pattern16`.
+- Limits: 1 MB of stack in the main thread (the value of iOS), 2 MB in other threads; `time_t` has 32 bits, so dates
+  after 19 January 2038 are not handled; no `time.thread_time`; 256 MB of memory do not run large programs.
+
+Test on a device, installed or from a temporary folder (`ca-certificates`, `libssl3` and `expat` installed):
+
+```
+sh tests/device/python3.sh
+dpkg-deb -x python3_3.15.3-1_iphoneos-arm.deb /var/tmp/py && PYTHONHOME=/var/tmp/py/usr sh python3.sh
+```
+
 ## Building
 
 On Linux you need:
@@ -209,6 +240,7 @@ tools/build_curl.sh ios
 tools/build_wget.sh ios
 tools/build_expat.sh ios
 tools/build_git.sh ios
+tools/build_python.sh host && tools/build_python.sh ios
 tools/check_symbols.sh       # every binary
 tools/make_deb.sh            # debs/<package>_<version>_iphoneos-arm.deb
 tools/repo.py                # Packages, Release, index.html, depictions
@@ -225,6 +257,7 @@ for p in openssl curl wget; do tools/build_$p.sh host; done
 tools/build_device_test.sh   # test program for the device (work/device/), compared with a run on the PC
 python3 tests/test_host.py
 for p in expat git; do tools/build_$p.sh host; done; python3 tests/test_git.py
+tools/build_python.sh host && python3 tests/test_python.py   # part of the CPython test suite
 python3 tests/test_dpkg.py   # downloads a few old packages of saurik and Bingner into dl/saurik/
 ```
 
@@ -244,5 +277,6 @@ Versions and hashes are pinned in `versions.sh`. `tools/make_icon.py` draws the 
 
 Scripts, tests and pages of this repository: GPL-3.0-or-later (`LICENSE`). The patches follow the license of what
 they change (curl; OpenSSL). In the packages: curl under the curl license, OpenSSL under Apache 2.0, the Mozilla CA
-list under MPL 2.0, GNU Wget under GPL 3 or later, Expat under the MIT license, git under GPL 2; Vim under the Vim license, gawk under GPL 3 or later, Info-ZIP under its own license,
+list under MPL 2.0, GNU Wget under GPL 3 or later, Expat under the MIT license, git under GPL 2, CPython under the PSF license (with
+bzip2, liblzma, libffi under their own, and SQLite in the public domain); Vim under the Vim license, gawk under GPL 3 or later, Info-ZIP under its own license,
 tmux under the ISC license, libevent under a BSD license; the texts are in `/usr/share/doc/<package>/`.
