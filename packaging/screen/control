@@ -1,0 +1,13 @@
+Package: screen
+Name: Screen
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Section: Terminal_Support
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.gnu.org/software/screen/
+Description: Terminal multiplexer for iOS 6 (32-bit)
+ Update of the screen package. Compiled for this repository, not by the GNU project.

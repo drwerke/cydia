@@ -15,6 +15,14 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `wget` | 1.25.0-1 | GNU Wget, using `libssl3` |
 | `expat` | 2.11.0-1 | Expat XML parser, headers and `xmlwf` |
 | `git` | 2.98.0-1 | Git, using `curl`, `expat` and `libssl3` |
+| `rsync` | 3.5.2-1 | File copy and synchronisation |
+| `less` | 704-1 | Pager |
+| `nano` | 9.4-1 | Text editor |
+| `sqlite3` | 3.55.0-1 | SQLite command line shell |
+| `make` | 4.4.1-1 | GNU make |
+| `patch` | 2.8.1-1 | GNU patch |
+| `file` | 5.48-1 | File type detection, with libmagic |
+| `screen` | 5.0.4-1 | GNU screen, not setuid |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -131,6 +139,23 @@ Both update the packages of apt.saurik.com (`expat` 2.0.1-3, `git` 2.8.1-5). Tri
 - git is under the GPL, version 2: unmodified
   [git-2.98.0.tar.xz](https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz) (SHA-256 in
   `versions.sh`) plus `patches/git/`, built by `tools/build_git.sh`; the license is in `/usr/share/doc/git/COPYING`.
+
+## Command line tools
+
+`rsync`, `less`, `nano`, `sqlite3`, `make`, `patch`, `file` and `screen` are compiled and tried on a PC only, not on a
+device. Provided as-is.
+
+- Built for the PC with the same options (with AddressSanitizer): `tests/test_cli.py`. Upgrade, downgrade and removal
+  with dpkg: `tests/test_dpkg_cli.py`. iOS binaries: `tools/check_symbols_cli.sh`. On the device, after installing:
+  `sh tests/device/tools.sh`.
+- ncurses, readline, bash and the other base packages are not changed. `less` and `nano` use `libncursesw`, `screen`
+  and `sqlite3` use `libncurses`, all of the `ncurses` package of saurik.
+- `rsync`: iOS 6 has no `*at()` system calls, so the protection against symlink races of newer versions is missing;
+  no ACLs, extended attributes, xxhash, zstd or lz4.
+- `sqlite3`: SQLite is inside the command; the library of iOS and `sqlite3-lib` are not touched.
+- `screen`: not setuid, sockets in `~/.screen`; close the sessions of 4.0.3 before upgrading.
+- Build: `tools/build_cli.sh host file`, then `tools/build_cli.sh ios`, then
+  `tools/make_deb.sh rsync less nano sqlite3 make patch file screen`.
 
 ## Building
 

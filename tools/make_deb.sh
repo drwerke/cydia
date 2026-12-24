@@ -79,7 +79,9 @@ stage_git() {
     sed -i -e "s/@GIT_VERSION@/$GIT_VERSION/g" -e "s/@GIT_SHA256@/$GIT_SHA256/" "$D/README.txt"
 }
 
-[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git
+. "$ROOT/tools/stage_cli.sh"
+
+[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git $CLI_PACKAGES
 mkdir -p "$ROOT/debs"
 for name; do
     id=${name//-/_}

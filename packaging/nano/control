@@ -1,0 +1,13 @@
+Package: nano
+Name: nano
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Section: Text_Editors
+Priority: standard
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.nano-editor.org/
+Description: Text editor for iOS 6 (32-bit)
+ Update of the nano package. Compiled for this repository, not by the nano project.

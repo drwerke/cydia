@@ -1,0 +1,4 @@
+<p>File copy and synchronisation for iOS 6 (32-bit). It updates the <code>rsync</code> package of apt.saurik.com. rsync, compiled for this repository, not by the rsync project.</p>
+<p>Built without ACL, extended attribute, xxhash, zstd and lz4 support; popt and zlib are included, checksums are the built-in ones (MD5, MD4, SHA-1). iOS 6 has no *at() system calls, so rsync uses its code for systems without them: the protection against symlink races of newer rsync versions is missing. Do not serve folders that untrusted users can write to.</p>
+<p>Compiled and tried on a PC only, not on a device.</p>
+<p>License: GPL 3 or later (COPYING); popt and zlib licenses in LICENSE.popt and LICENSE.zlib. Source code and build scripts: see the repository. Provided as-is, without warranty.</p>

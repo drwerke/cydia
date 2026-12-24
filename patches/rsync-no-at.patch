@@ -1,0 +1,23 @@
+--- a/rsync.h
++++ b/rsync.h
+@@ -1562,3 +1562,9 @@
+ #elif defined HAVE_MALLINFO
+ #define MEM_ALLOC_INFO mallinfo
+ #endif
++
++/* systems without the *at() functions (iOS 6): use the portability tier of syscall.c everywhere */
++#ifdef RSYNC_TEST_NO_AT_FDCWD
++#undef AT_FDCWD
++#undef AT_SYMLINK_NOFOLLOW
++#endif
+--- a/flist.c
++++ b/flist.c
+@@ -2396,7 +2396,7 @@
+ 	} else
+ 		remainder = 0;
+ 
+-#ifdef HAVE_DIRFD
++#if defined HAVE_DIRFD && defined AT_FDCWD
+ 	/* Let the per-entry stat (readlink_stat -> scan_link_stat) go through the
+ 	 * already-open directory fd instead of re-resolving fbuf for each name. */
+ 	scan_dirfd = dirfd(d);

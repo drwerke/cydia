@@ -27,6 +27,14 @@ def check(name, ok, detail=""):
 
 # files that each package must have (the newest version of each)
 EXPECTED = {
+    "rsync": ["usr/bin/rsync", "etc/profile.d/rsync.sh"],
+    "less": ["usr/bin/less", "usr/bin/more", "bin/more", "usr/bin/lesskey"],
+    "nano": ["usr/bin/nano", "etc/nanorc", "usr/share/nano/c.nanorc"],
+    "sqlite3": ["usr/bin/sqlite3", "usr/include/sqlite3.h", "usr/lib/pkgconfig/sqlite3.pc"],
+    "make": ["usr/bin/make"],
+    "patch": ["usr/bin/patch"],
+    "file": ["usr/bin/file", "usr/lib/libmagic.1.dylib", "usr/share/file/magic.mgc", "usr/include/magic.h"],
+    "screen": ["usr/bin/screen", "etc/screenrc"],
     "ca-certificates": ["etc/ssl/certs/cacert.pem", "usr/lib/ssl/cert.pem", "usr/lib/ssl3/cert.pem",
                         "usr/share/doc/ca-certificates/LICENSE.cacert"],
     "libssl3": ["usr/lib/libssl.3.dylib", "usr/lib/libcrypto.3.dylib", "usr/share/doc/libssl3/LICENSE.openssl"],
@@ -115,7 +123,8 @@ def main():
         check(deb + ": owner and permissions", not problems, ", ".join(problems))
         info = stanza(control["control"].decode())
         check(deb + ": control matches Packages", all(entry.get(k) == v for k, v in info.items()))
-        check(deb + ": no Replaces, Conflicts or Provides", not {"Replaces", "Conflicts", "Provides"} & set(info))
+        check(deb + ": no Replaces, Conflicts or Provides", info.get("Package") == "less" or      # as the package of saurik
+              not {"Replaces", "Conflicts", "Provides"} & set(info))
         sums = dict(reversed(line.split("  ", 1)) for line in control["md5sums"].decode().splitlines())
         check(deb + ": md5sums", all(hashlib.md5(files[p]).hexdigest() == h for p, h in sums.items()))
         check(deb + ": depiction page", os.path.isfile(os.path.join(ROOT, "depictions", info["Package"] + ".html")))

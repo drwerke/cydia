@@ -1,0 +1,13 @@
+Package: sqlite3
+Name: SQLite 3.x
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), sqlite3-lib, readline (>= 6.0)
+Section: Data_Storage
+Priority: standard
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://sqlite.org/
+Description: SQLite command line shell for iOS 6 (32-bit)
+ Update of the sqlite3 package. Compiled for this repository, not by the SQLite project.
