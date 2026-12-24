@@ -122,6 +122,25 @@ _vsprintf
 _wait
 _wctomb
 _zError
+_mach_port_deallocate
+_vm_region
+_getmntinfo
+_ether_hostton
+_getnetbyname
+_endservent
+_getrpcbynumber
+_getservent
+_DNSServiceProcessResult
+_DNSServiceQueryRecord
+_DNSServiceRefDeallocate
+_DNSServiceRefSockFD
+_hcreate
+_hdestroy
+_hsearch
+_verr
+_verrx
+_vwarn
+_vwarnx
 # htop: mach host and task calls, libproc (no header in the iOS SDK), CoreFoundation (iOS 4 at most)
 _CFDictionaryGetTypeID
 _CFDictionaryGetValue
@@ -147,7 +166,6 @@ _host_statistics64
 _kCFAllocatorDefault
 _lround
 _mach_host_self
-_mach_port_deallocate
 _proc_pidinfo
 _proc_pidpath
 _sysctlnametomib
@@ -174,10 +192,7 @@ _vsyslog
 _warn
 _warnx
 # lsof: services, mounts, the libproc calls of the file descriptors
-_endservent
 _gethostbyname2
-_getmntinfo
-_getservent
 _mblen
 _proc_listpids
 _proc_pidfdinfo

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Upgrade, downgrade and removal of the command line tools with dpkg in temporary folders (see test_dpkg.py).
 
-    python3 tests/test_dpkg_cli.py
+    python3 tests/test_dpkg_cli.py [package ...]
 """
 import concurrent.futures
 import os
@@ -22,9 +22,18 @@ OLD = {
     "patch": ("patch_2.5.4-3p", "92107eb53c409d1ae54dfb9d4c12327cecbaf52c4561a021933bf334583dedc0"),
     "file": ("file_4.23-3", "6b002b20df5caf4d21c9262b2cc33d994da337c6c3506a0eef64026e5bd5c1a1"),
     "screen": ("screen_4.0.3-4", "d491f7de40b90bf27f4e199c4876b5b41ff1fa3cf1b6074ff3af63949da8fe93"),
+    "whois": ("whois_4.7.24-2p", "9b77c92847f9f03823290fc56b49d7a0d22cc2b69f6bb56cbc6002a8e2ec48ae"),
+    "diffutils": ("diffutils_2.8.1-6", "308f3835cf81a3c519eaa89d5b8f8c6bfbbab03ab2fc486e8a9beac129ecdfb0"),
+    "findutils": ("findutils_4.2.33-7", "6f0154ab3a0d8a04a128163c7ef49f0d425e1225f176fa16eca72a36492c48d0"),
+    "libpcap": ("libpcap_1.0.0-5", "bae86d3390c50f9ee663eff51ebebcd32f037251c4e9764eda748c12c5880d4b"),
+    "tcpdump": ("tcpdump_3.9.8-4", "0a095a99f36664dee13c9180ac5de8776032702c693efe73f97981c62d5d2c68"),
+    "mtr": ("mtr_0.73-1p", "1f212de3b1c929436984ea66431f1a340407492910871781e457b7ab61b1b2ce"),
+    "bc": ("bc_1.06-2p", "b19fab13fb46eae3770f5214d1dc4e8ef9464d94047bf41649cc3ba3367e5799"),
 }
 t.PRESENT = (("dpkg", "1.16"), ("firmware", "6.1.6"), ("ncurses", "5.7-15"), ("readline", "6.0-8"),
-             ("sqlite3-lib", "3.5.9-2"))
+             ("sqlite3-lib", "3.5.9-2"), ("bash", "4.0"), ("sed", "4.5"), ("openssl", "0.9.8zg-13"), ("libssl3", "3.5.10-1"))
+# packages of this repository that the new version of another one needs
+NEEDS = {"tcpdump": ["libpcap"]}
 for name, (deb, sha256) in OLD.items():
     t.OTHERS[name] = (SAURIK % deb, sha256)
 
@@ -35,6 +44,8 @@ def version(deb):
 
 def upgrade(tmp, name):
     d = t.Device(name, tmp)
+    for other in NEEDS.get(name, []):
+        d.run("install the needed %s" % other, "-i", t.new(other))
     d.run("install the package of saurik", "-i", t.old(name))
     before = d.snapshot(name)
     new = t.new(name)
@@ -48,6 +59,8 @@ def upgrade(tmp, name):
     d.run("upgrade again", "-i", new)
     d.run("remove", "-r", name)
     d.run("purge", "-P", name)
+    for other in NEEDS.get(name, []):
+        d.run("purge the needed %s" % other, "-P", other)
     left = [k for k in d_files(d) if not k.startswith(("var/", "dpkg.log", "private/etc/profile.d/.")) and k != "etc"]
     d.check("nothing left", not left, str(left[:20]))
     d.audit()
@@ -71,13 +84,15 @@ def edited(tmp, name, conffile):
 
 
 def main():
-    for name in OLD:
+    names = sys.argv[1:] or list(OLD)    # packages to try, default all
+    for name in names:
         t.old(name)
     tmp = tempfile.mkdtemp(prefix="dpkgcli-", dir=os.environ.get("TEST_TMP"))
     try:
-        with concurrent.futures.ThreadPoolExecutor(5) as pool:
-            jobs = [pool.submit(upgrade, tmp, n) for n in OLD]
-            jobs += [pool.submit(edited, tmp, n, f) for n, f in (("nano", "etc/nanorc"), ("screen", "etc/screenrc"))]
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            jobs = [pool.submit(upgrade, tmp, n) for n in names]
+            jobs += [pool.submit(edited, tmp, n, f) for n, f in (("nano", "etc/nanorc"), ("screen", "etc/screenrc"))
+                     if n in names]
             for job in jobs:
                 job.result()
     finally:

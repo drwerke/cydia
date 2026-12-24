@@ -1,0 +1,13 @@
+Package: mtr
+Name: My TraceRoute
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Section: Networking
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://github.com/traviscross/mtr
+Description: Network route diagnostics for iOS 6 (32-bit)
+ Update of the mtr package. Compiled for this repository, not by its authors.

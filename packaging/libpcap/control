@@ -1,0 +1,13 @@
+Package: libpcap
+Name: libpcap
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: standard
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.tcpdump.org/
+Description: Packet capture library for iOS 6 (32-bit)
+ Update of the libpcap package. Compiled for this repository, not by its authors.

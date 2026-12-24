@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Tries the command line tools built for this computer (tools/build_cli.sh host), with the same options as for iOS.
 
-    python3 tests/test_cli.py [work folder of the host build, default work/host]
+    python3 tests/test_cli.py [work folder of the host build, default work/host [group ...]]
 
 Everything happens in temporary folders; the rsync daemon listens on 127.0.0.1 only.
 """
@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import termios
+import threading
 import time
 import zlib
 
@@ -298,6 +299,161 @@ def screen(t):
     check("screen: quit", ".test" not in run([s, "-ls"], t, env=env)[1])
 
 
+def bc(t):
+    b, d = tool("bc"), tool("bc", "dc")
+    status, out, err = run([b, "-l", "-q"], t, "scale=20; 4*a(1)\n2^100\nscale=0; 17/5; 17%5\n")
+    check("bc: math library and big numbers", status == 0 and out.split() == [
+        "3.14159265358979323844", "1267650600228229401496703205376", "3", "2"], out + err)
+    put(t + "/f.bc", "define f(n) { if (n <= 1) return (1); return (n * f(n-1)); }\nf(20)\nquit\n")
+    status, out, err = run([b, "-q", "f.bc"], t)
+    check("bc: script file with a function", status == 0 and out == "2432902008176640000\n", out + err)
+    status, out, err = run([d], t, "16o255p 2 3+p\n")
+    check("dc", status == 0 and out == "FF\n5\n", out + err)
+
+
+def server(answer):
+    """A TCP server on 127.0.0.1 for one query: returns the port and a list that receives the query."""
+    s = socket.create_server(("127.0.0.1", 0))
+    s.settimeout(20)
+    got = []
+
+    def serve():
+        with s:
+            c = s.accept()[0]
+            with c:
+                got.append(c.recv(1024))
+                c.sendall(answer)
+    threading.Thread(target=serve, daemon=True).start()
+    return s.getsockname()[1], got
+
+
+def whois(t):
+    w = tool("whois")
+    port, got = server(b"% test server\ndomain: example.test\n")
+    status, out, err = run([w, "-h", "127.0.0.1", "-p", str(port), "example.test"], t)
+    check("whois: asks the given server and prints the answer",
+          status == 0 and got == [b"example.test\r\n"] and "domain: example.test" in out, (got, out, err))
+    check("whois --version", "Version 5.6" in run([w, "--version"], t)[1])
+    check("whois: refused connection is an error", run([w, "-h", "127.0.0.1", "-p", "1", "x"], t)[0] != 0)
+
+
+def diffutils(t):
+    d, d3, sd, c = (tool("diffutils", n) for n in ("diff", "diff3", "sdiff", "cmp"))
+    put(t + "/a", "one\ntwo\nthree\n")
+    put(t + "/b", "one\n2\nthree\n")
+    status, out, err = run([d, "a", "b"], t)
+    check("diff: normal format, status 1", status == 1 and out == "2c2\n< two\n---\n> 2\n", out + err)
+    status, out, err = run([d, "-u", "-L", "x", "-L", "y", "a", "b"], t)
+    check("diff -u", out == "--- x\n+++ y\n@@ -1,3 +1,3 @@\n one\n-two\n+2\n three\n", out + err)
+    check("diff: equal files, status 0", run([d, "-q", "a", "a"], t)[:2] == (0, ""))
+    check("diff: missing file, status 2", run([d, "a", "none"], t)[0] == 2)
+    put(t + "/old/s/f", "x\n")
+    put(t + "/new/s/f", "y\n")
+    put(t + "/new/g", "g\n")
+    status, out, err = run([d, "-ruN", "old", "new"], t)
+    check("diff -ruN", status == 1 and "+g" in out and "+y" in out, out + err)
+    check("diff -wiB", run([d, "-wiB", "-", "a"], t, "ONE\n\n t w o\nthree\n")[0] == 0)
+    status, out, err = run([c, "a", "b"], t)
+    check("cmp", status == 1 and "a b differ: " in out and "line 2" in out, out + err)
+    check("cmp -s", run([c, "-s", "a", "a"], t)[:2] == (0, ""))
+    put(t + "/mine", "1\ntwo\nthree\n")
+    put(t + "/yours", "one\ntwo\n3\n")
+    put(t + "/base", "one\ntwo\nthree\n")
+    status, out, err = run([d3, "--diff-program=" + d, "-m", "mine", "base", "yours"], t)
+    check("diff3 -m: two changes merged", status == 0 and out == "1\ntwo\n3\n", out + err)
+    status, out, err = run([sd, "--diff-program=" + d, "-w", "40", "a", "b"], t)
+    check("sdiff", status == 1 and "|" in out, out + err)
+    run([sd, "--diff-program=" + d, "-o", "merged", "a", "b"], t, "r\n")
+    check("sdiff -o: takes the right side", get(t + "/merged") == get(t + "/b"))
+
+
+def findutils(t):
+    f, x, up, loc = (tool("findutils", n) for n in ("find", "xargs", "updatedb", "locate"))
+    put(t + "/tree/a.txt", "a\n")
+    put(t + "/tree/sub/deep/b c.txt", "bb\n")
+    put(t + "/tree/sub/d.log", "")
+    os.symlink("sub", t + "/tree/link")
+
+    def find(*args):
+        status, out, err = run([f] + list(args), t)
+        return status, sorted(out.split("\n")[:-1]), err
+    check("find -name", find("tree", "-name", "*.txt")[1] == ["tree/a.txt", "tree/sub/deep/b c.txt"])
+    check("find -type, -maxdepth, -empty", find("tree", "-maxdepth", "1", "-type", "l")[1] == ["tree/link"]
+          and find("tree", "-type", "f", "-empty")[1] == ["tree/sub/d.log"])
+    check("find -L follows links", "tree/link/d.log" in find("-L", "tree", "-name", "d.log")[1])
+    check("find -perm, -size, -newer, -printf", find("tree", "-type", "f", "-size", "+0", "-perm", "-u+r",
+          "-printf", "%f\\n")[1] == ["a.txt", "b c.txt"] and find("tree", "-newer", "tree/a.txt", "-name", "a.txt")[1] == [])
+    check("find -exec {} +", find("tree", "-name", "*.txt", "-exec", "cat", "{}", "+")[1] == ["a", "bb"])
+    check("find -execdir", find("tree", "-name", "b c.txt", "-execdir", "echo", "{}", ";")[1] == ["./b c.txt"])
+    check("find: missing folder is an error", find("none")[0] == 1)
+    status, out, err = run(["/bin/sh", "-c", '"$0" tree -type f -print0 | "$1" -0 -n1 basename | sort', f, x], t)
+    check("find -print0 | xargs -0", out == "a.txt\nb c.txt\nd.log\n", out + err)
+    status, out, err = run([x, "-P", "2", "-I", "@", "echo", "<@>"], t, "1\n2\n")
+    check("xargs -I, -P", sorted(out.split()) == ["<1>", "<2>"], out + err)
+    check("xargs -r with no input", run([x, "-r", "echo", "x"], t)[:2] == (0, ""))
+    run([f, "tree", "-name", "d.log", "-delete"], t)
+    check("find -delete", not os.path.exists(t + "/tree/sub/d.log"))
+    env = dict(ENV, find=f, frcode=os.path.join(W, "findutils", "root", "usr", "libexec", "frcode"), TMPDIR=t)
+    status, out, err = run(["/bin/sh", up, "--localpaths=" + t + "/tree", "--output=" + t + "/db", "--prunepaths=/none"],
+                           t, env=env)
+    check("updatedb", status == 0 and os.path.isfile(t + "/db"), out + err)
+    status, out, err = run([loc, "-d", t + "/db", "b c"], t)
+    check("locate", status == 0 and out.endswith("tree/sub/deep/b c.txt\n"), out + err)
+    check("delete within find -exec with a long tree", deep(t, f))
+
+
+def deep(t, f):
+    """A tree deeper than a path name can be: without *at() find has to change folder."""
+    base = t + "/long"
+    os.mkdir(base)
+    fd = os.open(base, os.O_RDONLY)
+    for _ in range(40):
+        os.mkdir("d" * 120, dir_fd=fd)
+        fd, old = os.open("d" * 120, os.O_RDONLY, dir_fd=fd), fd
+        os.close(old)
+    os.close(os.open("leaf", os.O_CREAT, 0o644, dir_fd=fd))
+    os.close(fd)
+    status, out, err = run([f, "long", "-name", "leaf"], t)
+    run([f, "long", "-delete"], t)
+    return status == 0 and out.endswith("/leaf\n") and not os.path.exists(base)
+
+
+def tcpdump(t):
+    d = os.path.join(W, "tcpdump", "root", "usr", "sbin", "tcpdump")
+    # one UDP packet from 127.0.0.1:1000 to 127.0.0.1:2000 in a capture file of raw IP
+    ip = struct.pack(">BBHHHBBH4s4s", 0x45, 0, 33, 1, 0, 64, 17, 0, bytes([127, 0, 0, 1]), bytes([127, 0, 0, 1]))
+    packet = ip + struct.pack(">HHHH", 1000, 2000, 13, 0) + b"hello"
+    put(t + "/in.pcap", struct.pack("<IHHiIII", 0xa1b2c3d4, 2, 4, 0, 0, 65535, 101)
+        + struct.pack("<IIII", 0, 0, len(packet), len(packet)) + packet)
+    status, out, err = run([d, "-nn", "-r", "in.pcap"], t)
+    check("tcpdump: reads a capture file", status == 0 and "127.0.0.1.1000 > 127.0.0.1.2000: UDP, length 5" in out, out + err)
+    check("tcpdump: filter that does not match", run([d, "-nn", "-r", "in.pcap", "tcp"], t)[1] == "")
+    check("tcpdump -A shows the data", "hello" in run([d, "-nn", "-A", "-r", "in.pcap", "udp port 2000"], t)[1])
+    status, out, err = run([d, "-r", "in.pcap", "-w", "out.pcap"], t)
+    check("tcpdump: writes a capture file", status == 0 and get(t + "/out.pcap")[-len(packet):] == packet, err)
+
+
+def mtr(t):
+    m, p = (os.path.join(W, "mtr", "root", "usr", "sbin", n) for n in ("mtr", "mtr-packet"))
+    check("mtr --version", run([m, "--version"], t)[1].startswith("mtr 0.9"))
+    put(t + "/mtr-packet", "#!/bin/sh\ntouch ran\n")
+    os.chmod(t + "/mtr-packet", 0o755)
+    alone = os.path.join(t, "bin", "mtr")
+    os.makedirs(t + "/bin")
+    shutil.copy(m, alone)
+    run([alone, "-r", "-n", "-c", "1", "127.0.0.1"], t, env=dict(ENV, PATH="/none"))
+    check("mtr: does not run the mtr-packet of the current folder", not os.path.exists(t + "/ran"))
+    # the loopback address only; the sockets need root or, on Linux, the unprivileged ICMP sockets
+    status, out, err = run([m, "-r", "-n", "-c", "1", "127.0.0.1"], t, env=dict(ENV, MTR_PACKET=p))
+    if "Failure to open" in err or "not permitted" in err:
+        print("skip  mtr report: no ICMP sockets here")
+    else:
+        check("mtr: report of 127.0.0.1", status == 0 and "127.0.0.1" in out and "0.00%" in out, out + err)
+
+
+NEW = (bc, whois, diffutils, findutils, tcpdump, mtr)
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="clitest-", dir=os.environ.get("TEST_TMP"))
 
@@ -308,11 +464,13 @@ def main():
             g(d)
         except Exception as e:
             check(g.__name__ + " raised", False, repr(e))
+    only = sys.argv[2:]                 # names of the groups to run, default all
     try:
         with concurrent.futures.ThreadPoolExecutor(4) as pool:
-            list(pool.map(group, (rsync, sqlite, make, patch, file)))
+            list(pool.map(group, [g for g in (rsync, sqlite, make, patch, file) + NEW if not only or g.__name__ in only]))
         for g in (less, nano, screen):     # pty.fork: not from several threads
-            group(g)
+            if not only or g.__name__ in only:
+                group(g)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("%d failures" % len(failures))

@@ -34,6 +34,37 @@ SCREEN_VERSION=5.0.4
 SCREEN_SHA256=8abd465f20e7f5e0eb506557bfdb8f9dea411667a34403aad20b6391c718aa21
 SCREEN_KEY_FPR=7832918905C6D316DFB54313898D726C87C5AFE3
 
+# GNU bc; Ken Pizzini
+BC_VERSION=1.08.2
+BC_SHA256=ae470fec429775653e042015edc928d07c8c3b2fc59765172a330d3d87785f86
+BC_KEY_FPR=325B54E4653F935A25CF32BDA186278D426A38E9
+# whois (Marco d'Itri), the source package of Debian; the .dsc is signed by the Debian tag2upload service
+WHOIS_VERSION=5.6.6
+WHOIS_SHA256=121a3b0467ad64a0e7034b44e71bd1cf28a2e4cca82886d40804ce1fac6494c0
+WHOIS_KEY_FPR=374D8CE4DB96E9CBD4C0972A606D084E4683C079
+# GNU diffutils; Jim Meyering
+DIFFUTILS_VERSION=3.12
+DIFFUTILS_SHA256=7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd
+DIFFUTILS_KEY_FPR=155D3FC500C834486D1EEA677FD9FCCB000BEEEE
+# GNU findutils; James Youngman
+FINDUTILS_VERSION=4.11.0
+FINDUTILS_SHA256=bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd
+FINDUTILS_KEY_FPR=0CF4E8D871593224842832B888DD9E08C5DDACB9
+# libpcap; The Tcpdump Group
+LIBPCAP_VERSION=1.11.1
+LIBPCAP_SHA256=ac3b1ee6c6b3a52f77d530b4b54d08f8adcb9929c2c47ac5bfd3db70e73df6da
+TCPDUMP_KEY_FPR=1F166A5742ABB9E0249A8D30E089DEF1D9C15D0D
+# tcpdump, same signing key
+TCPDUMP_VERSION=4.99.7
+TCPDUMP_SHA256=39675dfa06fb0e99be8da5d4a1784acbaab58ae0870231d956ff7870cb99eec1
+# <net/bpf.h>, which the iOS SDK does not have: from XNU 2050.18.24 (BSD and APSL notices in the file)
+XNU_BPF_SHA256=e1b4dbd8aa54f7f0ab18f2c004374e3e1b5f7676bb106c48b293ad1d01c1167f
+# mtr: the release tarball of bitwizard.nl (no signature; same sources as the tag v0.97 of github.com/traviscross/mtr)
+MTR_VERSION=0.97
+MTR_SHA256=180208119eaf1d4d7af458965325919b0c34cc602665e1532f6ee2c262befe6f
+# <netinet/ip6.h>, which the iOS SDK does not have, from the same XNU
+XNU_IP6_SHA256=fa8ec795cd889d337a12cb870e26405bfb5e44317a112e1fa5f75a09b58ace69
+
 CLI_REVISION=1
 
 # packages of apt.saurik.com used to build (headers, libraries) and as source of unchanged files (name SHA-256)
@@ -41,5 +72,6 @@ SAURIK_DEBS="ncurses_5.7-15 d8fa54475605a6c48c3b1647e936da4b11b5029890174c8cb19c
 readline_6.0-8 bc26a670d3e0987085b6296f4f94f60c540c2e0e77f52e637aee7b452d9d18c0
 nano_2.2.6-6 dc4a3fb0a82a3cbbf0459b600c06adb64e5efb607f60a2996d8f66812a03f32c
 screen_4.0.3-4 d491f7de40b90bf27f4e199c4876b5b41ff1fa3cf1b6074ff3af63949da8fe93
-sqlite3_3.5.9-13 d8d0672daa091b1dbd598dc53c00de390a517b8f1f499108817ba9ed39f54403"
-CLI_PACKAGES="rsync less nano sqlite3 make patch file screen"
+sqlite3_3.5.9-13 d8d0672daa091b1dbd598dc53c00de390a517b8f1f499108817ba9ed39f54403
+findutils_4.2.33-7 6f0154ab3a0d8a04a128163c7ef49f0d425e1225f176fa16eca72a36492c48d0"
+CLI_PACKAGES="rsync less nano sqlite3 make patch file screen bc whois diffutils findutils libpcap tcpdump mtr"

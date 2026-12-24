@@ -17,8 +17,16 @@ BAD=0; fail() { echo "FAIL: $*"; BAD=1; }
 BINARIES=("$W/rsync/root/usr/bin/rsync" "$W"/less/root/usr/bin/{less,lesskey,lessecho} "$W/nano/root/usr/bin/nano"
     "$W/sqlite3/root/usr/bin/sqlite3" "$W/make/root/usr/bin/make" "$W/patch/root/usr/bin/patch"
     "$W/file/root/usr/bin/file" "$W/file/root/usr/lib/libmagic.1.dylib" "$W/screen/root/usr/bin/screen-$SCREEN_VERSION"
+    "$W"/bc/root/usr/bin/{bc,dc} "$W/whois/root/usr/bin/whois"
+    "$W"/diffutils/root/usr/bin/{cmp,diff,diff3,sdiff}
+    "$W"/findutils/root/usr/{bin/{find,xargs,locate},libexec/frcode}
+    "$W/libpcap/root/usr/lib/libpcap.$LIBPCAP_VERSION.dylib" "$W/tcpdump/root/usr/sbin/tcpdump"
+    "$W"/mtr/root/usr/sbin/{mtr,mtr-packet}
     "$W/htop/root/usr/bin/htop" "$W/lsof/root/usr/bin/lsof"
     "$W"/adv-cmds/root/usr/bin/{finger,last,locale,lsvfs,md,ps,tabs} "$W/adv-cmds/root/usr/libexec/fingerd")
+# only the packages built in this work folder
+ALL=("${BINARIES[@]}"); BINARIES=()
+for f in "${ALL[@]}"; do p=${f#"$W/"}; [ ! -d "$W/${p%%/*}" ] || BINARIES+=("$f"); done
 # ONLY="htop ..." checks just those programs (when the others are not built)
 if [ -n "${ONLY:-}" ]; then
     ALL=("${BINARIES[@]}"); BINARIES=()
@@ -31,7 +39,7 @@ CXX_LIST="$ROOT/tools/ios6-symbols-cxx.txt"
 for f in "${BINARIES[@]}"; do
     n=$(basename "$f")
     "$T/nm" -m "$f" | grep '(undefined' > "$TMP/und" || true
-    sed -n 's/.* external \(.*\) (from \(libSystem\|libz\|libiconv\|libutil\|CoreFoundation\))$/\1/p' "$TMP/und" >> "$TMP/system"
+    sed -n 's/.* external \(.*\) (from \(libSystem\|libz\|libiconv\|libutil\|libresolv\|CoreFoundation\))$/\1/p' "$TMP/und" >> "$TMP/system"
     cxx=$(sed -n 's/.* external \(.*\) (from \(libc++\|libc++abi\|libstdc++\))$/\1/p' "$TMP/und" |
         grep -vxF -f <(grep -v '^#' "$CXX_LIST") || true)
     [ -z "$cxx" ] || fail "$n: C++ symbols not verified on iOS 6: $(echo $cxx)"
@@ -40,8 +48,9 @@ for f in "${BINARIES[@]}"; do
     libs=$("$T/otool" -L "$f" | tail -n +2 | awk '{print $1}' | grep -v "/$n\$" | tr '\n' ' ')
     echo "$n: $("$T/lipo" -info "$f" | sed 's/.*: //'), links $libs"
     for l in $libs; do
+        [ "${n%%.*}:${l##*/}" != libpcap:libpcap.1.dylib ] || continue    # its own install name
         case $l in
-            /usr/lib/libSystem.B.dylib|/usr/lib/libz.1.dylib|/usr/lib/libiconv.2.dylib|/usr/lib/libutil.dylib) ;;
+            /usr/lib/libSystem.B.dylib|/usr/lib/libz.1.dylib|/usr/lib/libiconv.2.dylib|/usr/lib/libutil.dylib|/usr/lib/libresolv.9.dylib) ;;
             /usr/lib/libncurses.5.dylib|/usr/lib/libncursesw.5.dylib|/usr/lib/libreadline.6*.dylib)
                 lib=$(basename "$l"); from=${lib%%.*}
                 "$T/nm" -gU "$SDEV/usr/lib/$lib" | awk '{print $3}' | LC_ALL=C sort > "$TMP/exp"
@@ -50,6 +59,14 @@ for f in "${BINARIES[@]}"; do
                 echo "  $(wc -l < "$TMP/use") symbols from $lib, missing: $(echo ${missing:-none})"
                 [ -z "$missing" ] || fail "$n: $lib does not export them" ;;
             /usr/lib/libmagic.1.dylib) ;;
+            /usr/lib/libpcap.1.dylib|/usr/lib/libcrypto.3.dylib)
+                if [ "${l##*/}" = libpcap.1.dylib ]; then from=libpcap; lib="$W/libpcap/root/usr/lib/libpcap.1.dylib"
+                else from=libcrypto; lib="$W/openssl/root/usr/lib/libcrypto.3.dylib"; fi
+                "$T/nm" -gU "$lib" | awk '{print $3}' | LC_ALL=C sort > "$TMP/exp"
+                sed -n "s/.* external \(.*\) (from $from)\$/\1/p" "$TMP/und" | LC_ALL=C sort > "$TMP/use"
+                missing=$(LC_ALL=C comm -23 "$TMP/use" "$TMP/exp")
+                echo "  $(wc -l < "$TMP/use") symbols from $from, missing: $(echo ${missing:-none})"
+                [ -s "$TMP/use" ] && [ -z "$missing" ] || fail "$n: $from does not export them" ;;
             /usr/lib/libc++.1.dylib|/usr/lib/libc++abi.dylib|/usr/lib/libstdc++.6.dylib) ;;    # symbols checked below
             /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation) ;;
             *) fail "$n links $l" ;;
@@ -78,8 +95,8 @@ CC=("$T/clang" -target armv7-apple-ios6.0 -isysroot "$SDK" -miphoneos-version-mi
            pthread pwd regex sched setjmp signal spawn stdio stdlib string strings syslog termios time unistd util utime \
            wchar wctype xlocale zlib arpa/inet net/if netinet/in netinet/tcp sys/file sys/ioctl sys/mman sys/param \
            sys/resource sys/select sys/socket sys/stat sys/statvfs sys/sysctl sys/time sys/times sys/types sys/uio sys/un \
-           sys/utsname sys/wait sys/xattr sys/mount malloc/malloc mach/mach_time copyfile sys/attr sys/clonefile execinfo \
-           mach/mach mach/mach_host mach/clock db err utmpx vis \
+           sys/utsname sys/wait sys/xattr sys/mount resolv ifaddrs search err dns_sd netinet/if_ether net/ethernet malloc/malloc mach/mach_time copyfile sys/attr sys/clonefile execinfo \
+           mach/mach mach/mach_host mach/clock db utmpx vis \
            CoreFoundation/CoreFoundation; do
       [ ! -f "$SDK/usr/include/$h.h" ] && [ "$h" != CoreFoundation/CoreFoundation ] || echo "#include <$h.h>"; done
   echo 'void *refs[] = {'
@@ -91,7 +108,34 @@ else grep error "$TMP/ref.log" | head -30; fail availability; fi
 printf '#include <string.h>\nvoid *p = (void *)&memset_s;\n' > "$TMP/neg.c"     # memset_s is iOS 7
 if "${CC[@]}" -c "$TMP/neg.c" -o "$TMP/neg.o" 2> /dev/null; then fail "the availability check does NOT fire"; fi
 
-if [ -z "${ONLY:-}" ]; then
+# dyld takes the library of the shared cache of iOS instead of a file with the same install name: no dylib of the
+# packages in debs/ may have such a name, nor lead to one through the links of its package
+grep -v '^#' "$ROOT/tools/ios6-shared-cache-libs.txt" | LC_ALL=C sort -u > "$TMP/cache"
+checked=0
+for deb in "$ROOT"/debs/*.deb; do
+    d=$(mktemp -d -p "$TMP")
+    dpkg-deb --fsys-tarfile "$deb" | tar -x -C "$d" --wildcards '*.dylib' 2> /dev/null || true
+    while IFS= read -r f; do
+        id=$("$T/otool" -D "$f" | sed -n 2p); [ -n "$id" ] || continue
+        checked=$((checked + 1)); path=$id
+        for _ in 1 2 3 4 5 6; do
+            ! grep -qxF "$path" "$TMP/cache" || fail "$(basename "$deb"): $id is $path, which is in the shared cache"
+            [ -L "$d$path" ] || break
+            to=$(readlink "$d$path"); case $to in /*) path=$to ;; *) path="$(dirname "$path")/$to" ;; esac
+        done
+    done < <(find "$d" -type f -name '*.dylib')
+    rm -rf "$d"
+done
+echo "install names checked against the shared cache: $checked"
+[ "$checked" -gt 0 ] && grep -qx /usr/lib/libpcap.A.dylib "$TMP/cache" || fail "the shared cache check does nothing"
+
+# libpcap has its own install name: iOS has a libpcap.A.dylib in the shared cache
+if [ -d "$W/libpcap" ]; then
+    "$T/otool" -D "$W/libpcap/root/usr/lib/libpcap.$LIBPCAP_VERSION.dylib" | grep -qx /usr/lib/libpcap.1.dylib ||
+        fail "libpcap: install name"
+fi
+
+if [ -z "${ONLY:-}" ] && [ -d "$W/file" ]; then
 compat=$("$T/otool" -L "$W/file/root/usr/lib/libmagic.1.dylib" | sed -n 's|.*libmagic.1.dylib (compatibility version \([0-9]*\)\..*|\1|p' | head -1)
 echo "libmagic compatibility version: $compat (programs built for 4.23 ask for 2)"; [ "$compat" -ge 2 ] || fail compatibility
 "$T/nm" -gU "$W/file/root/usr/lib/libmagic.1.dylib" | awk '{print $3}' | LC_ALL=C sort > "$TMP/magic"

@@ -1,0 +1,13 @@
+Package: whois
+Name: whois
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://github.com/rfc1036/whois
+Description: Domain and IP address lookup for iOS 6 (32-bit)
+ Update of the whois package. Compiled for this repository, not by its authors.

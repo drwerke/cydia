@@ -18,7 +18,8 @@ verify_pgp() {
     local g status
     g="$(mktemp -d)"
     gpg --homedir "$g" --quiet --import "$3" 2> /dev/null || true
-    status="$(gpg --homedir "$g" --status-fd 1 --verify "$2" "$1" 2> /dev/null)" || true
+    local data=("$1"); [ "$1" != "$2" ] || data=()       # same file twice: a clear signed message
+    status="$(gpg --homedir "$g" --status-fd 1 --verify "$2" ${data[@]+"${data[@]}"} 2> /dev/null)" || true
     gpgconf --homedir "$g" --kill all; rm -rf "$g"
     grep -q "^\[GNUPG:\] VALIDSIG .* $4\$" <<< "$status" || { echo "PGP signature check FAILED: $1"; return 1; }
     echo "PGP signature ok ($4)"

@@ -20,6 +20,26 @@ Description: ps, finger, last and more of Apple for iOS 6 (32-bit)
  ps, finger, fingerd, last, locale, lsvfs, md and tabs, built from the
  adv_cmds sources Apple publishes. Compiled for this repository, not by Apple.
 
+Package: bc
+Name: bc
+Version: 1.08.2-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: important
+Installed-Size: 208
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.gnu.org/software/bc/
+Filename: debs/bc_1.08.2-1_iphoneos-arm.deb
+Size: 71070
+MD5sum: bf7afe37e9c4f4a00071ee16933760f5
+SHA1: 5feb94c000e384e2703ec4ce22ead8bea568af44
+SHA256: 8c87a1cb865c87d698f9b80862f85f0b71bf1002ad176b31efa7a8bde5329055
+Depiction: https://drwerke.github.io/cydia/depictions/bc.html
+Description: Calculator language for iOS 6 (32-bit)
+ Update of the bc package. Compiled for this repository, not by its authors.
+
 Package: ca-certificates
 Name: CA Certificates
 Version: 20261203-1
@@ -83,6 +103,26 @@ Description: curl 8.24.0 with OpenSSL 3.5 for iOS 6 (32-bit)
  Update of the curl package: the curl command and libcurl, with TLS 1.2 and 1.3
  and a current CA list. Compiled for this repository, not by the curl authors.
 
+Package: diffutils
+Name: Diff Utilities
+Version: 3.12-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Development
+Priority: important
+Installed-Size: 437
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.gnu.org/software/diffutils/
+Filename: debs/diffutils_3.12-1_iphoneos-arm.deb
+Size: 178662
+MD5sum: 2397f8b2d6decca879f53e5c4b426493
+SHA1: 9e9bd2844f6c0a6a6e85f7a00a737c8a0b68888d
+SHA256: 6d0e757910addadb43f12b4bef0be4bed2802f18763ecfaf3ca0a2f2d740850c
+Depiction: https://drwerke.github.io/cydia/depictions/diffutils.html
+Description: Compare files for iOS 6 (32-bit)
+ Update of the diffutils package. Compiled for this repository, not by its authors.
+
 Package: expat
 Name: XML Parser Toolkit
 Version: 2.11.0-1
@@ -144,6 +184,26 @@ SHA256: 850cc037c4be62badf422936c3fb4f88e6c369f3699757547d83f06a67460329
 Depiction: https://drwerke.github.io/cydia/depictions/file.html
 Description: Guess the type of a file for iOS 6 (32-bit)
  Update of the file package. Compiled for this repository, not by their authors.
+
+Package: findutils
+Name: Find Utilities
+Version: 4.11.0-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), bash, sed
+Section: Utilities
+Priority: important
+Installed-Size: 721
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.gnu.org/software/findutils/
+Filename: debs/findutils_4.11.0-1_iphoneos-arm.deb
+Size: 294994
+MD5sum: 10af9f336649710c40b78e7e00189609
+SHA1: efdcc08e991eb6c94145040d2dedba1ed75a4a6d
+SHA256: 769c15f82607d134a18356c211bd7bbc69f53cd4285a5e08a68f9d5da6da16b7
+Depiction: https://drwerke.github.io/cydia/depictions/findutils.html
+Description: Find files for iOS 6 (32-bit)
+ Update of the findutils package. Compiled for this repository, not by its authors.
 
 Package: gawk
 Name: Gawk
@@ -296,6 +356,26 @@ Depiction: https://drwerke.github.io/cydia/depictions/less.html
 Description: Pager for iOS 6 (32-bit)
  Update of the less package. Compiled for this repository, not by its authors.
 
+Package: libpcap
+Name: libpcap
+Version: 1.11.1-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: standard
+Installed-Size: 419
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.tcpdump.org/
+Filename: debs/libpcap_1.11.1-1_iphoneos-arm.deb
+Size: 164422
+MD5sum: cbcc33bcef71c13e676a013cc98b078c
+SHA1: 74e4b92c6d8cc98effd87c0b97dcbec0bc0fd8b7
+SHA256: e5139165df8337aa068ece6a91f73910127c8a22c6f6ba307c2cab58b4f40360
+Depiction: https://drwerke.github.io/cydia/depictions/libpcap.html
+Description: Packet capture library for iOS 6 (32-bit)
+ Update of the libpcap package. Compiled for this repository, not by its authors.
+
 Package: libssl0.9.8
 Name: OpenSSL 0.9.8 libraries
 Version: 0.9.8zg-14
@@ -425,6 +505,26 @@ SHA256: e237bda7f5ec0ece0442c2f14c6741710d6d74f9d2561001431daa18caf6963e
 Depiction: https://drwerke.github.io/cydia/depictions/make.html
 Description: Build tool for iOS 6 (32-bit)
  Update of the make package. Compiled for this repository, not by the GNU project.
+
+Package: mtr
+Name: My TraceRoute
+Version: 0.97-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Section: Networking
+Priority: optional
+Installed-Size: 162
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://github.com/traviscross/mtr
+Filename: debs/mtr_0.97-1_iphoneos-arm.deb
+Size: 54634
+MD5sum: 7975abaf3438a1ffe778fee499dfb704
+SHA1: dd960107d4d838d4b6fd3cc9770d6f3a34bda581
+SHA256: c6cab1aba9eb702a619f79781b95ff9e16daba865ba7e2cbddb47768619d72f9
+Depiction: https://drwerke.github.io/cydia/depictions/mtr.html
+Description: Network route diagnostics for iOS 6 (32-bit)
+ Update of the mtr package. Compiled for this repository, not by its authors.
 
 Package: nano
 Name: nano
@@ -615,6 +715,26 @@ Depiction: https://drwerke.github.io/cydia/depictions/sqlite3.html
 Description: SQLite command line shell for iOS 6 (32-bit)
  Update of the sqlite3 package. Compiled for this repository, not by the SQLite project.
 
+Package: tcpdump
+Name: tcpdump
+Version: 4.99.7-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), libpcap (>= 1.11.1), libssl3 (>= 3.5.10)
+Section: Networking
+Priority: standard
+Installed-Size: 787
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.tcpdump.org/
+Filename: debs/tcpdump_4.99.7-1_iphoneos-arm.deb
+Size: 394842
+MD5sum: c08cb77611bfcf5cdabe1cfc1bbe45bf
+SHA1: 5041760a105efc0b37527ec2bfa926285e522571
+SHA256: f81d896a80ae5f2846e035192e3e7ce1ebeefdee01ccec8f5ebbaae828c0fbb7
+Depiction: https://drwerke.github.io/cydia/depictions/tcpdump.html
+Description: Network packet analyzer for iOS 6 (32-bit)
+ Update of the tcpdump package. Compiled for this repository, not by its authors.
+
 Package: tmux
 Name: tmux
 Version: 3.8a-1
@@ -722,6 +842,26 @@ Depiction: https://drwerke.github.io/cydia/depictions/wget.html
 Description: GNU Wget 1.25 for iOS 6 (32-bit)
  Update of the wget package: downloads over HTTP, HTTPS and FTP, with TLS 1.2
  and 1.3. Compiled for this repository, not by the GNU project.
+
+Package: whois
+Name: whois
+Version: 5.6.6-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: important
+Installed-Size: 87
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://github.com/rfc1036/whois
+Filename: debs/whois_5.6.6-1_iphoneos-arm.deb
+Size: 35418
+MD5sum: 256351fb32cb4bc1d50587e49cb7c273
+SHA1: 0998d6ccd8348b334dd3ec5315595522c1e55e21
+SHA256: 64e25e711826d41ee0592e329b8bad557b965ab06578083fa17393f21ca239c8
+Depiction: https://drwerke.github.io/cydia/depictions/whois.html
+Description: Domain and IP address lookup for iOS 6 (32-bit)
+ Update of the whois package. Compiled for this repository, not by its authors.
 
 Package: zip
 Name: Zip

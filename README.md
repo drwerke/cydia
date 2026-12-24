@@ -43,6 +43,16 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `openssl` | 3.5.10-1 | The `openssl` 3.5 command and headers, using `libssl3` |
 | `libssl0.9.8` | 0.9.8zg-14 | The 0.9.8 libraries of saurik, unchanged |
 | `openssh` | 10.6p2-1 | OpenSSH server and client, using `libssl3`; read [openssh](#openssh) before installing |
+| `bc` | 1.08.2-1 | GNU bc and dc |
+| `whois` | 5.6.6-1 | whois client |
+| `diffutils` | 3.12-1 | GNU diff, diff3, sdiff, cmp |
+| `findutils` | 4.11.0-1 | GNU find, xargs, locate, updatedb |
+| `libpcap` | 1.11.1-1 | Packet capture library |
+| `tcpdump` | 4.99.7-1 | Packet analyzer, using `libpcap` and `libssl3` |
+| `mtr` | 0.97-1 | Traceroute and ping, run as root, not setuid |
+
+`bc`, `whois`, `diffutils`, `findutils` and `mtr` were tried on an iPhone 3GS with iOS 6.1.6; `libpcap` and `tcpdump`
+not yet on a device.
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 

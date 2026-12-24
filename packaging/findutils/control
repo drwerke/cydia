@@ -1,0 +1,13 @@
+Package: findutils
+Name: Find Utilities
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), bash, sed
+Section: Utilities
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.gnu.org/software/findutils/
+Description: Find files for iOS 6 (32-bit)
+ Update of the findutils package. Compiled for this repository, not by its authors.

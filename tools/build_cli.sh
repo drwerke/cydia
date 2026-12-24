@@ -1,8 +1,10 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds the command line tools rsync, less, nano, sqlite3, make, patch, file and screen from pinned sources.
+# Builds the command line tools (CLI_PACKAGES in versions-cli.sh) from pinned sources.
 #   tools/build_cli.sh ios|host [package ...]     result: work/<target>/<package>/root
 # "ios" needs the "host" build of file first: it compiles the magic database.
+# libpcap needs flex and bison; tcpdump needs libpcap first, and on ios the build of tools/build_openssl.sh.
+# "tools/build_cli.sh ios" alone builds everything.
 # Environment: see tools/common.sh. HOSTDEV (host only): folder with usr/include and usr/lib of ncursesw and readline,
 # if they are not installed in the system.
 set -euo pipefail
@@ -188,12 +190,143 @@ build_screen() {
     cp -r "$B/utf8encodings" "$R/usr/share/screen/"
 }
 
+build_bc() {
+    gnu bc "bc-$BC_VERSION.tar.gz" "$BC_SHA256" "$BC_KEY_FPR"
+    unpack "bc-$BC_VERSION.tar.gz"
+    # the math library comes already compiled: do not rebuild it with a bc that cannot run here
+    touch "$B/bc/libmath.h"
+    conf --prefix=/usr --disable-dependency-tracking
+    mk MAKEINFO=true AM_CFLAGS=      # configure repeats CFLAGS there, and clang refuses the options twice
+    mkdir -p "$R/usr/bin"; cp "$B/bc/bc" "$B/dc/dc" "$R/usr/bin/"
+}
+
+build_whois() {
+    local tar=whois_$WHOIS_VERSION.tar.xz dsc=whois_$WHOIS_VERSION.dsc u=https://deb.debian.org/debian/pool/main/w/whois
+    fetch "$u/$tar" "$tar"; verify_sha256 "$WHOIS_SHA256" "$tar"; fetch "$u/$dsc" "$dsc"
+    key whois-key.asc "$WHOIS_KEY_FPR"; pgp "$dsc" "$dsc" whois-key.asc "$WHOIS_KEY_FPR"   # clear signed
+    grep -q "$WHOIS_SHA256" "$DL/$dsc"
+    unpack "$tar"
+    # no libidn2 and no iconv, as in 4.7.24 of saurik
+    local cc="${CC:-gcc}"; [ "$TARGET" != ios ] || cc="$CC_IOS -Werror=unguarded-availability"
+    run build.log make -C "$B" -j"$JOBS" whois CC="$cc" CFLAGS="$CFLAGS_T -include string.h" LDFLAGS="$(ldf)" PKG_CONFIG=false      # utils.c misses it on BSD
+    mkdir -p "$R/usr/bin"; cp "$B/whois" "$R/usr/bin/"
+}
+
+build_diffutils() {
+    gnu diffutils "diffutils-$DIFFUTILS_VERSION.tar.xz" "$DIFFUTILS_SHA256" "$DIFFUTILS_KEY_FPR"
+    unpack "diffutils-$DIFFUTILS_VERSION.tar.xz"
+    # gnulib stops a cross build where it cannot run its test
+    [ "$TARGET" != ios ] || export gl_cv_func_strcasecmp_works=yes
+    conf --prefix=/usr --disable-nls --disable-dependency-tracking --disable-year2038
+    # the iOS SDK has no <libc.h> and <nlist.h>, which gnulib includes on Apple systems
+    [ "$TARGET" != ios ] || printf '#include <stdlib.h>\n#include <unistd.h>\n#include <fcntl.h>\n' > "$B/lib/libc.h"
+    [ "$TARGET" != ios ] || echo "#include <mach-o/nlist.h>" > "$B/lib/nlist.h"
+    mk MAKEINFO=true
+    mkdir -p "$R/usr/bin"; cp "$B"/src/{cmp,diff,diff3,sdiff} "$R/usr/bin/"
+}
+
+build_findutils() {
+    gnu findutils "findutils-$FINDUTILS_VERSION.tar.xz" "$FINDUTILS_SHA256" "$FINDUTILS_KEY_FPR"
+    unpack "findutils-$FINDUTILS_VERSION.tar.xz"
+    # both builds do without the *at() functions, so the PC tests exercise what the device runs
+    local f
+    for f in openat fdopendir fstatat unlinkat mkdirat renameat faccessat readlinkat utimensat futimens; do
+        export "ac_cv_func_$f=no"
+    done
+    [ "$TARGET" != ios ] || export gl_cv_func_strcasecmp_works=yes
+    conf --prefix=/usr --libexecdir=/usr/libexec --localstatedir=/var/cache/findutils --disable-nls \
+        --disable-dependency-tracking --disable-year2038 --without-selinux
+    mk MAKEINFO=true
+    mkdir -p "$R/usr/bin" "$R/usr/libexec"
+    cp "$B/find/find" "$B/xargs/xargs" "$B/locate/locate" "$B/locate/updatedb" "$R/usr/bin/"
+    cp "$B/locate/frcode" "$R/usr/libexec/"
+    # a cross build assumes that sort has no -z; the sort of coreutils on the device has it
+    [ "$TARGET" != ios ] || sed -i '0,/^if false$/s//if true/' "$R/usr/bin/updatedb"
+}
+
+tcpdump_org() {     # file sha256: from tcpdump.org, signed by The Tcpdump Group
+    local u=https://www.tcpdump.org/release
+    fetch "$u/$1" "$1"; verify_sha256 "$2" "$1"; fetch "$u/$1.sig" "$1.sig"
+    fetch "$u/signing-key-RSA-${TCPDUMP_KEY_FPR: -16}.asc" tcpdump-key.asc
+    pgp "$1" "$1.sig" tcpdump-key.asc "$TCPDUMP_KEY_FPR"
+}
+
+build_libpcap() {       # needs flex and bison
+    tcpdump_org "libpcap-$LIBPCAP_VERSION.tar.xz" "$LIBPCAP_SHA256"
+    unpack "libpcap-$LIBPCAP_VERSION.tar.xz"
+    local opts=(--prefix=/usr --disable-dbus --disable-rdma --disable-remote --disable-usb --without-libnl
+        --disable-bluetooth --disable-netmap --disable-universal)
+    if [ "$TARGET" = ios ]; then
+        fetch https://raw.githubusercontent.com/apple-oss-distributions/xnu/xnu-2050.18.24/bsd/net/bpf.h xnu-bpf.h
+        verify_sha256 "$XNU_BPF_SHA256" xnu-bpf.h
+        mkdir -p "$B/ios-include/net"; cp "$DL/xnu-bpf.h" "$B/ios-include/net/bpf.h"
+        # nor <net/if_media.h>: without it there is no Wi-Fi monitor mode and no link status
+        sed -i '0,/^#ifdef SIOCGIFMEDIA$/s//#undef SIOCGIFMEDIA\n#ifdef SIOCGIFMEDIA/' "$B/pcap-bpf.c"
+        conf "${opts[@]}" --with-pcap=bpf CPPFLAGS="-I$B/ios-include"
+        # the Makefile does not use CPPFLAGS; iOS 6 has no thread-local storage (static buffers, as in 1.0.0)
+        mk CFLAGS="-I$B/ios-include -Dthread_local="          # the options of CFLAGS_T are already in CCOPT
+        run install.log make -C "$B" install DESTDIR="$R"
+        rm -rf "$R/usr/share" "$R/usr/lib/pkgconfig" "$R/usr/lib/libpcap.a"
+        # iOS has a libpcap.A.dylib in the dyld shared cache, which wins over a file: another install name
+        "$T/install_name_tool" -id /usr/lib/libpcap.1.dylib "$R/usr/lib/libpcap.$LIBPCAP_VERSION.dylib"
+        rm "$R/usr/lib/libpcap.A.dylib" "$R/usr/lib/libpcap.dylib"
+        ln -s "libpcap.$LIBPCAP_VERSION.dylib" "$R/usr/lib/libpcap.1.dylib"
+        ln -s libpcap.1.dylib "$R/usr/lib/libpcap.dylib"
+    else
+        conf "${opts[@]}" --disable-shared
+        mk
+        run install.log make -C "$B" install DESTDIR="$R"
+    fi
+}
+
+build_tcpdump() {       # needs the build of libpcap (and on iOS of openssl, tools/build_openssl.sh)
+    tcpdump_org "tcpdump-$TCPDUMP_VERSION.tar.xz" "$TCPDUMP_SHA256"
+    unpack "tcpdump-$TCPDUMP_VERSION.tar.xz"
+    local pcap="$WORK/$TARGET/libpcap/root/usr"
+    [ -f "$pcap/include/pcap.h" ] || { echo "run tools/build_cli.sh $TARGET libpcap first"; exit 1; }
+    printf '#!/bin/sh\ncase $1 in --cflags) echo -I%s/include ;; --libs|--static-pcap-only) echo -L%s/lib -lpcap ;;\n--version) echo libpcap version %s ;; esac\n' \
+        "$pcap" "$pcap" "$LIBPCAP_VERSION" > "$B/pcap-config"; chmod 755 "$B/pcap-config"
+    if [ "$TARGET" = ios ]; then
+        local ssl="$WORK/ios/openssl/root/usr"
+        conf --prefix=/usr --with-crypto="$ssl" --disable-smb --without-cap-ng --without-sandbox-capsicum \
+            PCAP_CONFIG="$B/pcap-config" CPPFLAGS="-I$ssl/include" LDFLAGS="$(ldf) -L$ssl/lib"
+    else
+        PATH="$B:$PATH" conf --prefix=/usr --disable-smb PCAP_CONFIG="$B/pcap-config"
+    fi
+    mk CFLAGS="$([ "$TARGET" = ios ] || echo "$CFLAGS_T")"
+    mkdir -p "$R/usr/sbin"; cp "$B/tcpdump" "$R/usr/sbin/"
+}
+
+build_mtr() {
+    local tar=mtr-$MTR_VERSION.tar.gz
+    fetch "https://www.bitwizard.nl/mtr/files/$tar" "$tar"; verify_sha256 "$MTR_SHA256" "$tar"
+    unpack "$tar"
+    # mtr, run as root, must not fall back to an mtr-packet of the current folder
+    sed -i '/^    execl("\.\/.*mtr-packet/d; /^    execl("\.\/" MTR_PACKET_NAME/d' "$B/ui/cmdpipe.c"
+    ! grep -q 'execl("\./' "$B/ui/cmdpipe.c"
+    local opts=(--prefix=/usr --disable-dependency-tracking --without-gtk --without-jansson --without-ncursesw
+        --disable-bash-completion)
+    if [ "$TARGET" = ios ]; then
+        # ncurses by path, as for the other programs; no setuid and no capabilities: run as root
+        export ac_cv_search_initscr="$NCURSES"
+        fetch https://raw.githubusercontent.com/apple-oss-distributions/xnu/xnu-2050.18.24/bsd/netinet/ip6.h xnu-ip6.h
+        verify_sha256 "$XNU_IP6_SHA256" xnu-ip6.h
+        mkdir -p "$B/ios-include/netinet"; cp "$DL/xnu-ip6.h" "$B/ios-include/netinet/ip6.h"
+        CFLAGS_T="$CFLAGS_T -fno-builtin"     # memset_pattern16, as for screen
+        conf "${opts[@]}" CPPFLAGS="-I$B/ios-include $NCI" LDFLAGS="$(ldf) $NCL"
+    else
+        conf "${opts[@]}" CPPFLAGS="$NCI" LDFLAGS="$(ldf) $NCL"
+    fi
+    mk
+    mkdir -p "$R/usr/sbin"; cp "$B/mtr" "$B/mtr-packet" "$R/usr/sbin/"
+}
+
 for p; do
     B="$WORK/$TARGET/$p"; MK=0
     echo "== $p ($TARGET)"
     ( "build_$p"
       if [ "$TARGET" = ios ]; then
-          find "$B/root/usr/bin" -type f | while read -r f; do
+          { find "$B"/root/usr/{bin,sbin,libexec} -type f 2> /dev/null || true; } | while read -r f; do
               head -c2 "$f" | grep -q '#!' || strip_sign "$f"
           done
           for f in "$B"/root/usr/lib/*.*.dylib; do [ -f "$f" ] && [ ! -L "$f" ] && strip_sign "$f"; done

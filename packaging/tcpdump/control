@@ -1,0 +1,13 @@
+Package: tcpdump
+Name: tcpdump
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), libpcap (>= 1.11.1), libssl3 (>= 3.5.10)
+Section: Networking
+Priority: standard
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.tcpdump.org/
+Description: Network packet analyzer for iOS 6 (32-bit)
+ Update of the tcpdump package. Compiled for this repository, not by its authors.
