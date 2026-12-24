@@ -43,3 +43,10 @@ GIT_REVISION=1
 
 # fixed timestamp for reproducible builds and packages (24 December 2026)
 EPOCH=1798070400
+
+# OpenSSH portable (package openssh)
+OPENSSH_VERSION=10.6p2
+OPENSSH_SHA256=9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b
+# PGP primary key of the OpenSSH portable releases (Damien Miller), RELEASE_KEY.asc on cdn.openbsd.org
+OPENSSH_KEY_FPR=7168B983815A5EEF59A4ADFD2A3F414E736060BA
+OPENSSH_REVISION=1

@@ -1,0 +1,97 @@
+--- a/servconf.h
++++ b/servconf.h
+@@ -172,7 +172,7 @@
+ SSHCONF_STRING(pid_file, PidFile, SSHCFG_GLOBAL, SSHCFG_COPY_NONE) \
+ SSHCONF_STRING(moduli_file, ModuliFile, SSHCFG_GLOBAL, SSHCFG_COPY_NONE) \
+ SSHCONF_INT(login_grace_time, LoginGraceTime, SSHCFG_GLOBAL, NULL, SSHD_DEFAULT_LOGIN_GRACE_TIME, SSHCFG_COPY_NONE) \
+-SSHCONF_INT(permit_root_login, PermitRootLogin, SSHCFG_ALL, multistate_permitrootlogin, PERMIT_NO_PASSWD, SSHCFG_COPY_MATCH) \
++SSHCONF_INT(permit_root_login, PermitRootLogin, SSHCFG_ALL, multistate_permitrootlogin, PERMIT_YES, SSHCFG_COPY_MATCH) \
+ SSHCONF_INT(ignore_rhosts, IgnoreRhosts, SSHCFG_ALL, multistate_ignore_rhosts, 1, SSHCFG_COPY_MATCH) \
+ SSHCONF_INTFLAG(ignore_user_known_hosts, IgnoreUserKnownHosts, SSHCFG_GLOBAL, 0, SSHCFG_COPY_NONE) \
+ SSHCONF_INTFLAG(print_motd, PrintMotd, SSHCFG_GLOBAL, 1, SSHCFG_COPY_NONE) \
+--- a/servconf.c
++++ b/servconf.c
+@@ -202,6 +202,10 @@
+ 	return o == NULL || strcasecmp(o, "none") == 0;
+ }
+ 
++/* clients that could log in to openssh 6.7p1 and only have the old Diffie-Hellman groups */
++#define IOS_OLD_KEX ",diffie-hellman-group-exchange-sha256," \
++	"diffie-hellman-group14-sha256,diffie-hellman-group14-sha1"
++
+ static void
+ assemble_algorithms(ServerOptions *o)
+ {
+@@ -217,8 +221,8 @@
+ 	/* remove unsupported algos from default lists */
+ 	def_cipher = match_filter_allowlist(KEX_SERVER_ENCRYPT, all_cipher);
+ 	def_mac = match_filter_allowlist(KEX_SERVER_MAC, all_mac);
+-	def_kex = match_filter_allowlist(KEX_SERVER_KEX, all_kex);
+-	def_key = match_filter_allowlist(KEX_DEFAULT_PK_ALG, all_key);
++	def_kex = match_filter_allowlist(KEX_SERVER_KEX IOS_OLD_KEX, all_kex);
++	def_key = match_filter_allowlist(KEX_DEFAULT_PK_ALG ",ssh-rsa", all_key);
+ 	def_sig = match_filter_allowlist(SSH_ALLOWED_CA_SIGALGS, all_sig);
+ #define ASSEMBLE(what, defaults, all) \
+ 	do { \
+--- a/ssh.h
++++ b/ssh.h
+@@ -85,6 +85,26 @@
+ #define SSH_PRIVSEP_USER		"sshd"
+ #endif
+ 
++#ifndef OSSH_PRIVSEP_GETPWNAM
++#define OSSH_PRIVSEP_GETPWNAM
++#include <pwd.h>
++/*
++ * iOS may have no user "sshd": take the first that exists of the configured
++ * one, "_sshd", "sshd", "nobody".
++ */
++static inline struct passwd *
++privsep_getpwnam(void)
++{
++	struct passwd *pw;
++
++	if ((pw = getpwnam(SSH_PRIVSEP_USER)) == NULL &&
++	    (pw = getpwnam("_sshd")) == NULL &&
++	    (pw = getpwnam("sshd")) == NULL)
++		pw = getpwnam("nobody");
++	return pw;
++}
++#endif
++
+ /* Listen backlog for sshd, ssh-agent and forwarding sockets */
+ #define SSH_LISTEN_BACKLOG		128
+ 
+--- a/sshd.c
++++ b/sshd.c
+@@ -1753,7 +1753,7 @@
+ 	/* Ensure privsep directory is correctly configured. */
+ 	need_chroot = ((getuid() == 0 || geteuid() == 0) ||
+ 	    options.kerberos_authentication);
+-	if ((getpwnam(SSH_PRIVSEP_USER)) == NULL && need_chroot) {
++	if ((privsep_getpwnam()) == NULL && need_chroot) {
+ 		fatal("Privilege separation user %s does not exist",
+ 		    SSH_PRIVSEP_USER);
+ 	}
+--- a/sshd-session.c
++++ b/sshd-session.c
+@@ -988,7 +988,7 @@
+ 
+ 	/* Store privilege separation user for later use if required. */
+ 	privsep_chroot = (getuid() == 0 || geteuid() == 0);
+-	if ((privsep_pw = getpwnam(SSH_PRIVSEP_USER)) == NULL) {
++	if ((privsep_pw = privsep_getpwnam()) == NULL) {
+ 		if (privsep_chroot || options.kerberos_authentication)
+ 			fatal("Privilege separation user %s does not exist",
+ 			    SSH_PRIVSEP_USER);
+--- a/sshd-auth.c
++++ b/sshd-auth.c
+@@ -627,7 +627,7 @@
+ 
+ 	/* Store privilege separation user for later use if required. */
+ 	privsep_chroot = (getuid() == 0 || geteuid() == 0);
+-	if ((privsep_pw = getpwnam(SSH_PRIVSEP_USER)) == NULL) {
++	if ((privsep_pw = privsep_getpwnam()) == NULL) {
+ 		if (privsep_chroot || options.kerberos_authentication)
+ 			fatal("Privilege separation user %s does not exist",
+ 			    SSH_PRIVSEP_USER);

@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Packs what the build scripts produced into debs/<package>_<version>_iphoneos-arm.deb (gzip members, root:wheel).
-#   tools/make_deb.sh [package ...]      default: ca-certificates libssl3 curl wget
+#   tools/make_deb.sh [package ...]      default: ca-certificates libssl3 curl wget expat git openssh
 # For each package: packaging/<package>/control, and the function stage_<package> below.
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
@@ -16,6 +16,7 @@ version_curl() { echo "$CURL_VERSION-$CURL_REVISION"; }
 version_wget() { echo "$WGET_VERSION-$WGET_REVISION"; }
 version_expat() { echo "$EXPAT_VERSION-$EXPAT_REVISION"; }
 version_git() { echo "$GIT_VERSION-$GIT_REVISION"; }
+version_openssh() { echo "$OPENSSH_VERSION-$OPENSSH_REVISION"; }
 
 # The certificate list, and the two places where programs expect it: the path used by other distributions,
 # and the default of libssl3 (OPENSSLDIR /usr/lib/ssl3). The links are absolute, so they do not depend on
@@ -79,7 +80,31 @@ stage_git() {
     sed -i -e "s/@GIT_VERSION@/$GIT_VERSION/g" -e "s/@GIT_SHA256@/$GIT_SHA256/" "$D/README.txt"
 }
 
-[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git
+# Same paths as openssh 6.7p1-13 of saurik, plus sshd-session and sshd-auth. The control archive also has the
+# programs that preinst tries before anything is replaced.
+stage_openssh() {
+    local B="$WORK/ios/openssh" f
+    mkdir -p "$P/usr" "$P/etc/ssh" "$P/var/empty" "$P/Library/LaunchDaemons"
+    cp -a "$B/root/usr/." "$P/usr/"
+    cp "$B/root/etc/ssh/moduli" "$ROOT/packaging/openssh/sshd_config" "$ROOT/packaging/openssh/ssh_config" "$P/etc/ssh/"
+    cp "$ROOT/packaging/openssh/sshd-keygen-wrapper" "$P/usr/libexec/"
+    cp "$ROOT/packaging/openssh/com.openssh.sshd.plist" "$P/Library/LaunchDaemons/"
+    ln -s ./ssh "$P/usr/bin/slogin"
+    for f in preinst postinst prerm postrm; do cp "$ROOT/packaging/openssh/$f" "$P/DEBIAN/"; done
+    for f in sbin/sshd libexec/sshd-session libexec/sshd-auth bin/ssh bin/ssh-keygen; do
+        cp "$B/root/usr/$f" "$P/DEBIAN/test-$(basename "$f")"
+    done
+    cp "$B/LICENCE" "$D/LICENCE"
+    sed -i -e "s/@OPENSSH_VERSION@/$OPENSSH_VERSION/g" -e "s/@OPENSSH_SHA256@/$OPENSSH_SHA256/" "$D/README.txt"
+}
+# modes that are not 644 or 755, set after the common ones
+modes_openssh() {
+    chmod 755 "$P"/usr/bin/* "$P"/usr/sbin/sshd "$P"/usr/libexec/* "$P"/DEBIAN/{preinst,postinst,prerm,postrm,test-*}
+    chmod 4711 "$P/usr/libexec/ssh-keysign"
+    chmod 555 "$P/usr/libexec/sshd-keygen-wrapper"
+}
+
+[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git openssh
 mkdir -p "$ROOT/debs"
 for name; do
     id=${name//-/_}
@@ -98,6 +123,7 @@ for name; do
         "$ROOT/packaging/$name/control" > "$P/DEBIAN/control"
     ( cd "$P" && find . -type f ! -path './DEBIAN/*' | sed 's|^\./||' | LC_ALL=C sort | xargs md5sum ) > "$P/DEBIAN/md5sums"
     chmod 644 "$P/DEBIAN/"*
+    if declare -F "modes_$id" > /dev/null; then "modes_$id"; fi
     OUT="$ROOT/debs/${name}_${VERSION}_iphoneos-arm.deb"
     dpkg-deb --root-owner-group -Zgzip -z9 --build "$P" "$OUT"
 done

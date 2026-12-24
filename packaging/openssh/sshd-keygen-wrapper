@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run by launchd for every connection: standard input and output are the connection, keep them clean.
+# Creates the host keys that are missing (existing ones are never touched), then starts sshd.
+
+[ ! -f /etc/ssh/ssh_host_rsa_key ]     && ssh-keygen -q -t rsa     -f /etc/ssh/ssh_host_rsa_key     -N "" -C "" < /dev/null > /dev/null 2> /dev/null
+[ ! -f /etc/ssh/ssh_host_ecdsa_key ]   && ssh-keygen -q -t ecdsa   -f /etc/ssh/ssh_host_ecdsa_key   -N "" -C "" < /dev/null > /dev/null 2> /dev/null
+[ ! -f /etc/ssh/ssh_host_ed25519_key ] && ssh-keygen -q -t ed25519 -f /etc/ssh/ssh_host_ed25519_key -N "" -C "" < /dev/null > /dev/null 2> /dev/null
+
+exec /usr/sbin/sshd "$@"

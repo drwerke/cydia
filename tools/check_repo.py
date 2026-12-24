@@ -25,6 +25,9 @@ def check(name, ok, detail=""):
         failures.append(name)
 
 
+# the modes of openssh 6.7p1-13
+SPECIAL_MODES = {("usr/libexec/ssh-keysign", 0o4711), ("usr/libexec/sshd-keygen-wrapper", 0o555)}
+
 # files that each package must have (the newest version of each)
 EXPECTED = {
     "ca-certificates": ["etc/ssl/certs/cacert.pem", "usr/lib/ssl/cert.pem", "usr/lib/ssl3/cert.pem",
@@ -40,6 +43,10 @@ EXPECTED = {
     "git": ["usr/bin/git", "usr/bin/git-upload-pack", "usr/bin/git-receive-pack", "usr/libexec/git-core/git-remote-https",
             "usr/libexec/git-core/git-http-push", "usr/etc/gitconfig", "usr/share/git-core/templates/description",
             "usr/share/doc/git/COPYING", "usr/share/doc/git/README.txt"],
+    "openssh": ["usr/sbin/sshd", "usr/libexec/sshd-session", "usr/libexec/sshd-auth", "usr/libexec/sftp-server",
+                "usr/libexec/sshd-keygen-wrapper", "usr/bin/ssh", "usr/bin/scp", "usr/bin/sftp", "etc/ssh/sshd_config",
+                "Library/LaunchDaemons/com.openssh.sshd.plist", "usr/share/doc/openssh/LICENCE",
+                "usr/share/doc/openssh/README.txt"],
 }
 
 
@@ -106,7 +113,7 @@ def main():
                     scan(deb + ":" + path, content, bad_private)
                     if m.uid or m.gid:
                         problems.append(path + " is not root:wheel")
-                    if not m.issym() and m.mode not in (0o755, 0o644):
+                    if not m.issym() and m.mode not in (0o755, 0o644) and (path, m.mode) not in SPECIAL_MODES:
                         problems.append("%s has mode %o" % (path, m.mode))
                     if name.startswith("control"):
                         control[path] = content

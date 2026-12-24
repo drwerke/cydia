@@ -31,6 +31,8 @@ OTHERS = {
               "9c187fd9bf69e217faec8bcb4f98df32c35c64bd4f9a7e348041e69cc53957b8"),
     "git": ("https://apt.saurik.com/debs/git_2.8.1-5_iphoneos-arm.deb",
             "9356d45144672ce51d555292f3395fe3cbf31333cfb70723a33abab9f950ff8b"),
+    "openssh": ("https://apt.saurik.com/debs/openssh_6.7p1-13_iphoneos-arm.deb",
+                "ff4eb2a1e4453051e52ba56a71c3d4f56d00c1e83095653647a7a4f49b4c3b1f"),
     "ca-certificates": ("https://apt.bingner.com/debs/1443.00/ca-certificates_20231103-1_iphoneos-arm.deb",
                         "0ad2ad987e7336ff37285a533a2404de7c3963123794d79e4adbebf44d22e2de"),
 }
@@ -265,13 +267,52 @@ def git_expat(tmp):
     d.audit()
 
 
+def openssh(tmp):
+    """openssh 6.7p1-13 upgraded, taken back and removed: configuration and host keys."""
+    d = Device("openssh", tmp)
+    d.run("install openssl 0.9.8zg and openssh 6.7p1-13", "-i", old("openssl"), old("openssh"))
+    oldsshd = d.read("usr/sbin/sshd")
+    mine = {"etc/ssh/sshd_config": d.read("etc/ssh/sshd_config") + b"Port 2022\n",
+            "etc/ssh/ssh_config": b"# mine\n"}
+    keys = {"etc/ssh/ssh_host_%skey" % k: ("key " + k).encode() for k in ("", "rsa_", "dsa_")}
+    for name, content in list(mine.items()) + list(keys.items()):
+        with open(d.path(name), "wb") as f:
+            f.write(content)
+
+    def kept(what, files):
+        d.check(what, all(d.read(n) == c for n, c in files.items()))
+
+    d.run("openssh without libssl3 is refused", "-i", new("openssh"), fails=True)
+    kept("nothing changed", dict(mine, **keys, **{"usr/sbin/sshd": oldsshd}))
+    d.run("certificates and libssl3", "-i", new("ca-certificates"), new("libssl3"))
+    d.run("upgrade", "-i", new("openssh"))
+    kept("configuration and host keys kept", dict(mine, **keys))
+    d.check("new sshd, old one saved", d.read("usr/sbin/sshd") != oldsshd and
+            d.read("usr/libexec/openssh-6.7/sshd") == oldsshd)
+    d.check("no saved configuration left", not any(os.path.exists(d.path(n + ".openssh-keep")) for n in mine))
+    d.check("no test program left", not [n for n in os.listdir(d.admin + "/info") if ".test-" in n])
+    d.check("ssh-keysign is setuid", os.stat(d.path("usr/libexec/ssh-keysign")).st_mode & 0o7777 == 0o4711)
+    d.check("slogin", os.readlink(os.path.join(d.root, "usr/bin/slogin")) == "./ssh")
+    d.run("reinstall", "-i", new("openssh"))
+    kept("still kept", dict(mine, **keys))
+    d.run("back to 6.7p1-13", "-i", old("openssh"))
+    kept("host keys kept by the downgrade", keys)
+    d.check("old sshd again", d.read("usr/sbin/sshd") == oldsshd)
+    d.run("upgrade again", "-i", new("openssh"))
+    d.run("remove", "-r", "openssh")
+    kept("host keys kept by the removal", keys)
+    d.check("programs gone", not any(os.path.lexists(os.path.join(d.root, n)) for n in
+            ("usr/sbin/sshd", "usr/libexec/sshd-session", "usr/libexec/openssh-6.7")))
+    d.audit()
+
+
 def main():
     for name in OTHERS:
         old(name)
     tmp = tempfile.mkdtemp(prefix="dpkgtest-", dir=os.environ.get("TEST_TMP"))
     try:
-        with concurrent.futures.ThreadPoolExecutor(5) as pool:
-            for f in [pool.submit(g, tmp) for g in (upgrade, without_openssl, edited_wgetrc, bingner, git_expat)]:
+        with concurrent.futures.ThreadPoolExecutor(6) as pool:
+            for f in [pool.submit(g, tmp) for g in (upgrade, without_openssl, edited_wgetrc, bingner, git_expat, openssh)]:
                 f.result()
     finally:
         shutil.rmtree(tmp)

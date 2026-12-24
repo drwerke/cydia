@@ -1,0 +1,84 @@
+#!/bin/sh
+# Tries the new sshd BEFORE any file of openssh is replaced: if it does not work, the installation stops and the
+# installed one stays. Then saves the configuration files (and the old sshd). Never touches the running service.
+# DPKG_ROOT and OPENSSH_SELFTEST_BIN are for the tests on a PC.
+R=${DPKG_ROOT:-}
+C=${0%/*}                               # where dpkg unpacked the control files
+B=${OPENSSH_SELFTEST_BIN:-$C}
+W=$C/selftest
+pid=
+
+die() {
+    echo "openssh preinst: $*" >&2
+    echo "openssh preinst: openssh was NOT changed, the installed sshd stays." >&2
+    exit 1
+}
+cleanup() {
+    [ -n "$pid" ] && kill "$pid" 2> /dev/null
+    pid=
+    rm -rf "$W"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+selftest() {
+    [ -n "$R" ] || mkdir -p /var/empty
+    rm -rf "$W"; mkdir "$W" || die "cannot create $W"
+    chmod 755 "$W" "$B"/test-*
+    cfg=$R/etc/ssh/sshd_config
+    if [ -f "$cfg" ]; then
+        # the new sshd must accept the existing configuration and load a host key
+        if [ ! -f "$R/etc/ssh/ssh_host_rsa_key" ]; then
+            "$B/test-ssh-keygen" -q -t rsa -N "" -f "$R/etc/ssh/ssh_host_rsa_key" < /dev/null
+        fi
+        "$B/test-sshd" -t -f "$cfg" > "$W/log" 2>&1 || { cat "$W/log" >&2; die "the new sshd rejects $cfg"; }
+    fi
+    # one real login on 127.0.0.1, with temporary keys and a temporary configuration
+    "$B/test-ssh-keygen" -q -t ed25519 -N "" -f "$W/host" < /dev/null || die "the new ssh-keygen does not run"
+    "$B/test-ssh-keygen" -q -t ed25519 -N "" -f "$W/user" < /dev/null || die "the new ssh-keygen does not run"
+    me=$(id -un)
+    for port in 22722 23822 24922; do
+        { echo "ListenAddress 127.0.0.1"; echo "Port $port"; echo "HostKey $W/host"; echo "PidFile none"
+          echo "AuthorizedKeysFile $W/user.pub"; echo "StrictModes no"; echo "PasswordAuthentication no"
+          echo "SshdSessionPath $B/test-sshd-session"; echo "SshdAuthPath $B/test-sshd-auth"; } > "$W/config"
+        "$B/test-sshd" -D -e -f "$W/config" 2> "$W/log" &
+        pid=$!
+        for try in 1 2 3 4 5; do
+            sleep 1
+            kill -0 "$pid" 2> /dev/null || break
+            out=$("$B/test-ssh" -F /dev/null -i "$W/user" -p "$port" -o BatchMode=yes -o IdentitiesOnly=yes \
+                -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 \
+                "$me@127.0.0.1" echo openssh-selftest-ok < /dev/null 2> "$W/client")
+            case $out in *openssh-selftest-ok*) kill "$pid" 2> /dev/null; pid=; return 0 ;; esac
+        done
+        kill "$pid" 2> /dev/null; pid=
+    done
+    cat "$W/log" "$W/client" >&2
+    die "test login with the new sshd failed"
+}
+
+case $1 in
+install | upgrade)
+    if [ -z "$R" ] || [ -n "${OPENSSH_SELFTEST_BIN:-}" ]; then
+        echo "openssh preinst: testing the new sshd (a minute at most)..."
+        selftest
+        echo "openssh preinst: test login ok"
+    fi
+    # neither file is a dpkg configuration file (they were not in 6.7p1): keep the user's ones, postinst puts them back
+    for f in sshd_config ssh_config; do
+        if [ -f "$R/etc/ssh/$f" ] && [ ! -e "$R/etc/ssh/$f.openssh-keep" ]; then
+            cp -p "$R/etc/ssh/$f" "$R/etc/ssh/$f.openssh-keep" || die "cannot save /etc/ssh/$f"
+        fi
+    done
+    case ${2:-} in
+    6.*)
+        mkdir -p "$R/usr/libexec/openssh-6.7" &&
+            cp -p "$R/usr/sbin/sshd" "$R/usr/libexec/openssh-6.7/sshd" || die "cannot save the old sshd"
+        ;;
+    esac
+    # the test programs are not to stay in the dpkg database
+    cleanup
+    [ "$B" = "$C" ] && rm -f "$C"/test-*
+    ;;
+esac
+exit 0

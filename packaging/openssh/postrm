@@ -1,0 +1,14 @@
+#!/bin/sh
+# The host keys in /etc/ssh are never removed.
+R=${DPKG_ROOT:-}
+case $1 in
+abort-install | abort-upgrade)
+    for f in sshd_config ssh_config; do
+        [ -f "$R/etc/ssh/$f.openssh-keep" ] && mv -f "$R/etc/ssh/$f.openssh-keep" "$R/etc/ssh/$f"
+    done
+    ;;
+remove | purge)
+    rm -rf "$R/usr/libexec/openssh-6.7"
+    ;;
+esac
+exit 0

@@ -15,6 +15,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `wget` | 1.25.0-1 | GNU Wget, using `libssl3` |
 | `expat` | 2.11.0-1 | Expat XML parser, headers and `xmlwf` |
 | `git` | 2.98.0-1 | Git, using `curl`, `expat` and `libssl3` |
+| `openssh` | 10.6p2-1 | OpenSSH server and client, using `libssl3`; **not tried on a device: not ready to be published** |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -47,6 +48,9 @@ Checked on a PC only:
   and 1.3, HTTP, FTP, IPv6, resume, downloads above 2 GB);
 - install, upgrade, downgrade and removal with dpkg in temporary folders, with and without the `openssl` 0.9.8
   package (`tests/test_dpkg.py`).
+
+`openssh` 10.6p2-1 is only compiled and tested on a PC (`tests/test_openssh.py`, `tests/test_dpkg.py`,
+`tools/check_symbols.sh`). It is **not ready to be published**.
 
 Never tried: PHP, SWORD, other devices and iOS versions. `tests/device/` has the tests to run on a device.
 
@@ -132,6 +136,28 @@ Both update the packages of apt.saurik.com (`expat` 2.0.1-3, `git` 2.8.1-5). Tri
   [git-2.98.0.tar.xz](https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz) (SHA-256 in
   `versions.sh`) plus `patches/git/`, built by `tools/build_git.sh`; the license is in `/usr/share/doc/git/COPYING`.
 
+## openssh
+
+It upgrades `openssh` 6.7p1-13 of apt.saurik.com, with the same file paths, and adds `/usr/libexec/sshd-session` and
+`sshd-auth`. SSH may be the only way into a device: keep another one before installing.
+
+- Before any file is replaced, `preinst` checks the existing `sshd_config` with the new `sshd` and does one login on
+  127.0.0.1 with temporary keys; if either fails, the installation stops.
+- Nothing stops or reloads the running service; open sessions go on.
+- Host keys are never touched; `sshd_config` and `ssh_config` are kept.
+- Defaults changed from upstream (`patches/openssh/`): root may log in with a password (**change the factory
+  passwords**), `ssh-rsa` and the diffie-hellman-group14 and group-exchange key exchanges are still accepted.
+  `/etc/ssh/sshd_config` shows how to turn these off.
+- No PAM (passwords are checked as before), no sandbox, no DSA keys, no protocol 1. Privilege separation user: `sshd`,
+  otherwise `_sshd`, otherwise `nobody`.
+- Try it without installing: `sh tests/device/openssh.sh openssh_10.6p2-1_iphoneos-arm.deb` (add `password` to try a
+  password login), as root with `libssl3` installed.
+- Back to the old server: `cp -p /usr/libexec/openssh-6.7/sshd /usr/sbin/sshd`. Back to the whole old package: from
+  Cydia on the device, not through SSH (its install script reloads the service), after copying `sshd_config`.
+
+**Source code.** BSD and similar licenses (`/usr/share/doc/openssh/LICENCE`); built by `tools/build_openssh.sh` from
+[openssh-10.6p2.tar.gz](https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz).
+
 ## Building
 
 On Linux you need:
@@ -146,6 +172,7 @@ tools/build_curl.sh ios
 tools/build_wget.sh ios
 tools/build_expat.sh ios
 tools/build_git.sh ios
+tools/build_openssh.sh ios
 tools/check_symbols.sh       # every binary
 tools/make_deb.sh            # debs/<package>_<version>_iphoneos-arm.deb
 tools/repo.py                # Packages, Release, index.html, depictions

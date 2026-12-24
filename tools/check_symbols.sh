@@ -21,6 +21,12 @@ XPLIB=$(echo "$W"/expat/root/usr/lib/libexpat.1.*.dylib); GITBIN="$W/git/root/us
 BINARIES+=("$XPLIB" "$W/expat/root/usr/bin/xmlwf" "$GITBIN/bin/git" "$GITBIN/bin/git-shell"
     "$GITBIN"/libexec/git-core/git-{http-fetch,http-push,imap-send,remote-http,sh-i18n--envsubst})
 
+# openssh
+SSHR="$W/openssh/root/usr"
+SSHBINS=("$SSHR"/sbin/sshd "$SSHR"/libexec/{sshd-session,sshd-auth,sftp-server,ssh-keysign,ssh-pkcs11-helper}
+    "$SSHR"/bin/{ssh,ssh-add,ssh-agent,ssh-keygen,ssh-keyscan,scp,sftp})
+BINARIES+=("${SSHBINS[@]}")
+
 # libraries each binary may load (besides itself)
 allowed() {
     case $(basename "$1") in
@@ -32,6 +38,7 @@ allowed() {
         libexpat.1.*.dylib) echo "libexpat.1 libSystem.B" ;;
         xmlwf) echo "libexpat.1 libSystem.B" ;;
         git-imap-send) echo "libcurl.4 libssl.3 libcrypto.3 libz.1 libiconv.2 libSystem.B" ;;
+        ssh*|scp|sftp*) echo "libcrypto.3 libz.1 libresolv.9 libSystem.B" ;;
         git*) echo "libcurl.4 libexpat.1 libcrypto.3 libz.1 libiconv.2 libSystem.B" ;;
     esac
 }
@@ -41,7 +48,7 @@ for f in "${BINARIES[@]}"; do
     n=$(basename "$f")
     "$T/nm" -m "$f" | grep '(undefined' > "$TMP/und" || true
     # "(undefined) external _name (from libSystem)"
-    sed -n 's/.* external \(.*\) (from \(libSystem\|libz\|libiconv\))$/\1/p' "$TMP/und" >> "$TMP/system"
+    sed -n 's/.* external \(.*\) (from \(libSystem\|libz\|libiconv\|libresolv\))$/\1/p' "$TMP/und" >> "$TMP/system"
     unbound=$(grep -cv '(from ' "$TMP/und" || true); [ "$unbound" = 0 ] || fail "$n: $unbound symbols without a library"
     weak=$(grep -c 'weak' "$TMP/und" || true); [ "$weak" = 0 ] || fail "$n: $weak weak imports"
     libs=$("$T/otool" -L "$f" | tail -n +2 | awk '{print $1}' | grep -v "/$n\$" | tr '\n' ' ')
@@ -68,7 +75,7 @@ echo "system symbols: $(wc -l < "$TMP/sys"), not in the reviewed list: $(echo ${
 
 CC=("$T/clang" -target armv7-apple-ios6.0 -isysroot "$SDK" -miphoneos-version-min=6.0 -Werror=unguarded-availability
     -Wno-deprecated-declarations)
-{ for h in inttypes sys/statvfs sys/sysctl assert ctype dirent dlfcn errno fcntl fnmatch getopt grp iconv ifaddrs langinfo libgen locale netdb poll \
+{ for h in inttypes sys/statvfs sys/sysctl util readpassphrase resolv assert ctype dirent dlfcn errno fcntl fnmatch getopt grp iconv ifaddrs langinfo libgen locale netdb poll \
            pthread pwd regex sched setjmp signal stdio stdlib string strings syslog termios time unistd utime utmpx \
            wchar wctype xlocale zlib arpa/inet net/if netinet/in netinet/tcp sys/file sys/ioctl sys/mman sys/param \
            sys/resource sys/select sys/socket sys/stat sys/time sys/times sys/types sys/uio sys/un sys/utsname \
@@ -84,7 +91,7 @@ if "${CC[@]}" -c "$TMP/neg.c" -o "$TMP/neg.o" 2> /dev/null; then fail "the avail
 
 # OpenSSL symbols: everything that libssl.3 and libcrypto.3 export
 "$T/nm" -gU "$SSLLIB" "$CRYPTO" | awk 'NF == 3 {print $3}' | LC_ALL=C sort -u > "$TMP/ossl"
-for f in "$LIB" "$CURL" "$WGET" "$SSLLIB" "$GITBIN/bin/git"; do
+for f in "$LIB" "$CURL" "$WGET" "$SSLLIB" "$GITBIN/bin/git" "${SSHBINS[@]}"; do
     n=$(basename "$f")
     "$T/nm" -m "$f" | sed -n 's/.*(undefined.* external \(.*\) (from \(.*\))$/\1 \2/p' | LC_ALL=C sort > "$TMP/bound"
     # names that libSystem has too are not OpenSSL's

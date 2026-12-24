@@ -1,0 +1,14 @@
+#!/bin/sh
+# Puts back the configuration files saved by preinst. Never stops or reloads sshd: launchd starts the new
+# binaries for the next connection, open sessions go on.
+R=${DPKG_ROOT:-}
+if [ "$1" = configure ]; then
+    for f in sshd_config ssh_config; do
+        [ -f "$R/etc/ssh/$f.openssh-keep" ] && mv -f "$R/etc/ssh/$f.openssh-keep" "$R/etc/ssh/$f"
+    done
+    # first installation only
+    if [ -z "${2:-}" ] && [ -z "$R" ]; then
+        /bin/launchctl load /Library/LaunchDaemons/com.openssh.sshd.plist
+    fi
+fi
+exit 0
