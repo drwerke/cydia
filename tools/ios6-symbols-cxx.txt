@@ -1,0 +1,1 @@
+# C++ symbols seen to exist on an iOS 6 device, one mangled name per line (none so far)

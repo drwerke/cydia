@@ -43,11 +43,8 @@ program last bin "" "$A/last/last.c"
 program lsvfs bin "" "$A/lsvfs/lsvfs.c"
 program md bin "" "$B/md/md.tproj/md.c"
 program tabs bin "-L$NC/lib -lncursesw" "$A/tabs/tabs.c"
-CXX="$T/clang++ -target armv7-apple-ios6.0 -arch armv7 -isysroot $SDK -miphoneos-version-min=6.0 -stdlib=libc++"
-$CXX -O2 $SAFE -Werror=unguarded-availability -c "$A/locale/locale.cc" -o "$B/obj/locale.o" 2> "$B/obj/locale.cc.log" ||
-    { grep error "$B/obj/locale.cc.log" | head; exit 1; }
-$CXX -fuse-ld="$T/ld" -Wl,-dead_strip -o "$B/root/usr/bin/locale" "$B/obj/locale.o" -lc++ -lc++abi 2> "$B/obj/locale.log" ||
-    { grep -v warning "$B/obj/locale.log" | head; exit 1; }
+# locale in C: the C++ one of Apple needs symbols that the libc++abi of iOS 6 lacks
+program locale bin "" "$ROOT/patches/adv-cmds-locale.c"
 for f in "$B"/root/usr/{bin,libexec}/*; do
     "$T/strip" "$f"
     # ps reads other processes with task_for_pid, as its entitlements in the sources ask

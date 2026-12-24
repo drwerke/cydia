@@ -7,14 +7,14 @@ Depends: ncurses, firmware (>= 6.0), firmware (<< 11.0)
 Provides: ps
 Section: Administration
 Priority: important
-Installed-Size: 472
+Installed-Size: 432
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Homepage: https://github.com/apple-oss-distributions/adv_cmds
 Filename: debs/adv-cmds_158-1_iphoneos-arm.deb
-Size: 80070
-MD5sum: 4aded0f41a50a17c023f97182e7aaef1
-SHA1: eed4512d539ca5931d49015dc8b4c25ccafa913f
-SHA256: e0d16752cfb650a07c04fae0d798a269d02b2a99aa883e90b15db3b286a32ef9
+Size: 59392
+MD5sum: 3cff02abe65a6e9dd49c108964a956d3
+SHA1: 260d6ed097201a5ae99e0c5ae5d1085fe9d0ebfd
+SHA256: 8e9add22ab2e8c6d1e839aaf37a6f877e089a525b9ec526e2a13059d2dd58280
 Depiction: https://drwerke.github.io/cydia/depictions/adv-cmds.html
 Description: ps, finger, last and more of Apple for iOS 6 (32-bit)
  ps, finger, fingerd, last, locale, lsvfs, md and tabs, built from the

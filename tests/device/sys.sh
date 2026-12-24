@@ -43,6 +43,7 @@ unset PATH_LOCALE
 if [ -n "$DIR" ]; then H=$DIR/htop; else H=/usr/bin/htop; fi
 if [ -x "$H" ]; then
     check "htop --version" "$H --version | grep -q '^htop 3'"
+    check "htop: all symbols bind" "bind $H --version"
     mkdir -p "$T/home"
     # stopped after 20 seconds if -n should not end it
     TERM=vt100 HOME="$T/home" LINES=30 COLUMNS=100 "$H" -d 10 -n 2 < /dev/null > "$T/htop.out" 2> "$T/htop.err" &
@@ -56,6 +57,12 @@ else
     echo "      (no htop at $H: skipped)"
 fi
 
+# every symbol bound at launch: one that iOS 6 lacks makes dyld stop the program even if it is not called here
+bind() {    # program arguments ...
+    DYLD_BIND_AT_LAUNCH=1 "$@" < /dev/null > "$T/bind" 2>&1
+    if grep -q '^dyld:' "$T/bind"; then cat "$T/bind"; return 1; fi
+}
+
 # --- ps and the other commands of adv-cmds
 if [ -n "$DIR" ]; then B=$DIR; else B=/usr/bin; fi
 if [ -x "$B/ps" ]; then
@@ -65,13 +72,20 @@ if [ -x "$B/ps" ]; then
     check "ps aux" "$B/ps aux > '$T/ps.out' && grep -q '%CPU' '$T/ps.out' && grep -q 'sleep 15' '$T/ps.out'"
     check "ps -o for one process" "$B/ps -o ppid=,rss=,state=,time= -p $PIDS | grep -q '[0-9]'"
     kill $PIDS 2> /dev/null; wait $PIDS 2> /dev/null; PIDS=
+    check "ps: all symbols bind" "bind $B/ps -p $$"
     # the others; not there when only ps was copied
     if [ -x "$B/last" ]; then
         check "last" "$B/last > /dev/null"
         check "finger" "$B/finger root | grep -q root"
-        check "locale" "env -i LC_ALL=C $B/locale | grep -q LC_CTYPE"
+        check "locale" "env -i LC_ALL=C $B/locale | grep -q 'LC_CTYPE=\"C\"'"
+        check "locale keywords" "env -i LC_ALL=C $B/locale -k decimal_point abday | grep -q '\"Sun\";\"Mon\"'"
+        check "locale -a" "env -i LC_ALL=C $B/locale -a | grep -qx POSIX"
         check "lsvfs" "$B/lsvfs | grep -qi hfs"
         check "tabs" "TERM=vt100 $B/tabs -8 > /dev/null"
+        F=$B/fingerd; [ -n "$DIR" ] || F=/usr/libexec/fingerd
+        for p in "$B/last -1" "$B/finger root" "$B/locale" "$B/lsvfs" "$B/md" "$B/tabs -8" "$F"; do
+            check "${p##*/}: all symbols bind" "TERM=vt100 bind $p"
+        done
     fi
 else
     echo "      (no ps in $B: skipped)"

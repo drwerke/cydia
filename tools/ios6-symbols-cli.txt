@@ -153,10 +153,7 @@ _proc_pidpath
 _sysctlnametomib
 _thread_info
 _vm_page_size
-# adv-cmds: login records, mach task queries, the exception tables of C++
-__Unwind_SjLj_Register
-__Unwind_SjLj_Resume
-__Unwind_SjLj_Unregister
+# adv-cmds: login records, mach task queries
 _dbopen
 _devname
 _endutxent_wtmp

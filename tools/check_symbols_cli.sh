@@ -26,10 +26,15 @@ if [ -n "${ONLY:-}" ]; then
 fi
 
 : > "$TMP/system"
+# C++ symbols: the 9.3 SDK links some that the libraries of iOS 6 do not have, so each must be seen on a device first
+CXX_LIST="$ROOT/tools/ios6-symbols-cxx.txt"
 for f in "${BINARIES[@]}"; do
     n=$(basename "$f")
     "$T/nm" -m "$f" | grep '(undefined' > "$TMP/und" || true
     sed -n 's/.* external \(.*\) (from \(libSystem\|libz\|libiconv\|libutil\|CoreFoundation\))$/\1/p' "$TMP/und" >> "$TMP/system"
+    cxx=$(sed -n 's/.* external \(.*\) (from \(libc++\|libc++abi\|libstdc++\))$/\1/p' "$TMP/und" |
+        grep -vxF -f <(grep -v '^#' "$CXX_LIST") || true)
+    [ -z "$cxx" ] || fail "$n: C++ symbols not verified on iOS 6: $(echo $cxx)"
     unbound=$(grep -cv '(from ' "$TMP/und" || true); [ "$unbound" = 0 ] || fail "$n: $unbound symbols without a library"
     weak=$(grep -c 'weak' "$TMP/und" || true); [ "$weak" = 0 ] || fail "$n: $weak weak imports"
     libs=$("$T/otool" -L "$f" | tail -n +2 | awk '{print $1}' | grep -v "/$n\$" | tr '\n' ' ')
@@ -45,7 +50,7 @@ for f in "${BINARIES[@]}"; do
                 echo "  $(wc -l < "$TMP/use") symbols from $lib, missing: $(echo ${missing:-none})"
                 [ -z "$missing" ] || fail "$n: $lib does not export them" ;;
             /usr/lib/libmagic.1.dylib) ;;
-            /usr/lib/libc++.1.dylib|/usr/lib/libc++abi.dylib) ;;    # locale; the C++ symbols are not in the lists
+            /usr/lib/libc++.1.dylib|/usr/lib/libc++abi.dylib|/usr/lib/libstdc++.6.dylib) ;;    # symbols checked below
             /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation) ;;
             *) fail "$n links $l" ;;
         esac
