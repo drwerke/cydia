@@ -35,8 +35,9 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `tmux` | 3.8a-1 | tmux, with libevent inside |
 | `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
 | `io.github.drwerke.openterminal` | 0.1.0 | [OpenTerminal](https://github.com/drwerke/openterminal), terminal emulator (early version: the interface has not been tried by hand yet) |
-| `openssl` | 3.5.10-1 | The `openssl` 3.5 command and headers, using `libssl3` (tried on a PC only) |
-| `libssl0.9.8` | 0.9.8zg-14 | The 0.9.8 libraries of saurik, unchanged (tried on a PC only) |
+| `openssl` | 3.5.10-1 | The `openssl` 3.5 command and headers, using `libssl3` |
+| `libssl0.9.8` | 0.9.8zg-14 | The 0.9.8 libraries of saurik, unchanged |
+| `openssh` | 10.6p2-1 | OpenSSH server and client, using `libssl3`; read [openssh](#openssh) before installing |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -73,6 +74,9 @@ Checked on a PC only:
   and 1.3, HTTP, FTP, IPv6, resume, downloads above 2 GB);
 - install, upgrade, downgrade and removal with dpkg in temporary folders, with and without the `openssl` 0.9.8
   package (`tests/test_dpkg.py`).
+
+Upgrading `openssl` and `openssh` was tried with dpkg on a PC only; their programs were tried on the iPhone 3GS from a
+temporary folder. See their sections.
 
 Never tried: PHP, SWORD, other devices and iOS versions. `tests/device/` has the tests to run on a device.
 
@@ -131,8 +135,9 @@ libraries are taken over before anything of the old package is removed.
   minimum, old algorithms need `-provider legacy`. A program that opens `libssl.dylib` by that name gets 3.x.
 - Back: `apt-get install openssl=0.9.8zg-13` (with the saurik source); `libssl0.9.8` stays installed.
 
-Checked on a PC only: `tests/test_openssl_split.py` (dpkg and apt in temporary folders, interrupted runs, downgrade,
-removal) and `tests/device/openssl-cmd.sh` with a Linux build of the same command. To try the iOS command on a device
+The 3.5 command was tried on an iPhone 3GS from a temporary folder (`tests/device/openssl-cmd.sh`). The upgrade was
+checked on a PC only: `tests/test_openssl_split.py` (dpkg and apt in temporary folders, interrupted runs, downgrade,
+removal). To try the iOS command on a device
 without installing anything: `tools/build_openssl.sh ios-cmd`, `tools/build_device_openssl.sh`, copy
 `work/device-openssl/` and run `sh openssl-cmd.sh` there.
 
@@ -249,6 +254,31 @@ sh tests/device/python3.sh
 dpkg-deb -x python3_3.15.3-1_iphoneos-arm.deb /var/tmp/py && PYTHONHOME=/var/tmp/py/usr sh python3.sh
 ```
 
+## openssh
+
+It upgrades `openssh` 6.7p1-13 of apt.saurik.com, with the same file paths, and adds `/usr/libexec/sshd-session` and
+`sshd-auth`. SSH may be the only way into a device: keep another one before installing.
+
+On an iPhone 3GS with iOS 6.1.6 the new server and client were tried beside the old ones, on another port, with a key.
+The upgrade itself and a login with a password were tried on a PC only.
+
+- Before any file is replaced, `preinst` checks the existing `sshd_config` with the new `sshd` and does one login on
+  127.0.0.1 with temporary keys; if either fails, the installation stops.
+- Nothing stops or reloads the running service; open sessions go on.
+- Host keys are never touched; `sshd_config` and `ssh_config` are kept.
+- Defaults changed from upstream (`patches/openssh/`): root may log in with a password (**change the factory
+  passwords**), `ssh-rsa` and the diffie-hellman-group14 and group-exchange key exchanges are still accepted.
+  `/etc/ssh/sshd_config` shows how to turn these off.
+- No PAM (passwords are checked as before), no sandbox, no DSA keys, no protocol 1. Privilege separation user: `sshd`,
+  otherwise `_sshd`, otherwise `nobody`.
+- Try it without installing: `sh tests/device/openssh.sh openssh_10.6p2-1_iphoneos-arm.deb` (add `password` to try a
+  password login), as root with `libssl3` installed.
+- Back to the old server: `cp -p /usr/libexec/openssh-6.7/sshd /usr/sbin/sshd`. Back to the whole old package: from
+  Cydia on the device, not through SSH (its install script reloads the service), after copying `sshd_config`.
+
+**Source code.** BSD and similar licenses (`/usr/share/doc/openssh/LICENCE`); built by `tools/build_openssh.sh` from
+[openssh-10.6p2.tar.gz](https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz).
+
 ## Building
 
 On Linux you need:
@@ -265,6 +295,7 @@ tools/build_wget.sh ios
 tools/build_expat.sh ios
 tools/build_git.sh ios
 tools/build_python.sh host && tools/build_python.sh ios
+tools/build_openssh.sh ios
 tools/check_symbols.sh       # every binary
 tools/make_deb.sh            # debs/<package>_<version>_iphoneos-arm.deb
 tools/repo.py                # Packages, Release, index.html, depictions

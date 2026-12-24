@@ -1,0 +1,5 @@
+# ssh_config of the openssh package for iOS 6. An existing file is kept on upgrades.
+# Documentation: https://man.openbsd.org/ssh_config
+Host *
+    SendEnv LANG LC_*
+    HashKnownHosts yes

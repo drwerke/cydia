@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSSH 10.6p2-1</title>
+<style>
+body{font-family:Helvetica,Arial,sans-serif;margin:0 auto;max-width:36em;padding:12px;line-height:1.4;color:#222;background:#fff}
+h1{font-size:1.4em}h2{font-size:1.1em}code{font-family:Courier,monospace;word-wrap:break-word}
+</style>
+</head>
+<body>
+<h1>OpenSSH 10.6p2-1</h1>
+<p>OpenSSH, updated: ssh server and client, scp and sftp. It upgrades the <code>openssh</code> 6.7p1 package and keeps
+host keys and configuration. Compiled for this repository, not by the OpenSSH project.</p>
+<h2>Status</h2>
+<p>On an iPhone 3GS with iOS 6.1.6 the new server and client were tried beside the old ones, on another port, with a key.
+The upgrade itself and a login with a password were tried on a PC only.
+<b>SSH may be your only way in: keep another one</b>, for example a terminal app on the device.</p>
+<h2>Login</h2>
+<ul>
+<li>root may still log in with a password, as before. Change the factory passwords.</li>
+<li><code>ssh-rsa</code> and older Diffie-Hellman key exchanges are still accepted for old clients.</li>
+<li>No DSA keys, no protocol 1.</li>
+<li>Before replacing anything, the installation tries a login with the new server on 127.0.0.1 and stops if it fails.</li>
+</ul>
+<h2>Going back</h2>
+<p>As root: <code>cp -p /usr/libexec/openssh-6.7/sshd /usr/sbin/sshd</code>, or reinstall 6.7p1-13 from Cydia on the
+device (not through SSH).</p>
+<p>Provided as-is, without warranty of any kind. Use at your own risk.</p>
+</body>
+</html>

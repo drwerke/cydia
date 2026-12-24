@@ -1,0 +1,18 @@
+# sshd_config of the openssh package for iOS 6. An existing file is kept on upgrades.
+# Documentation: https://man.openbsd.org/sshd_config
+#
+# Built-in defaults that differ from upstream, so that whoever could log in with openssh 6.7p1 still can:
+#   PermitRootLogin yes (root may use a password). CHANGE THE PASSWORDS of root and mobile
+#   (factory value of both is public): run "passwd" and "passwd mobile" as root.
+#   ssh-rsa (SHA-1) signatures and the diffie-hellman-group14 / group-exchange key exchanges are still accepted,
+#   for old clients. To turn them off:
+#PermitRootLogin prohibit-password
+#PubkeyAcceptedAlgorithms -ssh-rsa
+#HostKeyAlgorithms -ssh-rsa
+#KexAlgorithms -diffie-hellman-group*
+
+# Port 22 is opened by launchd (/Library/LaunchDaemons/com.openssh.sshd.plist), not by this file.
+GatewayPorts clientspecified
+X11Forwarding yes
+UseDNS no
+Subsystem sftp /usr/libexec/sftp-server

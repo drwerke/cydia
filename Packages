@@ -233,6 +233,30 @@ Depiction: https://drwerke.github.io/cydia/depictions/less.html
 Description: Pager for iOS 6 (32-bit)
  Update of the less package. Compiled for this repository, not by its authors.
 
+Package: libssl0.9.8
+Name: OpenSSL 0.9.8 libraries
+Version: 0.9.8zg-14
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Replaces: openssl (<< 3.5)
+Section: Security
+Priority: important
+Installed-Size: 4009
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Author: Jay Freeman (saurik)
+Homepage: https://openssl-library.org/
+Filename: debs/libssl0.9.8_0.9.8zg-14_iphoneos-arm.deb
+Size: 1286892
+MD5sum: 66228a17815ca111db98fcf79630ed8c
+SHA1: 3f3fe0c15ea56cc582cab4fc5a25caa926b263f1
+SHA256: 5487a77024bd661aeebe76b8cd5e1ed55dda794a10e140c87efff2157fe0962e
+Depiction: https://drwerke.github.io/cydia/depictions/libssl0.9.8.html
+Description: the OpenSSL 0.9.8 libraries of saurik, unchanged
+ libssl.0.9.8.dylib and libcrypto.0.9.8.dylib, byte for byte those of the
+ openssl 0.9.8zg-13 package of apt.saurik.com, with its engines, openssl.cnf
+ and /usr/lib/ssl. OpenSSH and other old programs need them: keep this package.
+ These are old libraries that get no security fixes.
+
 Package: libssl3
 Name: OpenSSL 3 libraries
 Version: 3.5.10-1
@@ -315,6 +339,50 @@ SHA256: 09b092585c394300ae8483cecb4e89a4c188d32a88a9ed053ba3616e7aad4edb
 Depiction: https://drwerke.github.io/cydia/depictions/nano.html
 Description: Text editor for iOS 6 (32-bit)
  Update of the nano package. Compiled for this repository, not by the nano project.
+
+Package: openssh
+Name: OpenSSH
+Version: 10.6p2-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8), libssl3 (>= 3.5.10-1)
+Depends: libssl3 (>= 3.5.10-1), firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: important
+Installed-Size: 4676
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.openssh.com/portable.html
+Filename: debs/openssh_10.6p2-1_iphoneos-arm.deb
+Size: 3103180
+MD5sum: 7b0c81293be6ae8fed1ca4b843e05f9d
+SHA1: 4cf1f5f8b695c5e009af05efac94d1f7feeca65d
+SHA256: 30a2d590387783baf67d6d83793b128da9a8c41dbf575695c264adff7774ab1b
+Depiction: https://drwerke.github.io/cydia/depictions/openssh.html
+Description: OpenSSH 10.6 for iOS 6 (32-bit)
+ Update of the openssh package: ssh server and client, scp, sftp. Compiled for
+ this repository, not by the OpenSSH project.
+
+Package: openssl
+Name: OpenSSL
+Version: 3.5.10-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8), libssl0.9.8 (>= 0.9.8zg-14), libssl3 (>= 3.5.10-1), ca-certificates (>= 20261203-1)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Security
+Priority: standard
+Installed-Size: 2747
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://openssl-library.org/
+Tag: purpose::library, role::developer
+Filename: debs/openssl_3.5.10-1_iphoneos-arm.deb
+Size: 715728
+MD5sum: 7603b89d1875d8b0b0608461ee0992dc
+SHA1: 9917a23c3194b3839c8ef5656ad37553aa6bbdd3
+SHA256: 3c0908e9c0c56d2370ee3dc6a98e67dcf3d705ef8b6998a90fc3ba1d20bcbf29
+Depiction: https://drwerke.github.io/cydia/depictions/openssl.html
+Description: OpenSSL 3.5 command line tool and headers
+ The openssl command, the headers and pkg-config files of OpenSSL 3.5, using
+ the libraries of libssl3. The 0.9.8 libraries that older programs need are in
+ libssl0.9.8. Compiled for this repository, not by the OpenSSL project.
 
 Package: patch
 Name: patch

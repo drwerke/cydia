@@ -1,0 +1,14 @@
+Package: openssh
+Name: OpenSSH
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8), libssl3 (>= @LIBSSL_VERSION@)
+Depends: libssl3 (>= @LIBSSL_VERSION@), firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.openssh.com/portable.html
+Description: OpenSSH 10.6 for iOS 6 (32-bit)
+ Update of the openssh package: ssh server and client, scp, sftp. Compiled for
+ this repository, not by the OpenSSH project.

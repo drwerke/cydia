@@ -25,6 +25,9 @@ def check(name, ok, detail=""):
         failures.append(name)
 
 
+# the modes of openssh 6.7p1-13
+SPECIAL_MODES = {("usr/libexec/ssh-keysign", 0o4711), ("usr/libexec/sshd-keygen-wrapper", 0o555)}
+
 # files that each package must have (the newest version of each)
 EXPECTED = {
     "rsync": ["usr/bin/rsync", "etc/profile.d/rsync.sh"],
@@ -56,6 +59,10 @@ EXPECTED = {
     "openssl": ["usr/bin/openssl", "usr/bin/c_rehash", "usr/lib/libssl.dylib", "usr/lib/libcrypto.dylib",
                 "usr/include/openssl/ssl.h", "usr/lib/pkgconfig/openssl.pc", "usr/lib/ssl3/openssl.cnf",
                 "usr/share/doc/openssl/LICENSE.openssl"],
+    "openssh": ["usr/sbin/sshd", "usr/libexec/sshd-session", "usr/libexec/sshd-auth", "usr/libexec/sftp-server",
+                "usr/libexec/sshd-keygen-wrapper", "usr/bin/ssh", "usr/bin/scp", "usr/bin/sftp", "etc/ssh/sshd_config",
+                "Library/LaunchDaemons/com.openssh.sshd.plist", "usr/share/doc/openssh/LICENCE",
+                "usr/share/doc/openssh/README.txt"],
 }
 EXPECTED.update({n: ["usr/bin/" + p for p in progs.split()] + ["usr/share/doc/%s/README.txt" % n] for n, progs in (
     ("jq", "jq"), ("tree", "tree"), ("lua", "lua luac"), ("iperf3", "iperf3"), ("socat", "socat filan procan"))})
@@ -144,9 +151,8 @@ def main():
                          [p for p in private_patterns() if p != b"/ho" + b"me/"] if theirs else None)
                     if m.uid or m.gid:
                         problems.append(path + " is not root:wheel")
-                    # libssl0.9.8 keeps the permissions of saurik's dylibs and engines
-                    kept = deb.startswith("debs/libssl0.9.8_") and m.mode == 0o555
-                    if not m.issym() and m.mode not in (0o755, 0o644) and not kept:
+                    if not m.issym() and m.mode not in (0o755, 0o644) and (path, m.mode) not in SPECIAL_MODES \
+                            and not (theirs and m.mode == 0o555):
                         problems.append("%s has mode %o" % (path, m.mode))
                     if name.startswith("control"):
                         control[path] = content

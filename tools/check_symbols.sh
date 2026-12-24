@@ -30,6 +30,12 @@ BINARIES+=("$PYBIN")
 ALL=("${BINARIES[@]}"); BINARIES=()
 for f in "${ALL[@]}"; do if [ -f "$f" ]; then BINARIES+=("$f"); else echo "not built, skipped: ${f#"$W"/}"; fi; done
 
+# openssh
+SSHR="$W/openssh/root/usr"
+SSHBINS=("$SSHR"/sbin/sshd "$SSHR"/libexec/{sshd-session,sshd-auth,sftp-server,ssh-keysign,ssh-pkcs11-helper}
+    "$SSHR"/bin/{ssh,ssh-add,ssh-agent,ssh-keygen,ssh-keyscan,scp,sftp})
+BINARIES+=("${SSHBINS[@]}")
+
 # libraries each binary may load (besides itself)
 allowed() {
     case $(basename "$1") in
@@ -46,6 +52,7 @@ allowed() {
         socat|filan|procan) echo "libssl.3 libcrypto.3 libutil libresolv.9 libSystem.B" ;;
         python3.*) echo "libz.1 libexpat.1 libssl.3 libcrypto.3 libSystem.B" ;;
         git-imap-send) echo "libcurl.4 libssl.3 libcrypto.3 libz.1 libiconv.2 libSystem.B" ;;
+        ssh*|scp|sftp*) echo "libcrypto.3 libz.1 libresolv.9 libSystem.B" ;;
         git*) echo "libcurl.4 libexpat.1 libcrypto.3 libz.1 libiconv.2 libSystem.B" ;;
     esac
 }
@@ -83,7 +90,7 @@ echo "system symbols: $(wc -l < "$TMP/sys"), not in the reviewed list: $(echo ${
 
 CC=("$T/clang" -target armv7-apple-ios6.0 -isysroot "$SDK" -miphoneos-version-min=6.0 -Werror=unguarded-availability
     -Wno-deprecated-declarations -D_REENTRANT)        # for lgamma_r
-{ for h in inttypes sys/statvfs sys/sysctl assert ctype dirent dlfcn errno fcntl fnmatch getopt grp iconv ifaddrs langinfo libgen locale netdb poll \
+{ for h in inttypes sys/statvfs sys/sysctl util readpassphrase resolv assert ctype dirent dlfcn errno fcntl fnmatch getopt grp iconv ifaddrs langinfo libgen locale netdb poll \
            pthread pwd regex sched setjmp signal stdio stdlib string strings syslog termios time unistd utime utmpx \
            wchar wctype xlocale zlib arpa/inet net/if netinet/in netinet/tcp sys/file sys/ioctl sys/mman sys/param \
            sys/resource sys/select sys/socket sys/stat sys/time sys/times sys/types sys/uio sys/un sys/utsname \
@@ -101,7 +108,7 @@ if "${CC[@]}" -c "$TMP/neg.c" -o "$TMP/neg.o" 2> /dev/null; then fail "the avail
 
 # OpenSSL symbols: everything that libssl.3 and libcrypto.3 export
 "$T/nm" -gU "$SSLLIB" "$CRYPTO" | awk 'NF == 3 {print $3}' | LC_ALL=C sort -u > "$TMP/ossl"
-for f in "$LIB" "$CURL" "$WGET" "$SSLLIB" "$GITBIN/bin/git" "$PYBIN" "$OSSL" "$W"/{iperf3,socat}/root/usr/bin/{iperf3,socat}; do
+for f in "$LIB" "$CURL" "$WGET" "$SSLLIB" "$GITBIN/bin/git" "$PYBIN" "${SSHBINS[@]}" "$OSSL" "$W"/{iperf3,socat}/root/usr/bin/{iperf3,socat}; do
     [ -f "$f" ] || continue
     n=$(basename "$f")
     "$T/nm" -m "$f" | sed -n 's/.*(undefined.* external \(.*\) (from \(.*\))$/\1 \2/p' | LC_ALL=C sort > "$TMP/bound"
