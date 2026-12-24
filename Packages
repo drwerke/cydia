@@ -128,6 +128,29 @@ Description: OpenSSL 3.5 libssl and libcrypto for iOS 6 (32-bit)
  1.3. They are installed beside OpenSSL 0.9.8, which they do not replace.
  Compiled for this repository, not by the OpenSSL project.
 
+Package: python3
+Name: Python 3
+Version: 3.15.3-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ca-certificates, libssl3 (>= 3.5.10-1), expat (>= 2.11.0-1)
+Section: Development
+Priority: optional
+Installed-Size: 33147
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.python.org/
+Tag: role::developer
+Filename: debs/python3_3.15.3-1_iphoneos-arm.deb
+Size: 13169136
+MD5sum: cb737992395864ad7315f81a02313ac6
+SHA1: f42aae89febde671528a3a60c354f95b9f000d09
+SHA256: 7303a5a968e750020d25969ce9c0ddfa3d9cf64ee6b2d0cb2a7440d595e280e7
+Depiction: https://drwerke.github.io/cydia/depictions/python3.html
+Description: Python 3 for iOS 6 (32-bit)
+ CPython 3.15.3 as the command python3, with ssl, sqlite3, ctypes, bz2 and lzma.
+ The python 2.5 package of apt.saurik.com is left as it is. Compiled for
+ this repository, not by the Python Software Foundation.
+
 Package: wget
 Name: Wget
 Version: 1.25.0-1
