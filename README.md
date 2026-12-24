@@ -21,16 +21,21 @@ dates.
 
 ## Status
 
-**Tried on a device:** only `curl` **8.24.0-1**, on an iPhone 3GS with iOS 6.1.6 (24 December 2026):
+Tried on one device, an iPhone 3GS with iOS 6.1.6 (24 December 2026), with `openssl` 0.9.8zg of apt.saurik.com
+installed:
 
-- upgrade from curl 7.33.0-9 with dpkg; that version could not open https://curl.se/, the new one does;
-- HTTPS to five public sites with certificate verification; expired, self-signed and wrong name certificates refused;
-- a 3 MB download with the expected SHA-256, the same after being resumed, and a compressed page;
-- git 2.8.1 of apt.saurik.com, a generic `arm` program from 2016, reads a repository on GitHub through that libcurl
-  (it was run from a temporary folder, not installed).
+- `libssl3`: `ssltest3` (known answers for hashes, ciphers, signatures and key exchanges, handshakes with verification)
+  gives the same results as on a PC;
+- `curl` 8.24.0-2, upgraded from 7.33.0-9 and then from 8.24.0-1, and `wget` 1.25.0-1, installed over 1.16-4: HTTPS
+  sites; expired, self-signed and wrong name certificates refused; a 3 MB download resumed and identical (wget);
+- git 2.8.1 of apt.saurik.com, a generic `arm` program from 2016 that knows nothing of these packages, reads a
+  repository on GitHub through the new libcurl (run from a temporary folder, not installed);
+- the old `openssl` command still works.
 
-**Compiled and checked on a PC only, not tried on a device:** `ca-certificates`, `libssl3`, `curl` 8.24.0-2, `wget`
-1.25.0-1. What was checked:
+On that device wget 1.16-4 was unpacked but not configured (its `gettext` was missing) when it was upgraded; the
+complete upgrade was tried on a PC with dpkg.
+
+Checked on a PC only:
 
 - the iOS binaries: nothing newer than iOS 6 is used, two-level namespace, no text relocations, every OpenSSL symbol
   of libcurl and wget bound to `libssl.3`/`libcrypto.3` (`tools/check_symbols.sh`);
@@ -39,8 +44,7 @@ dates.
 - install, upgrade, downgrade and removal with dpkg in temporary folders, with and without the `openssl` 0.9.8
   package (`tests/test_dpkg.py`).
 
-`tests/device/` has the tests to run on a device before these packages are trusted. PHP, SWORD, other devices and
-iOS versions were never tried.
+Never tried: PHP, SWORD, other devices and iOS versions. `tests/device/` has the tests to run on a device.
 
 ## Using the repository
 

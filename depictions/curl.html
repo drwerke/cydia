@@ -18,10 +18,7 @@ new library. Compiled for this repository, not by the curl authors.</p>
 <p>Since 8.24.0-2, OpenSSL comes from the <code>libssl3</code> package and the certificates from
 <code>ca-certificates</code>.</p>
 <h2>Status</h2>
-<p><strong>8.24.0-2 is compiled and checked on a PC, not tried on a device.</strong></p>
-<p>The earlier 8.24.0-1 (OpenSSL inside the library) was tried on an iPhone 3GS with iOS 6.1.6: upgrade from 7.33.0,
-HTTPS sites, invalid certificates refused, downloads, and git 2.8.1 reading a repository on GitHub. Not tried with
-PHP and SWORD.</p>
+<p>Tried on an iPhone 3GS with iOS 6.1.6: upgrade from 7.33.0 and 8.24.0-1, HTTPS sites, invalid certificates refused, and git 2.8.1 reading a repository on GitHub. Not tried on other devices, nor with PHP and SWORD.</p>
 <h2>Differences from 7.33.0</h2>
 <ul>
 <li>TLS 1.2 is the minimum: servers that only speak TLS 1.0 or 1.1, or SSL, are refused.</li>
