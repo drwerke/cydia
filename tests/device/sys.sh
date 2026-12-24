@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Run on the device:  sh sys.sh [folder]
-# Without a folder it checks the installed packages locale-utf8, top and adv-cmds (or ps). With a folder it checks
-# copies that are not installed: <folder>/locale (the folder that holds UTF-8/), <folder>/top, <folder>/ps.
+# Without a folder it checks the installed packages locale-utf8, htop and adv-cmds. With a folder it checks
+# copies that are not installed: <folder>/locale (the folder that holds UTF-8/), the programs <folder>/htop, <folder>/ps (and last, finger, ...).
 # In both cases <folder of this script>/localetest (built by tools/build_locale.sh) is used if it is there.
 # Takes less than a minute; every process it starts ends by itself or is stopped before it exits.
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -54,6 +54,27 @@ if [ -x "$H" ]; then
     [ $RC = 0 ] || head -5 "$T/htop.err"
 else
     echo "      (no htop at $H: skipped)"
+fi
+
+# --- ps and the other commands of adv-cmds
+if [ -n "$DIR" ]; then B=$DIR; else B=/usr/bin; fi
+if [ -x "$B/ps" ]; then
+    sleep 15 & PIDS=$!
+    check "ps lists this shell" "$B/ps -p $$ | grep -q $$"
+    check "ps -A lists launchd and a child" "$B/ps -A -o pid,command > '$T/ps.out' && grep -q launchd '$T/ps.out' && grep -q '^ *$PIDS ' '$T/ps.out'"
+    check "ps aux" "$B/ps aux > '$T/ps.out' && grep -q '%CPU' '$T/ps.out' && grep -q 'sleep 15' '$T/ps.out'"
+    check "ps -o for one process" "$B/ps -o ppid=,rss=,state=,time= -p $PIDS | grep -q '[0-9]'"
+    kill $PIDS 2> /dev/null; wait $PIDS 2> /dev/null; PIDS=
+    # the others; not there when only ps was copied
+    if [ -x "$B/last" ]; then
+        check "last" "$B/last > /dev/null"
+        check "finger" "$B/finger root | grep -q root"
+        check "locale" "env -i LC_ALL=C $B/locale | grep -q LC_CTYPE"
+        check "lsvfs" "$B/lsvfs | grep -qi hfs"
+        check "tabs" "TERM=vt100 $B/tabs -8 > /dev/null"
+    fi
+else
+    echo "      (no ps in $B: skipped)"
 fi
 
 echo

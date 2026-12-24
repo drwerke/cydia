@@ -20,3 +20,14 @@ stage_htop() {
     cp "$WORK/ios/htop/COPYING" "$D/COPYING"
     sed -i -e "s/@HTOP@/$HTOP_VERSION/g" -e "s/@HTOPSHA@/$HTOP_SHA256/" "$D/README.txt"
 }
+
+version_adv_cmds() { echo "$ADV_CMDS_VERSION-$ADV_CMDS_REVISION"; }
+# the files of adv-cmds 119-6 of saurik
+stage_adv_cmds() {
+    mkdir -p "$P/usr"
+    cp -a "$WORK/ios/adv-cmds/root/usr/bin" "$WORK/ios/adv-cmds/root/usr/libexec" "$P/usr/"
+    chmod 755 "$P"/usr/bin/* "$P"/usr/libexec/*
+    cp "$WORK/ios/adv-cmds/APPLE_LICENSE" "$D/"
+    sed -i -e "s/@ADV@/$ADV_CMDS_VERSION/g" -e "s/@ADVSHA@/$ADV_CMDS_SHA256/" -e "s/@MD@/$ADV_CMDS_MD_VERSION/g" \
+        -e "s/@MDSHA@/$ADV_CMDS_MD_SHA256/" "$D/README.txt"
+}

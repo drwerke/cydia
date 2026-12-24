@@ -33,6 +33,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `zip` | 3.0-1 | Info-ZIP zip with the fixes of Debian |
 | `unzip` | 6.0-1 | Info-ZIP UnZip with the fixes of Debian |
 | `tmux` | 3.8a-1 | tmux, with libevent inside |
+| `adv-cmds` | 158-1 | ps, finger, last, locale and more of Apple (not yet tried on a device) |
 | `htop` | 3.5.3-1 | htop process viewer (new, not yet tried on a device) |
 | `locale-utf8` | 17.0.0-1 | UTF-8 locale files for command line programs (new, not yet tried on a device) |
 | `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
@@ -108,6 +109,12 @@ is set. Not yet tried on a device.
 `tools/build_htop.sh` builds it with the ncursesw library of saurik. htop was chosen over Apple's `top`: its macOS code
 needs only small changes for iOS 6, while `top` depends on IOKit and on statistics the 32-bit kernel may not give. No
 disk, battery or GPU meters. Not yet tried on a device.
+
+## adv-cmds
+
+`tools/build_adv_cmds.sh` builds the commands of saurik's adv-cmds (`ps`, `finger`, `fingerd`, `last`, `locale`,
+`lsvfs`, `md`, `tabs`) from the sources Apple publishes, with the headers of xnu that the iOS SDK leaves out. Not yet
+tried on a device.
 
 ## vim, gawk, zip, unzip, tmux
 

@@ -212,7 +212,7 @@ modes_openssh() {
 }
 
 
-[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat $CLI_PACKAGES vim gawk zip unzip tmux python3 libssl0.9.8 openssl openssh locale-utf8 htop
+[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat $CLI_PACKAGES vim gawk zip unzip tmux python3 libssl0.9.8 openssl openssh locale-utf8 htop adv-cmds
 mkdir -p "$ROOT/debs"
 for name; do
     id=${name//[-.]/_}

@@ -17,7 +17,8 @@ BAD=0; fail() { echo "FAIL: $*"; BAD=1; }
 BINARIES=("$W/rsync/root/usr/bin/rsync" "$W"/less/root/usr/bin/{less,lesskey,lessecho} "$W/nano/root/usr/bin/nano"
     "$W/sqlite3/root/usr/bin/sqlite3" "$W/make/root/usr/bin/make" "$W/patch/root/usr/bin/patch"
     "$W/file/root/usr/bin/file" "$W/file/root/usr/lib/libmagic.1.dylib" "$W/screen/root/usr/bin/screen-$SCREEN_VERSION"
-    "$W/htop/root/usr/bin/htop")
+    "$W/htop/root/usr/bin/htop"
+    "$W"/adv-cmds/root/usr/bin/{finger,last,locale,lsvfs,md,ps,tabs} "$W/adv-cmds/root/usr/libexec/fingerd")
 # ONLY="htop ..." checks just those programs (when the others are not built)
 if [ -n "${ONLY:-}" ]; then
     ALL=("${BINARIES[@]}"); BINARIES=()
@@ -44,6 +45,7 @@ for f in "${BINARIES[@]}"; do
                 echo "  $(wc -l < "$TMP/use") symbols from $lib, missing: $(echo ${missing:-none})"
                 [ -z "$missing" ] || fail "$n: $lib does not export them" ;;
             /usr/lib/libmagic.1.dylib) ;;
+            /usr/lib/libc++.1.dylib|/usr/lib/libc++abi.dylib) ;;    # locale; the C++ symbols are not in the lists
             /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation) ;;
             *) fail "$n links $l" ;;
         esac
@@ -72,7 +74,8 @@ CC=("$T/clang" -target armv7-apple-ios6.0 -isysroot "$SDK" -miphoneos-version-mi
            wchar wctype xlocale zlib arpa/inet net/if netinet/in netinet/tcp sys/file sys/ioctl sys/mman sys/param \
            sys/resource sys/select sys/socket sys/stat sys/statvfs sys/sysctl sys/time sys/times sys/types sys/uio sys/un \
            sys/utsname sys/wait sys/xattr sys/mount malloc/malloc mach/mach_time copyfile sys/attr sys/clonefile execinfo \
-           mach/mach mach/mach_host mach/clock CoreFoundation/CoreFoundation; do
+           mach/mach mach/mach_host mach/clock db err utmpx vis \
+           CoreFoundation/CoreFoundation; do
       [ ! -f "$SDK/usr/include/$h.h" ] && [ "$h" != CoreFoundation/CoreFoundation ] || echo "#include <$h.h>"; done
   echo 'void *refs[] = {'
   # not the names with a suffix, the compiler helpers and data symbols of the C library

@@ -11,17 +11,9 @@ TARGET=ios
 TAR=htop-$HTOP_VERSION.tar.xz
 fetch "https://github.com/htop-dev/htop/releases/download/$HTOP_VERSION/$TAR" "$TAR"
 verify_sha256 "$HTOP_SHA256" "$TAR"
-B="$WORK/ios/htop"; rm -rf "$B"; mkdir -p "$B/src" "$B/include/sys" "$B/include/net"
-xnu() {     # path-in-xnu header sha256
-    local f="$XNU_TAG-$(basename "$2")"
-    fetch "https://raw.githubusercontent.com/apple-oss-distributions/xnu/$XNU_TAG/$1" "$f"
-    verify_sha256 "$3" "$f"; cp "$DL/$f" "$B/include/$2"
-}
-xnu bsd/sys/proc_info.h sys/proc_info.h "$XNU_PROC_INFO_SHA256"
-xnu bsd/sys/kern_control.h sys/kern_control.h "$XNU_KERN_CONTROL_SHA256"
-xnu bsd/net/route.h net/route.h "$XNU_ROUTE_SHA256"
-xnu bsd/net/if_types.h net/if_types.h "$XNU_IF_TYPES_SHA256"
-cp "$ROOT/patches/ios6-include/libproc.h" "$B/include/"
+B="$WORK/ios/htop"; rm -rf "$B"; mkdir -p "$B/src"
+. "$ROOT/tools/xnu_headers.sh"
+fetch_xnu_headers "$B/include"
 tar xJf "$DL/$TAR" -C "$B/src" --strip-components=1
 patch -d "$B/src" -p1 -s < "$ROOT/patches/htop-ios6-noiokit.patch"
 ios_toolchain; fetch_ncurses; no_new_functions
