@@ -83,6 +83,26 @@ Description: Expat XML parser for iOS 6 (32-bit)
  Update of the expat package: libexpat, its headers and xmlwf. Compiled for
  this repository, not by the Expat project.
 
+Package: file
+Name: file
+Version: 5.48-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: important
+Installed-Size: 10724
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.darwinsys.com/file/
+Filename: debs/file_5.48-1_iphoneos-arm.deb
+Size: 539528
+MD5sum: 62e14ded873b738338d16371fe998dc1
+SHA1: b057e7772f008483619bf5714d0e9006cc90df5e
+SHA256: 132bd85ff66cd57755ebc31b300de1b9754c651940bc65b8367e44966907533f
+Depiction: https://drwerke.github.io/cydia/depictions/file.html
+Description: Guess the type of a file for iOS 6 (32-bit)
+ Update of the file package. Compiled for this repository, not by their authors.
+
 Package: git
 Name: Git
 Version: 2.98.0-1
@@ -106,6 +126,28 @@ Description: Git for iOS 6 (32-bit)
  1.2 and 1.3. No Perl, Python, Subversion or graphical tools. Compiled for this
  repository, not by the Git project.
 
+Package: less
+Name: less
+Version: 704-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Replaces: system-cmds (<= 433.4-11)
+Provides: more
+Section: Utilities
+Priority: important
+Installed-Size: 350
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.greenwoodsoftware.com/less/
+Filename: debs/less_704-1_iphoneos-arm.deb
+Size: 133408
+MD5sum: b3e7fe3323e1dcd56e26368e40583455
+SHA1: f5920033d2b918a7212173eed3814d2e6066c2dd
+SHA256: aaf2477c2120001f9d7a08bc034542a9faad7771a491a2efb6295a7c53f54c47
+Depiction: https://drwerke.github.io/cydia/depictions/less.html
+Description: Pager for iOS 6 (32-bit)
+ Update of the less package. Compiled for this repository, not by its authors.
+
 Package: libssl3
 Name: OpenSSL 3 libraries
 Version: 3.5.10-1
@@ -127,6 +169,126 @@ Description: OpenSSL 3.5 libssl and libcrypto for iOS 6 (32-bit)
  The shared libraries libssl.3.dylib and libcrypto.3.dylib, with TLS 1.2 and
  1.3. They are installed beside OpenSSL 0.9.8, which they do not replace.
  Compiled for this repository, not by the OpenSSL project.
+
+Package: make
+Name: Make
+Version: 4.4.1-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Development
+Priority: important
+Installed-Size: 227
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.gnu.org/software/make/
+Filename: debs/make_4.4.1-1_iphoneos-arm.deb
+Size: 114720
+MD5sum: d18ce24936f53feaf19a03a2e69c8b5d
+SHA1: 93f77df7ec75f98430224c0850a07f283fc1e5a3
+SHA256: 5de77fe5a4bca2048da49ccddaf68488c1a3a62ce3cbb180f15411f466cf4c2c
+Depiction: https://drwerke.github.io/cydia/depictions/make.html
+Description: Build tool for iOS 6 (32-bit)
+ Update of the make package. Compiled for this repository, not by the GNU project.
+
+Package: nano
+Name: nano
+Version: 9.4-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Section: Text_Editors
+Priority: standard
+Installed-Size: 447
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.nano-editor.org/
+Filename: debs/nano_9.4-1_iphoneos-arm.deb
+Size: 231684
+MD5sum: b1e6570d5797c18f976e4529e155bcab
+SHA1: 52daaf9b5b0739f06bd5f19a9478b4a9d815107d
+SHA256: 091eafed4bbce9dd20f3b51244bc22e8758c634633c99945f3c9a81a5192f761
+Depiction: https://drwerke.github.io/cydia/depictions/nano.html
+Description: Text editor for iOS 6 (32-bit)
+ Update of the nano package. Compiled for this repository, not by the nano project.
+
+Package: patch
+Name: patch
+Version: 2.8.1-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Development
+Priority: important
+Installed-Size: 210
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://savannah.gnu.org/projects/patch/
+Filename: debs/patch_2.8.1-1_iphoneos-arm.deb
+Size: 97342
+MD5sum: a3d0606de642dfe94986e989791be33a
+SHA1: 5c13a2989b38f7ca43f615c87c3b0a8c476de446
+SHA256: dde1c0d39d4631f1313ead237bfd073b52ab2e5769b52b660ec27773574f4acc
+Depiction: https://drwerke.github.io/cydia/depictions/patch.html
+Description: Apply diff files for iOS 6 (32-bit)
+ Update of the patch package. Compiled for this repository, not by the GNU project.
+
+Package: rsync
+Name: rsync
+Version: 3.5.2-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: important
+Installed-Size: 489
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://rsync.samba.org/
+Filename: debs/rsync_3.5.2-1_iphoneos-arm.deb
+Size: 269830
+MD5sum: baba6e3c201c65671a8d57c05282fa4d
+SHA1: f5a8cf978121288e2ec23f1898a385491114e773
+SHA256: 462ed77ded7d57da63f073a096c8b403b7652bbfd752eac56ca78835169f570c
+Depiction: https://drwerke.github.io/cydia/depictions/rsync.html
+Description: File copy and synchronisation for iOS 6 (32-bit)
+ Update of the rsync package. Compiled for this repository, not by the rsync project.
+
+Package: screen
+Name: Screen
+Version: 5.0.4-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses (>= 5.7)
+Section: Terminal_Support
+Priority: important
+Installed-Size: 643
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.gnu.org/software/screen/
+Filename: debs/screen_5.0.4-1_iphoneos-arm.deb
+Size: 466132
+MD5sum: ea72c7a21186a2c61d82db9e4371e9f7
+SHA1: 1a5af8deee4d1a82fa5957ed131ba27e123d0895
+SHA256: f9b40edd4cbfea3f1a8c8a4c5331a2d3a7edc38c3349c4329c4162aed1922b05
+Depiction: https://drwerke.github.io/cydia/depictions/screen.html
+Description: Terminal multiplexer for iOS 6 (32-bit)
+ Update of the screen package. Compiled for this repository, not by the GNU project.
+
+Package: sqlite3
+Name: SQLite 3.x
+Version: 3.55.0-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), sqlite3-lib, readline (>= 6.0)
+Section: Data_Storage
+Priority: standard
+Installed-Size: 1874
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://sqlite.org/
+Filename: debs/sqlite3_3.55.0-1_iphoneos-arm.deb
+Size: 1068892
+MD5sum: cdea65d64f54bf4a5692069243dfd0ca
+SHA1: 65a6cfcde839d48671ebd40e3e8a91ac6fc6a615
+SHA256: d407e9e2480e1874ddc6049fc72c3415fada339e0dda1439f18769b1fb00a379
+Depiction: https://drwerke.github.io/cydia/depictions/sqlite3.html
+Description: SQLite command line shell for iOS 6 (32-bit)
+ Update of the sqlite3 package. Compiled for this repository, not by the SQLite project.
 
 Package: wget
 Name: Wget
