@@ -15,6 +15,11 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `wget` | 1.25.0-1 | GNU Wget, using `libssl3` |
 | `expat` | 2.11.0-1 | Expat XML parser, headers and `xmlwf` |
 | `git` | 2.98.0-1 | Git, using `curl`, `expat` and `libssl3` |
+| `vim` | 9.2.1590-1 | Vim, terminal only, with a reduced runtime |
+| `gawk` | 5.4.2-1 | GNU awk, also as `awk` |
+| `zip` | 3.0-1 | Info-ZIP zip with the fixes of Debian |
+| `unzip` | 6.0-1 | Info-ZIP UnZip with the fixes of Debian |
+| `tmux` | 3.8a-1 | tmux, with libevent inside |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -49,6 +54,17 @@ Checked on a PC only:
   package (`tests/test_dpkg.py`).
 
 Never tried: PHP, SWORD, other devices and iOS versions. `tests/device/` has the tests to run on a device.
+
+## vim, gawk, zip, unzip, tmux
+
+Built by `tools/build_{vim,gawk,zip,tmux}.sh ios|host`, checked by `tools/check_symbols_editors.sh`. `vim` and `tmux`
+use the `ncurses` package of saurik (5.7), which is not changed. Built and tested on a PC only, not yet tried on a
+device: `tests/test_editors.py` (Linux builds with AddressSanitizer), `tests/test_dpkg_editors.py` (upgrade, downgrade,
+removal) and, on the device after installing, `sh tests/device/editors.sh`.
+
+Known limits: `vim` has no scripting languages, `:terminal`, translations or spell files; `gawk` no `igawk`,
+loadable extensions or multiple precision; `zip` and `unzip` no bzip2; a new `tmux` window starts in the folder of the
+client. Whether iOS 6 gives `tmux` a UTF-8 locale is not yet known (it warns and starts anyway).
 
 ## Using the repository
 
@@ -181,4 +197,5 @@ Versions and hashes are pinned in `versions.sh`. `tools/make_icon.py` draws the 
 
 Scripts, tests and pages of this repository: GPL-3.0-or-later (`LICENSE`). The patches follow the license of what
 they change (curl; OpenSSL). In the packages: curl under the curl license, OpenSSL under Apache 2.0, the Mozilla CA
-list under MPL 2.0, GNU Wget under GPL 3 or later, Expat under the MIT license, git under GPL 2; the texts are in `/usr/share/doc/<package>/`.
+list under MPL 2.0, GNU Wget under GPL 3 or later, Expat under the MIT license, git under GPL 2; Vim under the Vim license, gawk under GPL 3 or later, Info-ZIP under its own license,
+tmux under the ISC license, libevent under a BSD license; the texts are in `/usr/share/doc/<package>/`.

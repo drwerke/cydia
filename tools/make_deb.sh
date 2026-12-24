@@ -79,6 +79,8 @@ stage_git() {
     sed -i -e "s/@GIT_VERSION@/$GIT_VERSION/g" -e "s/@GIT_SHA256@/$GIT_SHA256/" "$D/README.txt"
 }
 
+. "$(dirname "$0")/stage_editors.sh"
+
 [ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git
 mkdir -p "$ROOT/debs"
 for name; do

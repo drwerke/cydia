@@ -1,0 +1,15 @@
+Package: gawk
+Name: Gawk
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://www.gnu.org/software/gawk/
+Description: GNU awk 5.4 for iOS 6 (32-bit)
+ Update of the gawk package, with the awk command. No translations, loadable
+ extensions or multiple precision numbers. igawk no longer exists upstream.
+ Compiled for this repository, not by the upstream project.

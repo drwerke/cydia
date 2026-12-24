@@ -1,0 +1,15 @@
+Package: zip
+Name: Zip
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Archiving
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://infozip.sourceforge.net/
+Description: Info-ZIP zip 3.0 for iOS 6 (32-bit)
+ Update of the zip package: zip, zipcloak, zipnote and zipsplit, with Zip64 and
+ the fixes of Debian (package 3.0-16). No bzip2 compression.
+ Compiled for this repository, not by the upstream project.
