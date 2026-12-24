@@ -17,7 +17,7 @@ BAD=0; fail() { echo "FAIL: $*"; BAD=1; }
 BINARIES=("$W/rsync/root/usr/bin/rsync" "$W"/less/root/usr/bin/{less,lesskey,lessecho} "$W/nano/root/usr/bin/nano"
     "$W/sqlite3/root/usr/bin/sqlite3" "$W/make/root/usr/bin/make" "$W/patch/root/usr/bin/patch"
     "$W/file/root/usr/bin/file" "$W/file/root/usr/lib/libmagic.1.dylib" "$W/screen/root/usr/bin/screen-$SCREEN_VERSION"
-    "$W/htop/root/usr/bin/htop"
+    "$W/htop/root/usr/bin/htop" "$W/lsof/root/usr/bin/lsof"
     "$W"/adv-cmds/root/usr/bin/{finger,last,locale,lsvfs,md,ps,tabs} "$W/adv-cmds/root/usr/libexec/fingerd")
 # ONLY="htop ..." checks just those programs (when the others are not built)
 if [ -n "${ONLY:-}" ]; then
@@ -84,7 +84,7 @@ CC=("$T/clang" -target armv7-apple-ios6.0 -isysroot "$SDK" -miphoneos-version-mi
       [ ! -f "$SDK/usr/include/$h.h" ] && [ "$h" != CoreFoundation/CoreFoundation ] || echo "#include <$h.h>"; done
   echo 'void *refs[] = {'
   # not the names with a suffix, the compiler helpers and data symbols of the C library
-  sed -n 's/^_\([a-z][A-Za-z0-9_]*\)$/    (void *)\&\1,/p' "$TMP/sys" | grep -v '&environ,\|&proc_pid'     # libproc.h is not in the SDK
+  sed -n 's/^_\([a-z][A-Za-z0-9_]*\)$/    (void *)\&\1,/p' "$TMP/sys" | grep -v '&environ,\|&proc_'     # libproc.h is not in the SDK
   echo '    0 };'; } > "$TMP/ref.c"
 if "${CC[@]}" -c "$TMP/ref.c" -o "$TMP/ref.o" 2> "$TMP/ref.log"; then echo "availability according to the headers: ok"
 else grep error "$TMP/ref.log" | head -30; fail availability; fi

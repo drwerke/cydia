@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Run on the device:  sh sys.sh [folder]
-# Without a folder it checks the installed packages locale-utf8, htop and adv-cmds. With a folder it checks
-# copies that are not installed: <folder>/locale (the folder that holds UTF-8/), the programs <folder>/htop, <folder>/ps (and last, finger, ...).
+# Without a folder it checks the installed packages locale-utf8, htop, adv-cmds and lsof. With a folder it checks
+# copies that are not installed: <folder>/locale (the folder that holds UTF-8/), the programs <folder>/htop, <folder>/ps (and last, finger, ...), <folder>/lsof.
 # In both cases <folder of this script>/localetest (built by tools/build_locale.sh) is used if it is there.
 # Takes less than a minute; every process it starts ends by itself or is stopped before it exits.
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -89,6 +89,20 @@ if [ -x "$B/ps" ]; then
     fi
 else
     echo "      (no ps in $B: skipped)"
+fi
+
+# --- lsof: a file and a listening socket of this user
+if [ -n "$DIR" ]; then F=$DIR/lsof; else F=/usr/bin/lsof; fi
+if [ -x "$F" ]; then
+    check "lsof: all symbols bind" "bind $F -v"
+    : > "$T/held"
+    sleep 15 9< "$T/held" & PIDS=$!
+    check "lsof lists an open file" "$F -p $PIDS > '$T/lsof.out' && grep -q held '$T/lsof.out'"
+    check "lsof -t finds the process of a file" "$F -t '$T/held' | grep -qx $PIDS"
+    check "lsof -i and -n" "$F -nP -i > /dev/null; $F -v 2>&1 | grep -q 4.85"
+    kill $PIDS 2> /dev/null; wait $PIDS 2> /dev/null; PIDS=
+else
+    echo "      (no lsof at $F: skipped)"
 fi
 
 echo

@@ -364,6 +364,27 @@ Description: UTF-8 for command line programs on iOS 6 (32-bit)
  terminal programs handle accented letters and other characters outside ASCII.
  Generated from the Unicode Character Database. Apps are not affected.
 
+Package: lsof
+Name: lsof
+Version: 49-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Administration
+Priority: optional
+Installed-Size: 125
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://github.com/apple-oss-distributions/lsof
+Filename: debs/lsof_49-1_iphoneos-arm.deb
+Size: 51130
+MD5sum: fcdd1e8f5bd8212129fae99780a284a3
+SHA1: 8edea243f5a7790b2687dbdf923a73de13bca8b2
+SHA256: b0627f7829575b573328e7b1a940ba66fb8d3d1f121aaf7c2910c184d3f793ec
+Depiction: https://drwerke.github.io/cydia/depictions/lsof.html
+Description: List open files and network connections on iOS 6 (32-bit)
+ lsof 4.85 as published by Apple. Run it as root to see every process.
+ Compiled for this repository, not by Apple or the lsof project.
+
 Package: lua
 Name: Lua
 Version: 5.5.1-1

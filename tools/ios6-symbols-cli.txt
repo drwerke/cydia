@@ -173,3 +173,13 @@ _vm_region_64
 _vsyslog
 _warn
 _warnx
+# lsof: services, mounts, the libproc calls of the file descriptors
+_endservent
+_gethostbyname2
+_getmntinfo
+_getservent
+_mblen
+_proc_listpids
+_proc_pidfdinfo
+_proc_pidfileportinfo
+_setservent

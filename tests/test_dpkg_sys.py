@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""dpkg in temporary folders (see test_dpkg.py): adv-cmds as an upgrade of saurik's and back, the new packages
+"""dpkg in temporary folders (see test_dpkg.py): adv-cmds and lsof as upgrades of saurik's and back, the new packages
 installed, removed and purged.
 
     python3 tests/test_dpkg_sys.py
@@ -15,6 +15,9 @@ import test_dpkg as t
 t.PRESENT = (("dpkg", "1.16"), ("firmware", "6.1.6"), ("ncurses", "5.7-15"), ("profile.d", "0-2"))
 t.OTHERS["adv-cmds"] = ("https://apt.saurik.com/debs/adv-cmds_119-6_iphoneos-arm.deb",
                         "9724d43c8c55a1f1024dd7a365767d40e44222dbb9c6ca6e5c982d72dd5296c7")
+
+t.OTHERS["lsof"] = ("https://apt.saurik.com/debs/lsof_33-4p_iphoneos-arm.deb",
+                    "13c0b3d3ed45c5e888eb21b5a56fe4562cadea3be7bc16949ea30ba08ee08ed2")
 
 
 def left(d):
@@ -52,6 +55,7 @@ def fresh(tmp, name):
 tmp = tempfile.mkdtemp(prefix="dpkgsys-", dir=os.environ.get("TEST_TMP"))
 try:
     upgrade(tmp, "adv-cmds")
+    upgrade(tmp, "lsof")
     fresh(tmp, "htop")
     fresh(tmp, "locale-utf8")
 finally:

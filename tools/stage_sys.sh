@@ -31,3 +31,12 @@ stage_adv_cmds() {
     sed -i -e "s/@ADV@/$ADV_CMDS_VERSION/g" -e "s/@ADVSHA@/$ADV_CMDS_SHA256/" -e "s/@MD@/$ADV_CMDS_MD_VERSION/g" \
         -e "s/@MDSHA@/$ADV_CMDS_MD_SHA256/" "$D/README.txt"
 }
+
+version_lsof() { echo "$LSOF_VERSION-$LSOF_REVISION"; }
+stage_lsof() {
+    mkdir -p "$P/usr/bin"
+    cp "$WORK/ios/lsof/root/usr/bin/lsof" "$P/usr/bin/"
+    chmod 755 "$P/usr/bin/lsof"
+    cp "$WORK/ios/lsof/LICENSE" "$D/"
+    sed -i -e "s/@LSOF@/$LSOF_VERSION/g" -e "s/@LSOFSHA@/$LSOF_SHA256/" "$D/README.txt"
+}

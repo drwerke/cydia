@@ -95,6 +95,8 @@ EXPECTED["htop"] = ["usr/bin/htop", "usr/share/doc/htop/COPYING", "usr/share/doc
 EXPECTED["adv-cmds"] = ["usr/bin/" + p for p in "finger last locale lsvfs md ps tabs".split()] + [
     "usr/libexec/fingerd", "usr/share/doc/adv-cmds/APPLE_LICENSE", "usr/share/doc/adv-cmds/README.txt"]
 
+EXPECTED["lsof"] = ["usr/bin/lsof", "usr/share/doc/lsof/LICENSE", "usr/share/doc/lsof/README.txt"]
+
 
 def read(*path):
     with open(os.path.join(ROOT, *path), "rb") as f:

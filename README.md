@@ -35,6 +35,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `tmux` | 3.8a-1 | tmux, with libevent inside |
 | `adv-cmds` | 158-1 | ps, finger, last, locale and more of Apple (ps, finger, last, lsvfs tried from a temporary folder) |
 | `htop` | 3.5.3-1 | htop process viewer (new, tried from a temporary folder) |
+| `lsof` | 49-1 | lsof 4.85 as published by Apple (not yet tried on a device) |
 | `locale-utf8` | 17.0.0-1 | UTF-8 locale files for command line programs (new, tried from a temporary folder) |
 | `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
 | `fastfetch` | 2.73.1-1 | System information in the terminal, from the [iOS 6 fork](https://github.com/drwerke/fastfetch) |
@@ -115,6 +116,11 @@ disk, battery or GPU meters. Tried on an iPhone 3GS from a temporary folder.
 `tools/build_adv_cmds.sh` builds the commands of saurik's adv-cmds (`ps`, `finger`, `fingerd`, `last`, `locale`,
 `lsvfs`, `md`, `tabs`) from the sources Apple publishes, with the headers of xnu that the iOS SDK leaves out. `locale` is rewritten in C because
 the C++ of Apple's does not start on iOS 6.
+
+## lsof
+
+`tools/build_lsof.sh` compiles the lsof that Apple publishes (4.85, the version that matches the public xnu headers)
+directly, without its Configure script. Not yet tried on a device.
 
 ## vim, gawk, zip, unzip, tmux
 
