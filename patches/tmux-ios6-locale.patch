@@ -1,0 +1,24 @@
+--- a/tmux.c
++++ b/tmux.c
+@@ -402,11 +402,16 @@
+ 
+ 	if (setlocale(LC_CTYPE, "en_US.UTF-8") == NULL &&
+ 	    setlocale(LC_CTYPE, "C.UTF-8") == NULL) {
+-		if (setlocale(LC_CTYPE, "") == NULL)
+-			errx(1, "invalid LC_ALL, LC_CTYPE or LANG");
+-		s = nl_langinfo(CODESET);
+-		if (strcasecmp(s, "UTF-8") != 0 && strcasecmp(s, "UTF8") != 0)
+-			errx(1, "need UTF-8 locale (LC_CTYPE) but have %s", s);
++		/*
++		 * iOS 6: a jailbroken system may have no usable locale; start
++		 * anyway and only warn (non-ASCII characters may show as _).
++		 */
++		if (setlocale(LC_CTYPE, "UTF-8") == NULL) {
++			s = setlocale(LC_CTYPE, "") == NULL ? "none" :
++			    nl_langinfo(CODESET);
++			if (strcasecmp(s, "UTF-8") != 0)
++				warnx("no UTF-8 locale (LC_CTYPE), have %s", s);
++		}
+ 	}
+ 
+ 	setlocale(LC_TIME, "");

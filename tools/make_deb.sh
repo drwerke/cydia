@@ -104,7 +104,9 @@ stage_socat() { stage_net socat "$SOCAT_VERSION" "$SOCAT_SHA256" COPYING COPYING
 
 . "$ROOT/tools/stage_cli.sh"
 
-[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat $CLI_PACKAGES
+. "$(dirname "$0")/stage_editors.sh"
+
+[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget expat git jq tree lua iperf3 socat $CLI_PACKAGES vim gawk zip unzip tmux
 mkdir -p "$ROOT/debs"
 for name; do
     id=${name//-/_}

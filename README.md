@@ -28,6 +28,11 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `patch` | 2.8.1-1 | GNU patch |
 | `file` | 5.48-1 | File type detection, with libmagic |
 | `screen` | 5.0.4-1 | GNU screen, not setuid |
+| `vim` | 9.2.1590-1 | Vim, terminal only, with a reduced runtime |
+| `gawk` | 5.4.2-1 | GNU awk, also as `awk` |
+| `zip` | 3.0-1 | Info-ZIP zip with the fixes of Debian |
+| `unzip` | 6.0-1 | Info-ZIP UnZip with the fixes of Debian |
+| `tmux` | 3.8a-1 | tmux, with libevent inside |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -49,6 +54,7 @@ installed:
   push, SHA-1 and SHA-256, clone over HTTPS, expired certificate refused);
 - `jq`, `tree`, `lua`, `iperf3`, `socat` (`tests/device/net.sh`) and `rsync`, `less`, `nano`, `sqlite3`, `make`, `patch`,
   `file`, `screen` (`tests/device/tools.sh`), new installations; `less`, `nano` and `screen` not interactively;
+- `vim`, `gawk`, `zip`, `unzip`, `tmux` (`tests/device/editors.sh`), `zip` and `unzip` as upgrades, not interactively;
 - the old `openssl` command still works.
 
 On that device wget 1.16-4 was unpacked but not configured (its `gettext` was missing) when it was upgraded; the
@@ -77,6 +83,18 @@ To go back, install `socat` 1.7.1.1-3 of apt.saurik.com again (Cydia, or `dpkg -
 simply be removed. Not included: nmap (its libraries libpcap and libdnet have not been ported).
 
 Sources are pinned by SHA-256; only jq publishes a signature, which is checked.
+
+## vim, gawk, zip, unzip, tmux
+
+Built by `tools/build_{vim,gawk,zip,tmux}.sh ios|host`, checked by `tools/check_symbols_editors.sh`. `vim` and `tmux`
+use the `ncurses` package of saurik (5.7), which is not changed. Tried on an iPhone 3GS
+with `tests/device/editors.sh` (`zip` and `unzip` as upgrades), not interactively. On a PC: `tests/test_editors.py` (Linux builds with AddressSanitizer), `tests/test_dpkg_editors.py` (upgrade, downgrade,
+removal) and, on the device after installing, `sh tests/device/editors.sh`.
+
+Known limits: `vim` has no scripting languages, `:terminal`, translations or spell files; `gawk` no `igawk`,
+loadable extensions or multiple precision; `zip` and `unzip` no bzip2; a new `tmux` window starts in the folder of the
+client. iOS 6.1.6 has no UTF-8 locale: `tmux` warns and starts, but
+characters outside ASCII may be shown wrongly.
 
 ## Using the repository
 
@@ -226,4 +244,5 @@ Versions and hashes are pinned in `versions.sh`. `tools/make_icon.py` draws the 
 
 Scripts, tests and pages of this repository: GPL-3.0-or-later (`LICENSE`). The patches follow the license of what
 they change (curl; OpenSSL). In the packages: curl under the curl license, OpenSSL under Apache 2.0, the Mozilla CA
-list under MPL 2.0, GNU Wget under GPL 3 or later, Expat under the MIT license, git under GPL 2; the texts are in `/usr/share/doc/<package>/`.
+list under MPL 2.0, GNU Wget under GPL 3 or later, Expat under the MIT license, git under GPL 2; Vim under the Vim license, gawk under GPL 3 or later, Info-ZIP under its own license,
+tmux under the ISC license, libevent under a BSD license; the texts are in `/usr/share/doc/<package>/`.

@@ -1,0 +1,15 @@
+Package: tmux
+Name: tmux
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: ncurses, firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://github.com/tmux/tmux
+Description: tmux 3.8a terminal multiplexer for iOS 6 (32-bit)
+ Several terminals in one, which keep running after you disconnect. libevent is
+ linked into the program. TERM inside tmux is "screen".
+ Compiled for this repository, not by the upstream project.

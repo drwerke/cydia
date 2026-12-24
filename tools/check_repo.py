@@ -52,6 +52,15 @@ EXPECTED = {
 EXPECTED.update({n: ["usr/bin/" + p for p in progs.split()] + ["usr/share/doc/%s/README.txt" % n] for n, progs in (
     ("jq", "jq"), ("tree", "tree"), ("lua", "lua luac"), ("iperf3", "iperf3"), ("socat", "socat filan procan"))})
 
+EXPECTED.update({        # editors and tools
+    "vim": ["usr/bin/vim", "usr/bin/vimdiff", "usr/bin/view", "usr/bin/xxd", "usr/share/vim/vimrc", "etc/profile.d/vim.sh",
+            "usr/share/vim/vim92/syntax/syntax.vim", "usr/share/doc/vim/LICENSE"],
+    "gawk": ["usr/bin/gawk", "usr/bin/awk", "usr/libexec/awk/pwcat", "usr/share/doc/gawk/COPYING"],
+    "zip": ["usr/bin/zip", "usr/bin/zipcloak", "usr/bin/zipnote", "usr/bin/zipsplit", "usr/share/doc/zip/LICENSE"],
+    "unzip": ["usr/bin/unzip", "usr/bin/funzip", "usr/bin/unzipsfx", "usr/share/doc/unzip/LICENSE"],
+    "tmux": ["usr/bin/tmux", "usr/share/doc/tmux/COPYING", "usr/share/doc/tmux/LICENSE.libevent"],
+})
+
 
 def read(*path):
     with open(os.path.join(ROOT, *path), "rb") as f:
@@ -81,6 +90,9 @@ def private_patterns():
 
 def scan(name, data, bad):
     for pattern in private_patterns():
+        # the documentation and scripts of Vim give example paths of their own
+        if ":usr/share/vim/" in name and pattern.startswith((b"/ho", b"/Us")):
+            continue
         if pattern in data:
             bad.append("%s (%s)" % (name, pattern.decode()))
 

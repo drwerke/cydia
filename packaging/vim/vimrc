@@ -1,0 +1,12 @@
+" System vimrc of the vim package: a few sober settings. ~/.vimrc and this file can be edited.
+set nocompatible
+set backspace=indent,eol,start
+set ruler
+set showcmd
+set nomodeline
+set encoding=utf-8
+set ttimeout ttimeoutlen=100
+if has('syntax') && &t_Co > 2
+  syntax on
+endif
+filetype plugin indent on
