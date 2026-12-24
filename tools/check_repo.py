@@ -51,6 +51,11 @@ EXPECTED = {
     "python3": ["usr/bin/python3", "usr/bin/python3.15", "usr/lib/python3.15/os.py",
                 "usr/lib/python3.15/_sysconfigdata__darwin_darwin.py", "usr/lib/python3.15/ensurepip/__init__.py",
                 "usr/share/doc/python3/LICENSE", "usr/share/doc/python3/README.txt"],
+    "libssl0.9.8": ["usr/lib/libssl.0.9.8.dylib", "usr/lib/libcrypto.0.9.8.dylib", "etc/ssl/openssl.cnf",
+                    "usr/lib/ssl/certs", "usr/lib/ssl/private", "usr/share/doc/libssl0.9.8/LICENSE.openssl"],
+    "openssl": ["usr/bin/openssl", "usr/bin/c_rehash", "usr/lib/libssl.dylib", "usr/lib/libcrypto.dylib",
+                "usr/include/openssl/ssl.h", "usr/lib/pkgconfig/openssl.pc", "usr/lib/ssl3/openssl.cnf",
+                "usr/share/doc/openssl/LICENSE.openssl"],
 }
 EXPECTED.update({n: ["usr/bin/" + p for p in progs.split()] + ["usr/share/doc/%s/README.txt" % n] for n, progs in (
     ("jq", "jq"), ("tree", "tree"), ("lua", "lua luac"), ("iperf3", "iperf3"), ("socat", "socat filan procan"))})
@@ -96,8 +101,8 @@ def private_patterns():
     return found
 
 
-def scan(name, data, bad):
-    for pattern in private_patterns():
+def scan(name, data, bad, patterns=None):
+    for pattern in patterns or private_patterns():
         # the documentation and scripts of Vim give example paths of their own
         if ":usr/share/vim/" in name and pattern.startswith((b"/ho", b"/Us")):
             continue
@@ -133,10 +138,15 @@ def main():
                 for m in tar:
                     path = m.name.lstrip("./")
                     content = tar.extractfile(m).read() if m.isfile() else m.linkname.encode()
-                    scan(deb + ":" + path, content, bad_private)
+                    # saurik's binaries, copied unchanged, carry the folders of saurik's own build
+                    theirs = deb.startswith("debs/libssl0.9.8_") and path.endswith((".dylib", ".so"))
+                    scan(deb + ":" + path, content, bad_private,
+                         [p for p in private_patterns() if p != b"/ho" + b"me/"] if theirs else None)
                     if m.uid or m.gid:
                         problems.append(path + " is not root:wheel")
-                    if not m.issym() and m.mode not in (0o755, 0o644):
+                    # libssl0.9.8 keeps the permissions of saurik's dylibs and engines
+                    kept = deb.startswith("debs/libssl0.9.8_") and m.mode == 0o555
+                    if not m.issym() and m.mode not in (0o755, 0o644) and not kept:
                         problems.append("%s has mode %o" % (path, m.mode))
                     if name.startswith("control"):
                         control[path] = content
@@ -145,8 +155,12 @@ def main():
         check(deb + ": owner and permissions", not problems, ", ".join(problems))
         info = stanza(control["control"].decode())
         check(deb + ": control matches Packages", all(entry.get(k) == v for k, v in info.items()))
-        check(deb + ": no Replaces, Conflicts or Provides", info.get("Package") == "less" or      # as the package of saurik
-              not {"Replaces", "Conflicts", "Provides"} & set(info))
+        # only libssl0.9.8 takes files of another package: those of saurik's openssl
+        allowed = {"Replaces": "openssl (<< 3.5)"} if info["Package"] == "libssl0.9.8" else {}
+        relations = {k: info[k] for k in ("Replaces", "Conflicts", "Provides", "Breaks") if k in info}
+        if info["Package"] == "less":                   # as the package of saurik
+            relations = allowed = {}
+        check(deb + ": no unexpected Replaces, Conflicts, Provides or Breaks", relations == allowed, str(relations))
         sums = dict(reversed(line.split("  ", 1)) for line in control["md5sums"].decode().splitlines())
         check(deb + ": md5sums", all(hashlib.md5(files[p]).hexdigest() == h for p, h in sums.items()))
         check(deb + ": depiction page", os.path.isfile(os.path.join(ROOT, "depictions", info["Package"] + ".html")))

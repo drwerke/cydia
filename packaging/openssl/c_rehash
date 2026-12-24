@@ -1,0 +1,3 @@
+#!/bin/sh
+# c_rehash [folder ...]: default /etc/ssl/certs. -compat also makes the names that OpenSSL 0.9.8 looks for.
+exec /usr/bin/openssl rehash -compat "$@"
