@@ -8,14 +8,14 @@ Components: main
 Description: Cydia repository with up-to-date command line tools for iOS 6 (32-bit). Provided as-is, without warranty.
 Date: Thu, 24 Dec 2026 00:00:00 GMT
 MD5Sum:
- 0f2fa80e687348722a4e8bb63c9a3b4f 6269 Packages
- c5e1815e3f00d90eea5ae7388e95c4e7 1951 Packages.gz
- cee0fb36a76d94278516959998373e31 2140 Packages.bz2
+ 76240b15ea669c8e2ae6059ff1ec3c20 10439 Packages
+ ca951a911fa746d16176d01305197865 3079 Packages.gz
+ 70b9a7dc62aafd66345d51a3cb95181b 3194 Packages.bz2
 SHA1:
- c32b17eca0e2d60fe3dbd0025b41009a39dbf624 6269 Packages
- 4cbfea3a3cb7760dd4dbf151caa06a3f8bc0c34a 1951 Packages.gz
- 4742ce894729a2e5128a1676a3cb12a53472eafd 2140 Packages.bz2
+ e0425a90f1875259a059418f989243056a8d663b 10439 Packages
+ ab4d68e0ed6fce0d02b32cd7d51a3b8961c2c8ee 3079 Packages.gz
+ b7a4d0f294267b4f401273477ff65b02f1a3b052 3194 Packages.bz2
 SHA256:
- 5fbb655b08fbd720570d9358b0fbf74bb4f799fecd9820b5e274b4641b17b14b 6269 Packages
- f5cae571e5596092aad95166fe753f0d1f5ea12782a1feee2d6dadc8a5c49344 1951 Packages.gz
- da50296092614d27cbd7ad1f6064ab98580f78da79b283dd3869d7eea1cc78cb 2140 Packages.bz2
+ be0ff7c01c7df0ae28012580f2a5b2b050811a19b967fd1249cc1b1499e0528e 10439 Packages
+ 183eeaf81fce19c6b2a0b3765c8e683d0414088e565bc8d42ca77f12c3300bb3 3079 Packages.gz
+ 462eec2fc9920cecd5313911ae20de37fa4e95de29d2d6715cfc077f2fef8fb6 3194 Packages.bz2
