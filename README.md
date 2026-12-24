@@ -13,6 +13,8 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `libssl3` | 3.5.10-1 | OpenSSL 3.5 shared libraries, `libssl.3.dylib` and `libcrypto.3.dylib` |
 | `curl` | 8.24.0-2 | curl and libcurl, using `libssl3` (8.24.0-1, with OpenSSL inside, is still in the repository) |
 | `wget` | 1.25.0-1 | GNU Wget, using `libssl3` |
+| `expat` | 2.11.0-1 | Expat XML parser, headers and `xmlwf` (**not yet tried on a device**) |
+| `git` | 2.98.0-1 | Git, using `curl`, `expat` and `libssl3` (**not yet tried on a device**) |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
@@ -106,6 +108,28 @@ installed in `/usr/share/doc/wget/COPYING`. The binary is built from the unmodif
 `patches/openssl/` and `tools/build_openssl.sh`. If one of those addresses stops working, the source must be offered
 here.
 
+## expat and git
+
+Both update the packages of apt.saurik.com (`expat` 2.0.1-3, `git` 2.8.1-5). They have only been compiled and tested
+on a PC: the iOS symbol checks, `tests/test_git.py` with Linux builds of the same sources (HTTPS clone and push,
+certificates, SHA-1 and SHA-256 repositories) and `tests/test_dpkg.py`. Git over `http-push` (WebDAV), over SSH and
+`imap-send` were not tried. `tests/device/git-expat.sh` is the test to run on a device.
+
+- expat: `libexpat.1.dylib` with all the names exported by 2.0.1; randomness only from `/dev/urandom`.
+- git: SHA-1 with collision detection, SHA-256 from `libcrypto.3`. No Rust (still optional in 2.98), translations,
+  Perl (`send-email`, `svn`, `cvs*`, `archimport`, `instaweb`, gitweb), `git-p4`, Tcl/Tk, PCRE, `git daemon`,
+  `http-backend` or fsmonitor. Built-in commands are symbolic links.
+- `/usr/etc/gitconfig` (a configuration file of the package) limits memory for 256 MB devices: pack windows of
+  8 MB up to 64 MB, 16 MB delta base cache, files above 32 MB not delta compressed, one pack thread. Change them in
+  `~/.gitconfig`. Large repositories may still not fit.
+- Without `less` the output goes to the terminal (`patches/git/`); without `vi` use `git commit -m` or
+  `core.editor`.
+- Back to the old versions: `apt-get install git=2.8.1-5 expat=2.0.1-3 curl=7.33.0-9` with the saurik source (`curl`
+  only if you want the old one). `/usr/etc/gitconfig` stays until `git` is purged.
+- git is under the GPL, version 2: unmodified
+  [git-2.98.0.tar.xz](https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz) (SHA-256 in
+  `versions.sh`) plus `patches/git/`, built by `tools/build_git.sh`; the license is in `/usr/share/doc/git/COPYING`.
+
 ## Building
 
 On Linux you need:
@@ -118,6 +142,8 @@ export TC=/path/to/toolchain
 tools/build_openssl.sh ios   # downloads the sources, checks SHA-256 and PGP signature, builds
 tools/build_curl.sh ios
 tools/build_wget.sh ios
+tools/build_expat.sh ios
+tools/build_git.sh ios
 tools/check_symbols.sh       # every binary
 tools/make_deb.sh            # debs/<package>_<version>_iphoneos-arm.deb
 tools/repo.py                # Packages, Release, index.html, depictions
@@ -133,6 +159,7 @@ Tests on the PC (needs `zlib` headers, the `openssl` command, `fakeroot`):
 for p in openssl curl wget; do tools/build_$p.sh host; done
 tools/build_device_test.sh   # test program for the device (work/device/), compared with a run on the PC
 python3 tests/test_host.py
+for p in expat git; do tools/build_$p.sh host; done; python3 tests/test_git.py
 python3 tests/test_dpkg.py   # downloads a few old packages of saurik and Bingner into dl/saurik/
 ```
 
@@ -152,4 +179,4 @@ Versions and hashes are pinned in `versions.sh`. `tools/make_icon.py` draws the 
 
 Scripts, tests and pages of this repository: GPL-3.0-or-later (`LICENSE`). The patches follow the license of what
 they change (curl; OpenSSL). In the packages: curl under the curl license, OpenSSL under Apache 2.0, the Mozilla CA
-list under MPL 2.0, GNU Wget under GPL 3 or later; the texts are in `/usr/share/doc/<package>/`.
+list under MPL 2.0, GNU Wget under GPL 3 or later, Expat under the MIT license, git under GPL 2; the texts are in `/usr/share/doc/<package>/`.

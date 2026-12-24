@@ -27,5 +27,19 @@ CA_DATE=2026-12-03
 CA_SHA256=e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12
 CA_REVISION=1
 
+# Expat (package expat)
+EXPAT_VERSION=2.11.0
+EXPAT_SHA256=61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa
+# PGP primary key of Sebastian Pipping (Expat maintainer)
+EXPAT_KEY_FPR=3176EF7DB2367F1FCA4F306B1F9B0E909AF37285
+EXPAT_REVISION=1
+
+# git (the signature is on the uncompressed tar)
+GIT_VERSION=2.98.0
+GIT_SHA256=e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
+# PGP primary key of Junio C Hamano (git maintainer)
+GIT_KEY_FPR=96E07AF25771955980DAD10020D04E5A713660A7
+GIT_REVISION=1
+
 # fixed timestamp for reproducible builds and packages (24 December 2026)
 EPOCH=1798070400

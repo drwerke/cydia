@@ -27,6 +27,10 @@ OTHERS = {
              "1e10da5c5835e319f482d05c8ad9f76a6869b3e52d360231e1958c4ab6edf3d3"),
     "wget": ("https://apt.saurik.com/debs/wget_1.16-4_iphoneos-arm.deb",
              "e35a50a6e4d9be59c46b822062c2aead1fe48512bb2fd4b6c8e646b8de08bd64"),
+    "expat": ("https://apt.saurik.com/debs/expat_2.0.1-3_iphoneos-arm.deb",
+              "9c187fd9bf69e217faec8bcb4f98df32c35c64bd4f9a7e348041e69cc53957b8"),
+    "git": ("https://apt.saurik.com/debs/git_2.8.1-5_iphoneos-arm.deb",
+            "9356d45144672ce51d555292f3395fe3cbf31333cfb70723a33abab9f950ff8b"),
     "ca-certificates": ("https://apt.bingner.com/debs/1443.00/ca-certificates_20231103-1_iphoneos-arm.deb",
                         "0ad2ad987e7336ff37285a533a2404de7c3963123794d79e4adbebf44d22e2de"),
 }
@@ -228,13 +232,46 @@ def bingner(tmp):
     d.audit()
 
 
+def git_expat(tmp):
+    """git and expat of saurik upgraded, taken back and removed."""
+    d = Device("git and expat", tmp)
+    d.run("install the packages of saurik", "-i", old("openssl"), old("curl"), old("expat"), old("git"))
+    before = {n: d.snapshot(n) for n in ("expat", "git")}
+    d.run("git 2.98 alone is refused before anything changes", "-i", new("git"), fails=True)
+    d.check("git still 2.8.1", d.version("git") == "2.8.1-5" and d.snapshot("git") == before["git"])
+    d.run("step 1: certificates and libssl3", "-i", new("ca-certificates"), new("libssl3"))
+    d.run("step 2: curl, expat and git", "-i", new("curl"), new("expat"), new("git"))
+    d.check("versions", d.version("expat") == "2.11.0-1" and d.version("git") == "2.98.0-1")
+    lib = d.read("usr/lib/libexpat.1.dylib")
+    d.check("every name of libexpat leads to the new library", lib is not None and
+            lib == d.read("usr/lib/libexpat.dylib") == d.read("usr/lib/libexpat.1.5.2.dylib"))
+    d.check("git commands lead to the program", d.read("usr/libexec/git-core/git-clone") == d.read("usr/bin/git") ==
+            d.read("usr/bin/git-upload-pack"))
+    d.check("Perl modules of the old git are gone", not os.path.exists(d.path("usr/share/perl/5.10.1/Git.pm")))
+    d.check("system gitconfig", b"threads = 1" in (d.read("usr/etc/gitconfig") or b""))
+    d.run("expat cannot be removed while git needs it", "-r", "expat", fails=True)
+    d.run("back to the packages of saurik", "-i", old("curl"), old("expat"), old("git"))
+    for n in before:
+        now = d.snapshot(n)
+        now.pop("/usr/etc/gitconfig", None)       # a configuration file stays until purge: 2.8.1 reads it too
+        diff = sorted(k for k in set(now) | set(before[n]) if now.get(k) != before[n].get(k))
+        d.check(n + " exactly as before", not diff, str(diff[:20]))
+    d.run("upgrade again", "-i", new("curl"), new("expat"), new("git"))
+    d.run("remove git and expat", "-r", "git", "expat")
+    d.check("programs and library gone", not any(os.path.lexists(os.path.join(d.root, n)) for n in
+            ("usr/bin/git", "usr/lib/libexpat.1.dylib", "usr/libexec/git-core")))
+    d.run("purge git", "-P", "git")
+    d.check("gitconfig gone after purge", d.read("usr/etc/gitconfig") is None)
+    d.audit()
+
+
 def main():
     for name in OTHERS:
         old(name)
     tmp = tempfile.mkdtemp(prefix="dpkgtest-", dir=os.environ.get("TEST_TMP"))
     try:
-        with concurrent.futures.ThreadPoolExecutor(4) as pool:
-            for f in [pool.submit(g, tmp) for g in (upgrade, without_openssl, edited_wgetrc, bingner)]:
+        with concurrent.futures.ThreadPoolExecutor(5) as pool:
+            for f in [pool.submit(g, tmp) for g in (upgrade, without_openssl, edited_wgetrc, bingner, git_expat)]:
                 f.result()
     finally:
         shutil.rmtree(tmp)

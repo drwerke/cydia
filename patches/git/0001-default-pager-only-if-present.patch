@@ -1,0 +1,18 @@
+--- a/pager.c
++++ b/pager.c
+@@ -108,9 +108,13 @@
+ 	}
+ 	if (!pager)
+ 		pager = getenv("PAGER");
+-	if (!pager)
++	/* iOS may have no "less": without the default pager, write to the terminal */
++	if (!pager) {
+ 		pager = DEFAULT_PAGER;
+-	if (!*pager || !strcmp(pager, "cat"))
++		if (!exists_in_PATH(pager))
++			pager = NULL;
++	}
++	if (pager && (!*pager || !strcmp(pager, "cat")))
+ 		pager = NULL;
+ 
+ 	return pager;

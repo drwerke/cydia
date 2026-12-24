@@ -1,0 +1,11 @@
+# System configuration of git from the package of this repository: limits for a device with 256 MB of memory
+# and 32-bit programs. Every value can be changed in ~/.gitconfig or in the configuration of a repository.
+[core]
+	packedGitWindowSize = 8m
+	packedGitLimit = 64m
+	deltaBaseCacheLimit = 16m
+	bigFileThreshold = 32m
+[pack]
+	threads = 1
+	windowMemory = 16m
+	deltaCacheSize = 16m

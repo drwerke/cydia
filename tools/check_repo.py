@@ -34,6 +34,12 @@ EXPECTED = {
              "usr/lib/libcurl.la", "usr/lib/pkgconfig/libcurl.pc", "usr/include/curl/curl.h",
              "usr/share/doc/curl/LICENSE.curl"],
     "wget": ["usr/bin/wget", "usr/etc/wgetrc", "usr/share/doc/wget/COPYING", "usr/share/doc/wget/README.txt"],
+    "expat": ["usr/bin/xmlwf", "usr/lib/libexpat.1.dylib", "usr/lib/libexpat.dylib", "usr/lib/libexpat.la",
+              "usr/lib/pkgconfig/expat.pc", "usr/include/expat.h", "usr/include/expat_external.h",
+              "usr/share/doc/expat/COPYING"],
+    "git": ["usr/bin/git", "usr/bin/git-upload-pack", "usr/bin/git-receive-pack", "usr/libexec/git-core/git-remote-https",
+            "usr/libexec/git-core/git-http-push", "usr/etc/gitconfig", "usr/share/git-core/templates/description",
+            "usr/share/doc/git/COPYING", "usr/share/doc/git/README.txt"],
 }
 
 
