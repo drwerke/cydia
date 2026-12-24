@@ -85,6 +85,18 @@ EXPECTED.update({        # editors and tools
     "tmux": ["usr/bin/tmux", "usr/share/doc/tmux/COPYING", "usr/share/doc/tmux/LICENSE.libevent"],
 })
 
+EXPECTED["locale-utf8"] = ["usr/share/locale/UTF-8/LC_" + n for n in (
+    "CTYPE", "COLLATE", "TIME", "NUMERIC", "MONETARY", "MESSAGES/LC_MESSAGES")] + [
+    "usr/share/locale/en_US.UTF-8", "usr/share/locale/it_IT.UTF-8", "etc/profile.d/locale-utf8.sh",
+    "usr/share/doc/locale-utf8/LICENSE.unicode"]
+
+EXPECTED["htop"] = ["usr/bin/htop", "usr/share/doc/htop/COPYING", "usr/share/doc/htop/README.txt"]
+
+EXPECTED["adv-cmds"] = ["usr/bin/" + p for p in "finger last locale lsvfs md ps tabs".split()] + [
+    "usr/libexec/fingerd", "usr/share/doc/adv-cmds/APPLE_LICENSE", "usr/share/doc/adv-cmds/README.txt"]
+
+EXPECTED["lsof"] = ["usr/bin/lsof", "usr/share/doc/lsof/LICENSE", "usr/share/doc/lsof/README.txt"]
+
 
 def read(*path):
     with open(os.path.join(ROOT, *path), "rb") as f:
@@ -170,6 +182,8 @@ def main():
         relations = {k: info[k] for k in ("Replaces", "Conflicts", "Provides", "Breaks") if k in info}
         if info["Package"] == "less":                   # as the package of saurik
             relations = allowed = {}
+        if info["Package"] == "adv-cmds":               # as the package of saurik
+            allowed = {"Provides": "ps"}
         check(deb + ": no unexpected Replaces, Conflicts, Provides or Breaks", relations == allowed, str(relations))
         sums = dict(reversed(line.split("  ", 1)) for line in control["md5sums"].decode().splitlines())
         check(deb + ": md5sums", all(hashlib.md5(files[p]).hexdigest() == h for p, h in sums.items()))

@@ -1,0 +1,14 @@
+Package: lsof
+Name: lsof
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Administration
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://github.com/apple-oss-distributions/lsof
+Description: List open files and network connections on iOS 6 (32-bit)
+ lsof 4.85 as published by Apple. Run it as root to see every process.
+ Compiled for this repository, not by Apple or the lsof project.

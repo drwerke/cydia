@@ -1,0 +1,39 @@
+# Pinned inputs of the system tools and data (sourced by tools/build_locale.sh and tools/make_deb.sh).
+
+# UTF-8 locale data, generated from the Unicode Character Database (https://www.unicode.org/Public/)
+UNICODE_VERSION=17.0.0
+UNICODE_DATA_SHA256=2e1efc1dcb59c575eedf5ccae60f95229f706ee6d031835247d843c11d96470c
+UNICODE_EAW_SHA256=ea7ce50f3444a050333448dffef1cadd9325af55cbb764b4a2280faf52170a33
+UNICODE_DERIVED_SHA256=24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08
+UNICODE_PROPLIST_SHA256=130dcddcaadaf071008bdfce1e7743e04fdfbc910886f017d9f9ac931d8c64dd
+UNICODE_LICENSE_SHA256=e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96
+LOCALE_UTF8_REVISION=1
+
+# htop; the SHA-256 is the one published with the release
+HTOP_VERSION=3.5.3
+HTOP_SHA256=a8b164386494cb85bb255a415a3f5f80afe7a0c4491da5d113b3a0f951087e65
+HTOP_REVISION=1
+# headers the iOS SDK leaves out (APSL; used to compile, not shipped), from Apple's published xnu
+XNU_TAG=xnu-2050.48.11
+XNU_PROC_INFO_SHA256=ef099e87eb4ddab0bb8150f461f9d955ecff3cc2af9c345c0ea04de9d438b352
+XNU_KERN_CONTROL_SHA256=5fe9c76f09fbba930a39599f99dddcdb0d65b53a397cf152b84daf157322b25a
+XNU_ROUTE_SHA256=b1dfcc11994a2f26d9e7c57694716de84db0a96f41b2d434c746c2bbff3e5ff5
+XNU_IF_TYPES_SHA256=d4fe729a9c38182187d8b470da22fb31f8e3c8cb0da9af2e071f1e47a5da6ec8
+# the Apple Public Source License, as published with xnu
+APSL_SHA256=e5881019d8766c1e88a5fe1dbca4ba40c78011d41fcb18f6e9f50df60182685b
+
+# adv_cmds of Apple (GitHub archives of the tags); md is no longer in 158 and comes from 119
+ADV_CMDS_VERSION=158
+ADV_CMDS_SHA256=73d1b39b8c9b9dcaaa3dffec21786acc7cdf134b1e6750975bcb7e313f4dabaa
+ADV_CMDS_MD_VERSION=119
+ADV_CMDS_MD_SHA256=fce24b369013c92df55b99d67c981254ee62b69f23e794d1c06e7bfd02d3e458
+ADV_CMDS_REVISION=1
+
+# lsof 4.85 as published by Apple (project lsof-49, whose structures match the headers above)
+LSOF_VERSION=49
+LSOF_SHA256=fba0b91189920e8ea268ffbf56339e5bb2c89768f178cb3df0c992f5c0356f07
+LSOF_REVISION=1
+XNU_TCP_FSM_SHA256=f872024da2bd077ffb900149bb1c7789662fd83ec95547c95d1629c812ee08bc
+XNU_TCP_TIMER_SHA256=79391f133b0b228ce5190c51646c8b8220bb2e45c2044ca6f950710bf248633e
+LIBC_TAG=Libc-825.40.1
+LIBC_LIBPROC_SHA256=9f0af8d5bddb23d4353a4846b3cc9cd4caddce5ca3e5891a0ec1fe550e6945b6

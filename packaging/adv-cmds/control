@@ -1,0 +1,15 @@
+Package: adv-cmds
+Name: adv-cmds
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: ncurses, firmware (>= 6.0), firmware (<< 11.0)
+Provides: ps
+Section: Administration
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://github.com/apple-oss-distributions/adv_cmds
+Description: ps, finger, last and more of Apple for iOS 6 (32-bit)
+ ps, finger, fingerd, last, locale, lsvfs, md and tabs, built from the
+ adv_cmds sources Apple publishes. Compiled for this repository, not by Apple.
