@@ -1,3 +1,24 @@
+Package: ca-certificates
+Name: CA Certificates
+Version: 20261203-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Security
+Priority: important
+Installed-Size: 203
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://curl.se/docs/caextract.html
+Filename: debs/ca-certificates_20261203-1_iphoneos-arm.deb
+Size: 116440
+MD5sum: f756852d880e9733af04eb6c6905f8e7
+SHA1: 1d95510d6b15b97684b0f977fbed3c31cdc9f7a5
+SHA256: ba5acf8071502607e039e310d2fbc36a01b65ef052192c26a34b9038064e3de6
+Depiction: https://drwerke.github.io/cydia/depictions/ca-certificates.html
+Description: Mozilla root certificates in /etc/ssl/certs
+ The list of certificate authorities of Mozilla, used by programs to verify
+ the certificates of servers. It does not change the certificates of iOS.
+
 Package: curl
 Name: cURL
 Version: 8.24.0-1
@@ -18,3 +39,67 @@ Depiction: https://drwerke.github.io/cydia/depictions/curl.html
 Description: curl 8.24.0 with OpenSSL 3.5 for iOS 6 (32-bit)
  Update of the curl package: the curl command and libcurl, with TLS 1.2 and 1.3
  and a current CA list. Compiled for this repository, not by the curl authors.
+
+Package: curl
+Name: cURL
+Version: 8.24.0-2
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8), ca-certificates (>= 20261203-1), libssl3 (>= 3.5.10-1)
+Depends: openssl, ca-certificates (>= 20261203-1), libssl3 (>= 3.5.10-1), firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: standard
+Installed-Size: 940
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://curl.se/
+Filename: debs/curl_8.24.0-2_iphoneos-arm.deb
+Size: 434386
+MD5sum: 67edfeb8894625a4576467a05c6867a5
+SHA1: f2a344b7103eb5fd3b9d7e6e370a5e1022d375f7
+SHA256: 61b8fd00a4e382038fe434310604accfca0d49ede08546caaea87c1d4d576fe8
+Depiction: https://drwerke.github.io/cydia/depictions/curl.html
+Description: curl 8.24.0 with OpenSSL 3.5 for iOS 6 (32-bit)
+ Update of the curl package: the curl command and libcurl, with TLS 1.2 and 1.3
+ and a current CA list. Compiled for this repository, not by the curl authors.
+
+Package: libssl3
+Name: OpenSSL 3 libraries
+Version: 3.5.10-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: ca-certificates (>= 20261203-1), firmware (>= 6.0), firmware (<< 11.0)
+Section: Security
+Priority: important
+Installed-Size: 3635
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://openssl-library.org/
+Filename: debs/libssl3_3.5.10-1_iphoneos-arm.deb
+Size: 1932492
+MD5sum: 1cbf542c8b778d68e1263e441dfd65b0
+SHA1: 0cf978f171759e462e9d1446693480ae75ef0726
+SHA256: 9a3d6cc22de1f4cda88a1782565003aef35fc89a1b47a4dedf2b21300258ec92
+Depiction: https://drwerke.github.io/cydia/depictions/libssl3.html
+Description: OpenSSL 3.5 libssl and libcrypto for iOS 6 (32-bit)
+ The shared libraries libssl.3.dylib and libcrypto.3.dylib, with TLS 1.2 and
+ 1.3. They are installed beside OpenSSL 0.9.8, which they do not replace.
+ Compiled for this repository, not by the OpenSSL project.
+
+Package: wget
+Name: Wget
+Version: 1.25.0-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8), ca-certificates (>= 20261203-1), libssl3 (>= 3.5.10-1)
+Depends: ca-certificates (>= 20261203-1), libssl3 (>= 3.5.10-1), firmware (>= 6.0), firmware (<< 11.0)
+Section: Networking
+Priority: important
+Installed-Size: 470
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://www.gnu.org/software/wget/
+Filename: debs/wget_1.25.0-1_iphoneos-arm.deb
+Size: 247090
+MD5sum: 5ca146128160bb9d107475d8b65b6219
+SHA1: f4ae818f83e448a1a952b050d2b1b277d972692c
+SHA256: c01a05749a627d64b01fc2b99e0d7c9a70f027b4ee69db550c8975cc056bd797
+Depiction: https://drwerke.github.io/cydia/depictions/wget.html
+Description: GNU Wget 1.25 for iOS 6 (32-bit)
+ Update of the wget package: downloads over HTTP, HTTPS and FTP, with TLS 1.2
+ and 1.3. Compiled for this repository, not by the GNU project.

@@ -9,80 +9,131 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 
 | Package | Version | What it is |
 |---|---|---|
-| `curl` | 8.24.0-1 | curl and libcurl with OpenSSL 3.5.10 built into the library |
+| `ca-certificates` | 20261203-1 | Mozilla root certificates in `/etc/ssl/certs/cacert.pem`; the version is the date of the list |
+| `libssl3` | 3.5.10-1 | OpenSSL 3.5 shared libraries, `libssl.3.dylib` and `libcrypto.3.dylib` |
+| `curl` | 8.24.0-2 | curl and libcurl, using `libssl3` (8.24.0-1, with OpenSSL inside, is still in the repository) |
+| `wget` | 1.25.0-1 | GNU Wget, using `libssl3` |
 
 The packages are compiled here, not by their upstream authors. This is not the repository of saurik.
 
+The packages of apt.saurik.com are being updated here little by little, each under its own name, without promised
+dates.
+
 ## Status
 
-`curl` 8.24.0-1 has been tried on one device, an iPhone 3GS with iOS 6.1.6 (24 December 2026):
+**Tried on a device:** only `curl` **8.24.0-1**, on an iPhone 3GS with iOS 6.1.6 (24 December 2026):
 
 - upgrade from curl 7.33.0-9 with dpkg; that version could not open https://curl.se/, the new one does;
 - HTTPS to five public sites with certificate verification; expired, self-signed and wrong name certificates refused;
 - a 3 MB download with the expected SHA-256, the same after being resumed, and a compressed page;
-- git 2.8.1 of apt.saurik.com, a generic `arm` program from 2016, reads a repository on GitHub through the new libcurl
+- git 2.8.1 of apt.saurik.com, a generic `arm` program from 2016, reads a repository on GitHub through that libcurl
   (it was run from a temporary folder, not installed).
 
-Not tried on a device: PHP, SWORD, other devices and iOS versions, FTP, mail protocols, files above 2 GB.
+**Compiled and checked on a PC only, not tried on a device:** `ca-certificates`, `libssl3`, `curl` 8.24.0-2, `wget`
+1.25.0-1. What was checked:
 
-On a PC, the same source, patches and options built for Linux pass `tests/test_host.py` (certificates, TLS 1.2 and 1.3,
-HTTP, FTP, IPv6, resume, a download above 2 GB, a program loading libcurl). They use a 64-bit build and a newer zlib.
+- the iOS binaries: nothing newer than iOS 6 is used, two-level namespace, no text relocations, every OpenSSL symbol
+  of libcurl and wget bound to `libssl.3`/`libcrypto.3` (`tools/check_symbols.sh`);
+- the same sources and options built for Linux (64 bits, newer zlib) pass `tests/test_host.py` (certificates, TLS 1.2
+  and 1.3, HTTP, FTP, IPv6, resume, downloads above 2 GB);
+- install, upgrade, downgrade and removal with dpkg in temporary folders, with and without the `openssl` 0.9.8
+  package (`tests/test_dpkg.py`).
+
+`tests/device/` has the tests to run on a device before these packages are trusted. PHP, SWORD, other devices and
+iOS versions were never tried.
 
 ## Using the repository
 
 1. Install current root certificates on the device from [tlsroot.litten.ca](https://tlsroot.litten.ca/) (a
    third-party site), otherwise iOS 6 may not be able to open the source.
 2. In Cydia: Sources, Edit, Add, then enter the address above.
-3. Install or upgrade `curl`.
+3. Install or upgrade the packages.
 
-## The curl package
+## ca-certificates
+
+`/etc/ssl/certs/cacert.pem`, with links from `/usr/lib/ssl/cert.pem` and `/usr/lib/ssl3/cert.pem` (the default of
+`libssl3`). The paths are those of the `ca-certificates` package of apt.bingner.com, and the version is higher. The
+links are absolute, so they work with and without the `openssl` package of saurik, which makes `/usr/lib/ssl/certs`
+a link to `/etc/ssl/certs`; the two packages share no file. No environment variable is set. The certificates of iOS
+are not changed.
+
+## libssl3: why it sits beside OpenSSL 0.9.8
+
+The `openssl` package of saurik (0.9.8zg) is not touched. Existing programs look for its libraries under their own
+file names (`libssl.0.9.8.dylib`, `libcrypto.0.9.8.dylib`), and 0.9.8 and 3.x are not compatible: a program compiled
+for the first cannot use the second. So the new libraries are added under their names, `libssl.3.dylib` and
+`libcrypto.3.dylib`, and programs move to them as they are rebuilt. A process may load both (git and PHP do, through
+libcurl): each program and library is bound to its own, with the two-level namespace of Mach-O.
+
+The package has no headers and no command. It has all the algorithms of a default OpenSSL build; the "legacy"
+provider is inside `libcrypto`. TLS 1.2 is the minimum (TLS 1.0, 1.1 and SSL 3 are not built). No configuration file
+is read by default, and the `openssl.cnf` of 0.9.8 is in another folder (`OPENSSLDIR` is `/usr/lib/ssl3`).
+
+## curl
 
 It has the name of the `curl` package of apt.saurik.com (7.33.0-9) and a higher version, so it **upgrades** it.
 git, PHP and SWORD depend on that package and load the new `/usr/lib/libcurl.4.dylib`.
 
-- armv7 only, iOS 6.0 to 10.x. armv7s devices run it too; a second slice would double the size for no clear gain.
-  Older generic `arm` programs load it on an armv7 device (seen with git).
+- armv7 only, iOS 6.0 to 10.x. armv7s devices run it too. Older generic `arm` programs load it on an armv7 device
+  (seen with git and 8.24.0-1).
 - The old 7.33.0 `curl` command does not work with this library: it always sets an option that curl removed in 8.17
   (`CURLOPT_KRBLEVEL`). The package replaces that command, so this only matters for a copy kept elsewhere.
-- OpenSSL is linked inside libcurl and only `curl_*` names are exported, so it does not mix with the OpenSSL
-  0.9.8 that git and PHP load. The `openssl` dependency stays: PHP links it and gets it through this package.
-- TLS 1.2 is the minimum. Certificates are verified against `/usr/share/curl/cacert.pem`.
+- libcurl exports only `curl_*` names. The `openssl` dependency stays: PHP links it and gets it through this package.
+- Certificates are verified against `/etc/ssl/certs/cacert.pem`.
 - Protocols: HTTP(S), FTP(S), FILE, SMTP(S), IMAP(S), POP3(S). Removed: DICT, GOPHER, RTSP, TELNET, TFTP, NTLM.
 - HTTP/1.1 only, no international domain names (use punycode), no public suffix list for cookies, no man pages.
 - gzip and deflate use the zlib 1.2.5 of iOS (see Security).
-- `time_t` has 32 bits: dates after January 2038 given to curl or received in headers are not handled. Certificate
-  dates are checked by OpenSSL and are not expected to be affected (not verified on 32 bits).
+- `time_t` has 32 bits: dates after January 2038 given to curl or received in headers are not handled.
 
-Back to the older version, with the saurik source still added: `apt-get install curl=7.33.0-9`. Programs compiled
-against this libcurl afterwards would need to be rebuilt.
+Back to an older version: `apt-get install curl=8.24.0-1`, or `curl=7.33.0-9` with the saurik source. Programs
+compiled against the new libcurl would need to be rebuilt for 7.33.0.
+
+## wget
+
+It upgrades `wget` 1.16-4 of apt.saurik.com. `/usr/etc/wgetrc` is now a configuration file of the package: if you
+changed it, dpkg asks before replacing it. TLS 1.2 is the minimum. Built without translations, international domain
+names, public suffix list, Metalink, NTLM, PCRE, compression. It needs neither `gettext` nor `openssl`.
+
+**Source code.** wget is under the GPL, version 3 or later (with the OpenSSL linking exception); the license text is
+installed in `/usr/share/doc/wget/COPYING`. The binary is built from the unmodified
+[wget-1.25.0.tar.gz](https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz) (SHA-256 in `versions.sh`) by
+`tools/build_wget.sh` and `tools/common.sh`, packed by `tools/make_deb.sh`; the OpenSSL libraries it loads come from
+[openssl-3.5.10](https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz) with
+`patches/openssl/` and `tools/build_openssl.sh`. If one of those addresses stops working, the source must be offered
+here.
 
 ## Building
 
 On Linux you need:
 
 - a Theos toolchain in `$TC` (`linux/iphone` with clang 11.1.0 and `ldid`, `iPhoneOS9.3.sdk`);
-- static OpenSSL 3.5.10 for iOS 6 in `$OPENSSL_DIR` (`include/`, `lib/libssl.a`, `lib/libcrypto.a`, armv7). It is
-  not built by this repository. The one used was configured with `no-shared no-dso no-module no-engine no-legacy
-  no-apps no-async no-autoload-config no-filenames --with-rand-seed=devrandom no-ssl3 no-tls1 no-tls1_1
-  -DBROKEN_CLANG_ATOMICS`, `--openssldir` pointing nowhere, and a small patch so that the ARM assembly builds for
-  Mach-O;
 - `curl`, `patch`, `make`, `perl`, `python3`, `dpkg-deb`, optionally `gpg` and `apt`.
 
 ```
-export TC=/path/to/toolchain OPENSSL_DIR=/path/to/openssl-ios6
-tools/build_curl.sh ios      # downloads curl and the CA list, checks SHA-256 and PGP signature, builds
-tools/check_symbols.sh       # nothing newer than iOS 6, only curl_* exported
-tools/make_deb.sh            # debs/curl_<version>_iphoneos-arm.deb
+export TC=/path/to/toolchain
+tools/build_openssl.sh ios   # downloads the sources, checks SHA-256 and PGP signature, builds
+tools/build_curl.sh ios
+tools/build_wget.sh ios
+tools/check_symbols.sh       # every binary
+tools/make_deb.sh            # debs/<package>_<version>_iphoneos-arm.deb
 tools/repo.py                # Packages, Release, index.html, depictions
 tools/check_repo.py          # hashes, package contents, apt, no personal paths
 ```
 
-Tests on the PC (needs an OpenSSL 3.5.10 built for the PC, `zlib` headers and the `openssl` command):
+Every file for iOS is compiled with `-mllvm -enable-aa-sched-mi=false -mllvm -post-RA-scheduler=false`: without them
+clang 11 miscompiles armv7 code (seen with OpenSSL: crash at the first TLS connection).
+
+Tests on the PC (needs `zlib` headers, the `openssl` command, `fakeroot`):
 
 ```
-OPENSSL_DIR=/path/to/host-openssl tools/build_curl.sh host
+for p in openssl curl wget; do tools/build_$p.sh host; done
+tools/build_device_test.sh   # test program for the device (work/device/), compared with a run on the PC
 python3 tests/test_host.py
+python3 tests/test_dpkg.py   # downloads a few old packages of saurik and Bingner into dl/saurik/
 ```
+
+On the device, as root, in a copy of `work/device/`: `sh run.sh lib` after installing `ca-certificates` and `libssl3`
+only, then `sh run.sh` after installing `curl` and `wget`.
 
 Versions and hashes are pinned in `versions.sh`. `tools/make_icon.py` draws the icon (needs Pillow).
 
@@ -91,10 +142,10 @@ Versions and hashes are pinned in `versions.sh`. `tools/make_icon.py` draws the 
 - **The source is not signed.** Over HTTPS you trust GitHub Pages and whoever can write to the repository.
 - iOS 6 gets no security updates. A current TLS library does not make the rest of the system safe.
 - The system zlib of iOS 6 (1.2.5) has known flaws; it is used to decode compressed answers.
-- curl, OpenSSL and the CA list are only updated when a new package is published here.
+- The programs, OpenSSL and the CA list are only updated when a new package is published here.
 
 ## Licenses
 
-Scripts, tests and pages of this repository: GPL-3.0-or-later (`LICENSE`). The patches in `patches/` follow the
-license of curl. In the package: curl under the curl license, OpenSSL under Apache 2.0, the Mozilla CA list under
-MPL 2.0; the texts are in `/usr/share/doc/curl/`.
+Scripts, tests and pages of this repository: GPL-3.0-or-later (`LICENSE`). The patches follow the license of what
+they change (curl; OpenSSL). In the packages: curl under the curl license, OpenSSL under Apache 2.0, the Mozilla CA
+list under MPL 2.0, GNU Wget under GPL 3 or later; the texts are in `/usr/share/doc/<package>/`.

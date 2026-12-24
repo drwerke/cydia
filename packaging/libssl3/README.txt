@@ -15,4 +15,4 @@ Protocols: TLS 1.2 and 1.3, DTLS 1.2. Not built: SSL 3, TLS 1.0 and 1.1, DTLS 1.
 QUIC. The "legacy" provider (single DES, RC4, Blowfish, MD4, ...) is inside libcrypto and only used by programs
 that load it.
 
-Source and build scripts: see the repository of this package.
+Source and build scripts: https://github.com/drwerke/cydia
