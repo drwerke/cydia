@@ -283,3 +283,14 @@ _wmemcpy
 _write
 _zlibVersion
 dyld_stub_binder
+_access
+_alarm
+_atof
+_atol
+_dup
+_kill
+_strtoimax
+_strtoumax
+_times
+_wait
+_waitpid

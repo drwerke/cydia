@@ -1,0 +1,16 @@
+Package: openssl
+Name: OpenSSL
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8), libssl0.9.8 (>= @LIBSSL098_VERSION@), libssl3 (>= @LIBSSL_VERSION@), ca-certificates (>= @CA_VERSION@)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Security
+Priority: standard
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://openssl-library.org/
+Tag: purpose::library, role::developer
+Description: OpenSSL 3.5 command line tool and headers
+ The openssl command, the headers and pkg-config files of OpenSSL 3.5, using
+ the libraries of libssl3. The 0.9.8 libraries that older programs need are in
+ libssl0.9.8. Compiled for this repository, not by the OpenSSL project.

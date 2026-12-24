@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Packs what the build scripts produced into debs/<package>_<version>_iphoneos-arm.deb (gzip members, root:wheel).
-#   tools/make_deb.sh [package ...]      default: ca-certificates libssl3 curl wget
+#   tools/make_deb.sh [package ...]      default: ca-certificates libssl3 curl wget libssl0.9.8 openssl
 # For each package: packaging/<package>/control, and the function stage_<package> below.
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
@@ -14,6 +14,8 @@ version_ca_certificates() { echo "$CA_VERSION"; }
 version_libssl3() { echo "$LIBSSL_VERSION"; }
 version_curl() { echo "$CURL_VERSION-$CURL_REVISION"; }
 version_wget() { echo "$WGET_VERSION-$WGET_REVISION"; }
+version_libssl0_9_8() { echo "$LIBSSL098_VERSION"; }
+version_openssl() { echo "$LIBSSL_VERSION"; }
 
 # The certificate list, and the two places where programs expect it: the path used by other distributions,
 # and the default of libssl3 (OPENSSLDIR /usr/lib/ssl3). The links are absolute, so they do not depend on
@@ -56,10 +58,45 @@ stage_wget() {
         -e "s/@OPENSSL_VERSION@/$OPENSSL_VERSION/g" -e "s/@OPENSSL_SHA256@/$OPENSSL_SHA256/" "$D/README.txt"
 }
 
-[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget
+# Everything of saurik's openssl that programs built for 0.9.8 use, copied with its permissions.
+stage_libssl0_9_8() {
+    mkdir -p "$DL/saurik"
+    fetch "https://apt.saurik.com/debs/$SAURIK_SSL_DEB" "saurik/$SAURIK_SSL_DEB"
+    verify_sha256 "$SAURIK_SSL_SHA256" "saurik/$SAURIK_SSL_DEB"
+    local old="$S/saurik"
+    dpkg-deb -x "$DL/saurik/$SAURIK_SSL_DEB" "$old"
+    mkdir -p "$P/usr/lib" "$P/etc"
+    cp -a "$old/usr/lib/libssl.0.9.8.dylib" "$old/usr/lib/libcrypto.0.9.8.dylib" "$old/usr/lib/engines" \
+        "$old/usr/lib/ssl" "$P/usr/lib/"
+    cp -a "$old/etc/ssl" "$P/etc/"
+    # not a conffile in saurik's package: here an edited file is not overwritten without asking
+    echo /etc/ssl/openssl.cnf > "$P/DEBIAN/conffiles"
+    cp "$ROOT/packaging/libssl0.9.8/prerm" "$P/DEBIAN/prerm"
+    cp "$ROOT/packaging/licenses/LICENSE.openssl-0.9.8" "$D/LICENSE.openssl"
+    sed -i "s/@SAURIK_SSL_SHA256@/$SAURIK_SSL_SHA256/" "$D/README.txt"
+}
+
+stage_openssl() {
+    local r="$WORK/ios/openssl/root/usr"
+    mkdir -p "$P/usr/bin" "$P/usr/lib/pkgconfig" "$P/usr/lib/ssl3" "$P/usr/include"
+    cp "$WORK/ios/openssl-cmd/src/apps/openssl" "$P/usr/bin/openssl"
+    cp "$ROOT/packaging/openssl/c_rehash" "$P/usr/bin/c_rehash"
+    chmod 755 "$P/usr/bin/openssl" "$P/usr/bin/c_rehash"
+    cp -r "$r/include/openssl" "$P/usr/include/"
+    cp "$r/lib/pkgconfig/libcrypto.pc" "$r/lib/pkgconfig/libssl.pc" "$r/lib/pkgconfig/openssl.pc" "$P/usr/lib/pkgconfig/"
+    ln -s libssl.3.dylib "$P/usr/lib/libssl.dylib"
+    ln -s libcrypto.3.dylib "$P/usr/lib/libcrypto.dylib"
+    cp "$ROOT/packaging/openssl/openssl.cnf" "$P/usr/lib/ssl3/openssl.cnf"
+    ln -s /etc/ssl/certs "$P/usr/lib/ssl3/certs"
+    ln -s /etc/ssl/private "$P/usr/lib/ssl3/private"
+    echo /usr/lib/ssl3/openssl.cnf > "$P/DEBIAN/conffiles"
+    cp "$WORK/ios/openssl/src/LICENSE.txt" "$D/LICENSE.openssl"
+}
+
+[ $# -gt 0 ] || set -- ca-certificates libssl3 curl wget libssl0.9.8 openssl
 mkdir -p "$ROOT/debs"
 for name; do
-    id=${name//-/_}
+    id=${name//[-.]/_}
     VERSION="$(version_$id)"
     P="$S/$name"; D="$P/usr/share/doc/$name"; mkdir -p "$P/DEBIAN" "$D"
     cp "$ROOT/packaging/$name/README.txt" "$D/"
@@ -67,13 +104,15 @@ for name; do
     umask 022
     stage_$id
     find "$P" -type d -exec chmod 755 {} +
-    find "$P" -type f ! -perm 755 -exec chmod 644 {} +
+    find "$P" -type f ! -perm 755 ! -perm 555 -exec chmod 644 {} +  # 555: saurik's dylibs
     size=$(cd "$P" && du -sk --apparent-size --exclude=DEBIAN . | cut -f1)
     sed -e "s/@VERSION@/$VERSION/" -e "s/@SIZE@/$size/" -e "s/@MAINTAINER@/$MAINTAINER/" \
         -e "s/@CA_VERSION@/$CA_VERSION/" -e "s/@LIBSSL_VERSION@/$LIBSSL_VERSION/" \
+        -e "s/@LIBSSL098_VERSION@/$LIBSSL098_VERSION/" \
         "$ROOT/packaging/$name/control" > "$P/DEBIAN/control"
     ( cd "$P" && find . -type f ! -path './DEBIAN/*' | sed 's|^\./||' | LC_ALL=C sort | xargs md5sum ) > "$P/DEBIAN/md5sums"
     chmod 644 "$P/DEBIAN/"*
+    [ ! -f "$P/DEBIAN/prerm" ] || chmod 755 "$P/DEBIAN/prerm"
     OUT="$ROOT/debs/${name}_${VERSION}_iphoneos-arm.deb"
     dpkg-deb --root-owner-group -Zgzip -z9 --build "$P" "$OUT"
 done

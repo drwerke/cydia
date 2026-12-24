@@ -1,0 +1,17 @@
+Package: libssl0.9.8
+Name: OpenSSL 0.9.8 libraries
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Replaces: openssl (<< 3.5)
+Section: Security
+Priority: important
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Author: Jay Freeman (saurik)
+Homepage: https://openssl-library.org/
+Description: the OpenSSL 0.9.8 libraries of saurik, unchanged
+ libssl.0.9.8.dylib and libcrypto.0.9.8.dylib, byte for byte those of the
+ openssl 0.9.8zg-13 package of apt.saurik.com, with its engines, openssl.cnf
+ and /usr/lib/ssl. OpenSSH and other old programs need them: keep this package.
+ These are old libraries that get no security fixes.
