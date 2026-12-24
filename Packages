@@ -61,6 +61,51 @@ Description: curl 8.24.0 with OpenSSL 3.5 for iOS 6 (32-bit)
  Update of the curl package: the curl command and libcurl, with TLS 1.2 and 1.3
  and a current CA list. Compiled for this repository, not by the curl authors.
 
+Package: expat
+Name: XML Parser Toolkit
+Version: 2.11.0-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Development
+Priority: standard
+Installed-Size: 256
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://libexpat.github.io/
+Tag: purpose::library, role::developer
+Filename: debs/expat_2.11.0-1_iphoneos-arm.deb
+Size: 98456
+MD5sum: 89cb872563a53d97b6b9ddc29d2608ca
+SHA1: 80997c5c4d43a9c2a4907a77acd2d2161c4c803d
+SHA256: 083eae9a6ed5553eee194d18e8e4bbea1cdae538fa26662989c9360f28827626
+Depiction: https://drwerke.github.io/cydia/depictions/expat.html
+Description: Expat XML parser for iOS 6 (32-bit)
+ Update of the expat package: libexpat, its headers and xmlwf. Compiled for
+ this repository, not by the Expat project.
+
+Package: git
+Name: Git
+Version: 2.98.0-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8), ca-certificates (>= 20261203-1), libssl3 (>= 3.5.10-1)
+Depends: ca-certificates (>= 20261203-1), libssl3 (>= 3.5.10-1), curl (>= 8.24.0-2), expat (>= 2.11.0-1), firmware (>= 6.0), firmware (<< 11.0)
+Section: Data_Storage
+Priority: optional
+Installed-Size: 7593
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://git-scm.com/
+Tag: purpose::console, role::hacker
+Filename: debs/git_2.98.0-1_iphoneos-arm.deb
+Size: 4391630
+MD5sum: 63f860c11146fda2a093eea0c693962c
+SHA1: 7703f3455723cedaa77b878b5808f6b01f82fcc8
+SHA256: 5e7fd0745ad97abf08e3a50402d47efca11f17b9bf5f425dd5696996dcd1b0d1
+Depiction: https://drwerke.github.io/cydia/depictions/git.html
+Description: Git for iOS 6 (32-bit)
+ Update of the git package: distributed version control, with HTTPS over TLS
+ 1.2 and 1.3. No Perl, Python, Subversion or graphical tools. Compiled for this
+ repository, not by the Git project.
+
 Package: libssl3
 Name: OpenSSL 3 libraries
 Version: 3.5.10-1
