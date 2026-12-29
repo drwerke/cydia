@@ -40,6 +40,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
 | `fastfetch` | 2.73.1-1 | System information in the terminal, from the [iOS 6 fork](https://github.com/drwerke/fastfetch) |
 | `io.github.drwerke.openterminal` | 0.1.1 | [OpenTerminal](https://github.com/drwerke/openterminal), terminal emulator (early version: the interface has not been tried by hand yet) |
+| `io.github.drwerke.ivnc` | 0.1.2 | [iVNC](https://github.com/drwerke/ivnc), VNC server with a page in Settings (early version, needs `preferenceloader`) |
 | `openssl` | 3.5.10-1 | The `openssl` 3.5 command and headers, using `libssl3` |
 | `libssl0.9.8` | 0.9.8zg-14 | The 0.9.8 libraries of saurik, unchanged |
 | `openssh` | 10.6p2-1 | OpenSSH server and client, using `libssl3`; read [openssh](#openssh) before installing |

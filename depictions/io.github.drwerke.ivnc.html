@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iVNC 0.1.2</title>
+<style>
+body{font-family:Helvetica,Arial,sans-serif;margin:0 auto;max-width:36em;padding:12px;line-height:1.4;color:#222;background:#fff}
+h1{font-size:1.4em}h2{font-size:1.1em}code{font-family:Courier,monospace;word-wrap:break-word}
+</style>
+</head>
+<body>
+<h1>iVNC 0.1.2</h1>
+<p><b>iVNC</b> is a VNC server for jailbroken iPhone and iPad with iOS 6 (32-bit): see the screen on a computer and use the
+device with mouse and keyboard.</p>
+<ul>
+<li>Page in Settings: on and off, state, password, access, quality, image size</li>
+<li>Touches, dragging, wheel, Home (right button), lock (middle button), text with accents</li>
+<li>Hardware H.264 video for viewers that support it (TigerVNC does), software encoders for the others</li>
+<li>English, Italian, German, French, Spanish (de, fr, es not reviewed by native speakers)</li>
+</ul>
+<p>After the installation it is off: open Settings, iVNC, choose a password and turn it on. If Settings was open, close it from
+the app switcher first.</p>
+<p><b>VNC is not encrypted.</b> By default iVNC only accepts connections through an SSH tunnel. Access from Wi-Fi is a
+switch: use it only on networks you trust.</p>
+<h2>Status</h2>
+<p>Early version. Tried on an iPhone 3GS with iOS 6.1.6 and briefly on an iPad 4 with iOS 6.1.3 (keyboard and wheel not
+tried there). Changing port and password from the page has not been tried yet.</p>
+<h2>Limits</h2>
+<ul>
+<li>Landscape apps appear rotated. Arrow keys have no effect. No clipboard, no sound, one viewer at a time.</li>
+<li>A connected viewer keeps the device awake, which uses the battery.</li>
+</ul>
+<h2>License</h2>
+<p>GPL-3.0-or-later. Uses LibVNCServer (GPL) and libjpeg-turbo (BSD-style). Source code:
+<a href="https://github.com/drwerke/ivnc">github.com/drwerke/ivnc</a>.</p>
+<p>Provided as-is, without warranty of any kind. Use at your own risk.</p>
+</body>
+</html>

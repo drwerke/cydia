@@ -83,6 +83,12 @@ APP = "Applications/OpenTerminal.app/"
 EXPECTED["io.github.drwerke.openterminal"] = [APP + n for n in (
     "OpenTerminal", "Info.plist", "Icon.png", "DejaVuSansMono.ttf", "LICENSE.txt", "it.lproj/Localizable.strings")]
 
+# built in its own repository: https://github.com/drwerke/ivnc
+PANEL = "Library/PreferenceBundles/iVNC.bundle/"
+EXPECTED["io.github.drwerke.ivnc"] = ["usr/libexec/ivncd", "Library/LaunchDaemons/io.github.drwerke.ivnc.plist",
+    "Library/PreferenceLoader/Preferences/iVNC.plist"] + [PANEL + n for n in (
+    "iVNC", "Info.plist", "icon.png", "LICENSE.txt", "THIRD_PARTY.txt", "it.lproj/Localizable.strings")]
+
 # built in its own repository: https://github.com/drwerke/fastfetch
 EXPECTED["fastfetch"] = ["usr/bin/fastfetch", "usr/share/fastfetch/presets/neofetch.jsonc", "usr/share/doc/fastfetch/LICENSE",
                          "usr/share/doc/fastfetch/README.md"]

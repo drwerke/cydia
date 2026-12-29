@@ -271,6 +271,24 @@ Description: htop 3.5.3 process viewer for iOS 6 (32-bit)
  Processes, CPU, memory and load in a terminal. No disk, battery or GPU meters.
  Compiled for this repository, not by the htop project.
 
+Package: io.github.drwerke.ivnc
+Name: iVNC
+Version: 0.1.2
+Architecture: iphoneos-arm
+Section: Networking
+Depends: firmware (>= 6.0), firmware (<< 7.0), preferenceloader
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Author: drwerke
+Installed-Size: 532
+Filename: debs/io.github.drwerke.ivnc_0.1.2_iphoneos-arm.deb
+Size: 208760
+MD5sum: 5fcb34d43ea9c41d66f2425b2efd9819
+SHA1: ffa46ccc6fc7ce6c5e329287153eafd29f648fb8
+SHA256: b5ffebaeac141e41d9ddd11f80afd299af0787fc363699d0a0c4bdf3af5e2ce7
+Depiction: https://drwerke.github.io/cydia/depictions/io.github.drwerke.ivnc.html
+Description: VNC server for iOS 6 with a page in Settings
+ See and control the device from a VNC viewer. Provided as-is, without warranty.
+
 Package: io.github.drwerke.openterminal
 Name: OpenTerminal
 Version: 0.1.1
