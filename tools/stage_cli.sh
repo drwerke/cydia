@@ -17,6 +17,8 @@ version_libpcap() { echo "$LIBPCAP_VERSION-$CLI_REVISION"; }
 version_findutils() { echo "$FINDUTILS_VERSION-$CLI_REVISION"; }
 version_diffutils() { echo "$DIFFUTILS_VERSION-$CLI_REVISION"; }
 version_whois() { echo "$WHOIS_VERSION-$CLI_REVISION"; }
+version_xz() { echo "$XZ_VERSION-$CLI_REVISION"; }
+version_zstd() { echo "$ZSTD_VERSION-$CLI_REVISION"; }
 
 # common part: the built files, the licenses, the versions in README.txt
 cli_copy() {    # package
@@ -24,7 +26,7 @@ cli_copy() {    # package
     mkdir -p "$P/usr"
     cp -a "$WORK/ios/$p/root/usr/." "$P/usr/"
     find "$WORK/ios/$p" -maxdepth 1 -type f \( -name COPYING -o -name 'LICENSE*' \) -exec cp {} "$D/" \;
-    for v in RSYNC LESS NANO SQLITE MAKE PATCH FILE SCREEN BC WHOIS DIFFUTILS FINDUTILS LIBPCAP TCPDUMP MTR; do
+    for v in RSYNC LESS NANO SQLITE MAKE PATCH FILE SCREEN BC WHOIS DIFFUTILS FINDUTILS LIBPCAP TCPDUMP MTR XZ ZSTD; do
         local ver=${v}_VERSION sum=${v}_SHA256
         sed -i -e "s/@$ver@/${!ver}/g" -e "s/@$sum@/${!sum}/g" "$D/README.txt"
     done
@@ -82,6 +84,12 @@ stage_findutils() {
 }
 stage_diffutils() { cli_copy diffutils; }
 stage_whois() { cli_copy whois; }
+stage_xz() { cli_copy xz; }
+stage_zstd() {
+    cli_copy zstd
+    local l
+    for l in unzstd zstdcat zstdmt; do ln -s zstd "$P/usr/bin/$l"; done
+}
 stage_patch() { cli_copy patch; }
 stage_file() {
     cli_copy file

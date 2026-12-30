@@ -1,0 +1,14 @@
+Package: zstd
+Name: zstd
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://github.com/facebook/zstd
+Description: Zstandard compressor for iOS 6 (32-bit)
+ zstd, unzstd, zstdcat and zstdmt.
+ Compiled for this repository, not by its authors.

@@ -64,6 +64,10 @@ MTR_VERSION=0.97
 MTR_SHA256=180208119eaf1d4d7af458965325919b0c34cc602665e1532f6ee2c262befe6f
 # <netinet/ip6.h>, which the iOS SDK does not have, from the same XNU
 XNU_IP6_SHA256=fa8ec795cd889d337a12cb870e26405bfb5e44317a112e1fa5f75a09b58ace69
+# zstd; signed by the Zstandard release signing key (xz, used by python3 too, is pinned in versions.sh)
+ZSTD_VERSION=1.6.0
+ZSTD_SHA256=2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8
+ZSTD_KEY_FPR=4EF4AC63455FC9F4545D9B7DEF8FE99528B52FFD
 
 CLI_REVISION=1
 
@@ -74,4 +78,4 @@ nano_2.2.6-6 dc4a3fb0a82a3cbbf0459b600c06adb64e5efb607f60a2996d8f66812a03f32c
 screen_4.0.3-4 d491f7de40b90bf27f4e199c4876b5b41ff1fa3cf1b6074ff3af63949da8fe93
 sqlite3_3.5.9-13 d8d0672daa091b1dbd598dc53c00de390a517b8f1f499108817ba9ed39f54403
 findutils_4.2.33-7 6f0154ab3a0d8a04a128163c7ef49f0d425e1225f176fa16eca72a36492c48d0"
-CLI_PACKAGES="rsync less nano sqlite3 make patch file screen bc whois diffutils findutils libpcap tcpdump mtr"
+CLI_PACKAGES="rsync less nano sqlite3 make patch file screen bc whois diffutils findutils libpcap tcpdump mtr xz zstd"

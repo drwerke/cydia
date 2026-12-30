@@ -22,6 +22,7 @@ BINARIES=("$W/rsync/root/usr/bin/rsync" "$W"/less/root/usr/bin/{less,lesskey,les
     "$W"/findutils/root/usr/{bin/{find,xargs,locate},libexec/frcode}
     "$W/libpcap/root/usr/lib/libpcap.$LIBPCAP_VERSION.dylib" "$W/tcpdump/root/usr/sbin/tcpdump"
     "$W"/mtr/root/usr/sbin/{mtr,mtr-packet}
+    "$W"/xz/root/usr/bin/{xz,xzdec} "$W/zstd/root/usr/bin/zstd"
     "$W/htop/root/usr/bin/htop" "$W/lsof/root/usr/bin/lsof"
     "$W"/adv-cmds/root/usr/bin/{finger,last,locale,lsvfs,md,ps,tabs} "$W/adv-cmds/root/usr/libexec/fingerd")
 # only the packages built in this work folder

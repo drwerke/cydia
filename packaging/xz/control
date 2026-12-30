@@ -1,0 +1,14 @@
+Package: xz
+Name: xz
+Version: @VERSION@
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), bash, sed, grep, diffutils, less
+Section: Utilities
+Priority: optional
+Installed-Size: @SIZE@
+Maintainer: @MAINTAINER@
+Homepage: https://tukaani.org/xz/
+Description: XZ Utils compressor for iOS 6 (32-bit)
+ xz, unxz, xzcat, xzdec and the xz shell scripts.
+ Compiled for this repository, not by its authors.

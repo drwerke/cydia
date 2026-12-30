@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Run on the device AFTER installing bc, whois, netcat, diffutils, findutils, libpcap, tcpdump and mtr:  sh base.sh
+# Run on the device AFTER installing bc, whois, netcat, diffutils, findutils, libpcap, tcpdump, mtr, xz and zstd:  sh base.sh
 # No terminal is needed. Works in a temporary folder, takes less than a minute, sends nothing outside the device.
 # Parts of packages that are not there can be left out:  sh base.sh bc findutils
 T=${TMPDIR:-/tmp}/basetest.$$
@@ -10,7 +10,7 @@ check() {
     if eval "$2" > out 2>&1; then echo "ok    $1"; OK=$((OK+1))
     else echo "FAIL  $1"; cat out; BAD=1; FAILED=$((FAILED+1)); fi
 }
-[ $# -gt 0 ] || set -- bc whois netcat diffutils findutils libpcap tcpdump mtr
+[ $# -gt 0 ] || set -- bc whois netcat diffutils findutils libpcap tcpdump mtr xz zstd
 # asked for, and installed
 want() {
     case " $PARTS " in *" $1 "*) ;; *) return 1 ;; esac
@@ -92,6 +92,32 @@ if want mtr; then
     else
         echo "skip  mtr report (run as root)"
     fi
+fi
+
+if want xz; then
+    mkdir -p x; i=0; while [ $i -lt 2000 ]; do echo "line $i of a file to compress"; i=$((i+1)); done > x/f
+    check "xz --version" "xz --version > v; grep -q '5\.8' v"
+    check "xz round trip" "xz -c x/f > f.xz && xz -t f.xz && unxz -c f.xz | cmp - x/f && xzdec f.xz | cmp - x/f"
+    # -9 alone asks for hundreds of MB: the limit makes xz lower its settings
+    check "xz -9 within 100 MiB" "xz -9 --memlimit-compress=100MiB -c x/f > f9.xz && xzcat f9.xz | cmp - x/f"
+    check "xz --format=lzma" "xz --format=lzma -c x/f > f.lzma && xzcat f.lzma | cmp - x/f"
+    # the lzma commands are those of the lzma package of saurik
+    if command -v dpkg > /dev/null && [ -z "$HOSTRUN" ]; then
+        check "lzma still of the lzma package" "dpkg -S /usr/bin/lzma | grep -q '^lzma:' && lzcat f.lzma | cmp - x/f"
+    fi
+    check "xzdiff, xzless" "xzdiff f.xz f.lzma && xzless f.xz | cmp - x/f"
+    check "xzgrep" "[ \$(xzgrep -c 'line 7 ' f.xz) = 1 ]"
+    # GNU tar runs the xz of the PATH
+    check "tar -cJf, -xJf" "tar -cJf t.tar.xz x && mkdir xo && tar -xJf t.tar.xz -C xo && cmp x/f xo/x/f"
+fi
+
+if want zstd; then
+    mkdir -p z; i=0; while [ $i -lt 2000 ]; do echo "line $i of a file to compress"; i=$((i+1)); done > z/f
+    check "zstd --version" "zstd --version > v; grep -q 'v1\.6' v"
+    check "zstd round trip" "zstd -q -c z/f > f.zst && zstd -q -t f.zst && unzstd -q -c f.zst | cmp - z/f && zstdcat f.zst | cmp - z/f"
+    check "zstd -19" "zstd -19 -q -c z/f > f19.zst && zstdcat f19.zst | cmp - z/f"
+    check "zstdmt" "zstdmt -q -c z/f > fm.zst && zstdcat fm.zst | cmp - z/f"
+    check "tar with zstd" "tar --use-compress-program=zstd -cf t.tar.zst z && mkdir zo && tar --use-compress-program=unzstd -xf t.tar.zst -C zo && cmp z/f zo/z/f"
 fi
 
 

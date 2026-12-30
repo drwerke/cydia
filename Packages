@@ -881,6 +881,27 @@ Depiction: https://drwerke.github.io/cydia/depictions/whois.html
 Description: Domain and IP address lookup for iOS 6 (32-bit)
  Update of the whois package. Compiled for this repository, not by its authors.
 
+Package: xz
+Name: xz
+Version: 5.8.5-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0), bash, sed, grep, diffutils, less
+Section: Utilities
+Priority: optional
+Installed-Size: 364
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://tukaani.org/xz/
+Filename: debs/xz_5.8.5-1_iphoneos-arm.deb
+Size: 176666
+MD5sum: e4d0129e488845a107f23c970ac9bab5
+SHA1: 0b81f9aeddc291c1182605d712f47af394197c1f
+SHA256: c3d31c3a8195e044f356d90bb43d206267449baf4364fca31b1f71f890643614
+Depiction: https://drwerke.github.io/cydia/depictions/xz.html
+Description: XZ Utils compressor for iOS 6 (32-bit)
+ xz, unxz, xzcat, xzdec and the xz shell scripts.
+ Compiled for this repository, not by its authors.
+
 Package: zip
 Name: Zip
 Version: 3.0-1
@@ -902,3 +923,24 @@ Description: Info-ZIP zip 3.0 for iOS 6 (32-bit)
  Update of the zip package: zip, zipcloak, zipnote and zipsplit, with Zip64 and
  the fixes of Debian (package 3.0-16). No bzip2 compression.
  Compiled for this repository, not by the upstream project.
+
+Package: zstd
+Name: zstd
+Version: 1.6.0-1
+Architecture: iphoneos-arm
+Pre-Depends: dpkg (>= 1.14.25-8)
+Depends: firmware (>= 6.0), firmware (<< 11.0)
+Section: Utilities
+Priority: optional
+Installed-Size: 635
+Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
+Homepage: https://github.com/facebook/zstd
+Filename: debs/zstd_1.6.0-1_iphoneos-arm.deb
+Size: 336500
+MD5sum: 300b12c1d8fc55875d5ad05c10a3e188
+SHA1: be6b1ef9bbf490c36aa9d17107dc1970c3016ad1
+SHA256: b20de215d95c793ea0e762234e97c184a1b866674d175d51c532fb08295f844e
+Depiction: https://drwerke.github.io/cydia/depictions/zstd.html
+Description: Zstandard compressor for iOS 6 (32-bit)
+ zstd, unzstd, zstdcat and zstdmt.
+ Compiled for this repository, not by its authors.

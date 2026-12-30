@@ -49,6 +49,10 @@ EXPECTED = {
     "tcpdump": ["usr/sbin/tcpdump", "usr/share/doc/tcpdump/LICENSE"],
     "mtr": ["usr/sbin/mtr", "usr/sbin/mtr-packet", "usr/share/doc/mtr/COPYING"],
     "bc": ["usr/bin/bc", "usr/bin/dc", "usr/share/doc/bc/COPYING"],
+    "xz": ["usr/bin/" + n for n in "xz unxz xzcat xzdec xzdiff xzcmp xzgrep xzegrep xzfgrep xzless xzmore".split()]
+          + ["usr/share/doc/xz/" + n for n in ("COPYING", "LICENSE.0BSD", "LICENSE.GPLv2", "README.txt")],
+    "zstd": ["usr/bin/zstd", "usr/bin/unzstd", "usr/bin/zstdcat", "usr/bin/zstdmt", "usr/share/doc/zstd/LICENSE",
+             "usr/share/doc/zstd/README.txt"],
     "ca-certificates": ["etc/ssl/certs/cacert.pem", "usr/lib/ssl/cert.pem", "usr/lib/ssl3/cert.pem",
                         "usr/share/doc/ca-certificates/LICENSE.cacert"],
     "libssl3": ["usr/lib/libssl.3.dylib", "usr/lib/libcrypto.3.dylib", "usr/share/doc/libssl3/LICENSE.openssl"],

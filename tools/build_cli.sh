@@ -51,6 +51,7 @@ if [ "$TARGET" = ios ]; then
         export "ac_cv_func_$f=no"
     done
     CFLAGS_T="-O2 $SAFE -Werror=implicit-function-declaration"
+    SAN=""
     NCI="-I$SDEV/usr/include"; NCL="-L$SDEV/usr/lib"
     # by path: saurik keeps libncurses.dylib in usr/lib/_ncurses, and -lncurses would take the one of the SDK
     NCURSES="$SDEV/usr/lib/libncurses.5.dylib"
@@ -319,6 +320,45 @@ build_mtr() {
     fi
     mk
     mkdir -p "$R/usr/sbin"; cp "$B/mtr" "$B/mtr-packet" "$R/usr/sbin/"
+}
+
+build_xz() {
+    local tar=xz-$XZ_VERSION.tar.xz u=https://github.com/tukaani-project/xz/releases/download/v$XZ_VERSION
+    fetch "$u/$tar" "$tar"; verify_sha256 "$XZ_SHA256" "$tar"; fetch "$u/$tar.sig" "$tar.sig"
+    fetch https://tukaani.org/misc/lasse_collin_pubkey.txt xz-key.asc
+    pgp "$tar" "$tar.sig" xz-key.asc "$XZ_KEY_FPR"
+    unpack "$tar"
+    # no lz* name: they belong to the lzma package of saurik, which dpkg, tar and apt need
+    # liblzma only inside the programs: iOS has a liblzma.5.dylib in the dyld shared cache, which wins over a file
+    # memset_pattern16, as for screen
+    [ "$TARGET" != ios ] || CFLAGS_T="$CFLAGS_T -fno-builtin"
+    conf --prefix=/usr --disable-shared --enable-static --disable-nls --disable-doc --disable-lzmainfo \
+        --disable-lzmadec --disable-lzma-links \
+        --disable-sandbox --disable-dependency-tracking
+    mk
+    run install.log make -C "$B" install DESTDIR="$R"
+    rm -rf "$R/usr/share" "$R/usr/lib" "$R/usr/include"
+    cp "$B/COPYING.0BSD" "$B/LICENSE.0BSD"
+    cp "$B/COPYING.GPLv2" "$B/LICENSE.GPLv2"      # of the shell scripts
+}
+
+build_zstd() {
+    local tar=zstd-$ZSTD_VERSION.tar.gz u=https://github.com/facebook/zstd/releases/download/v$ZSTD_VERSION
+    fetch "$u/$tar" "$tar"; verify_sha256 "$ZSTD_SHA256" "$tar"; fetch "$u/$tar.sig" "$tar.sig"
+    key zstd-key.asc "$ZSTD_KEY_FPR"; pgp "$tar" "$tar.sig" zstd-key.asc "$ZSTD_KEY_FPR"
+    unpack "$tar"
+    local opts=(HAVE_PTHREAD=1 HAVE_ZLIB=0 HAVE_LZMA=0 HAVE_LZ4=0)
+    # CFLAGS on the command line replaces those of the Makefile, hence BACKTRACE and NDEBUG (no __FILE__ of assert)
+    # are given here; the C90 qsort of the dictionary builder, as qsort_r is not in the reviewed symbols of iOS 6
+    local cc="${CC:-gcc}" ld="$SAN"
+    local flags="$CFLAGS_T -DNDEBUG -DBACKTRACE_ENABLE=0 -DZDICT_QSORT=ZDICT_QSORT_C90"
+    if [ "$TARGET" = ios ]; then
+        cc="$CC_IOS -Werror=unguarded-availability"; ld="$(ldf)"; opts+=(UNAME=Darwin)
+        flags="$flags -fno-builtin"     # memset_pattern16, as for screen
+    fi
+    # only the program: the library is compiled into it
+    run build.log make -C "$B/programs" -j"$JOBS" zstd CC="$cc" CFLAGS="$flags" LDFLAGS="$ld" "${opts[@]}"
+    mkdir -p "$R/usr/bin"; cp "$B/programs/zstd" "$R/usr/bin/"
 }
 
 for p; do

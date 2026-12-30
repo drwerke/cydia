@@ -51,6 +51,8 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `libpcap` | 1.11.1-1 | Packet capture library |
 | `tcpdump` | 4.99.7-1 | Packet analyzer, using `libpcap` and `libssl3` |
 | `mtr` | 0.97-1 | Traceroute and ping, run as root, not setuid |
+| `xz` | 5.8.5-1 | XZ Utils, `.xz` and `.lzma`, with liblzma inside (new, not yet tried on a device) |
+| `zstd` | 1.6.0-1 | Zstandard compressor, `.zst` (new, not yet tried on a device) |
 
 `bc`, `whois`, `diffutils`, `findutils` and `mtr` were tried on an iPhone 3GS with iOS 6.1.6; `libpcap` and `tcpdump`
 not yet on a device.
@@ -375,4 +377,4 @@ Scripts, tests and pages of this repository: GPL-3.0-or-later (`LICENSE`). The p
 they change (curl; OpenSSL). In the packages: curl under the curl license, OpenSSL under Apache 2.0, the Mozilla CA
 list under MPL 2.0, GNU Wget under GPL 3 or later, Expat under the MIT license, git under GPL 2, CPython under the PSF license (with
 bzip2, liblzma, libffi under their own, and SQLite in the public domain); Vim under the Vim license, gawk under GPL 3 or later, Info-ZIP under its own license,
-tmux under the ISC license, libevent under a BSD license; the texts are in `/usr/share/doc/<package>/`.
+tmux under the ISC license, libevent under a BSD license; XZ Utils under 0BSD (its scripts GPL 2 or later), Zstandard under a BSD license; the texts are in `/usr/share/doc/<package>/`.

@@ -451,7 +451,54 @@ def mtr(t):
         check("mtr: report of 127.0.0.1", status == 0 and "127.0.0.1" in out and "0.00%" in out, out + err)
 
 
-NEW = (bc, whois, diffutils, findutils, tcpdump, mtr)
+def xz(t):
+    x = tool("xz")
+    data = b"".join(b"line %d of a file to compress\n" % i for i in range(20000)) + os.urandom(100000)
+    put(t + "/f", data)
+    status, out, err = run([x, "-9", "--memlimit-compress=100MiB", "-k", "f"], t)
+    check("xz -9 within a memory limit", status == 0 and len(get(t + "/f.xz")) < len(data) // 2, out + err)
+    check("xz -t", run([x, "-t", "f.xz"], t)[0] == 0)
+    os.remove(t + "/f")
+    status, out, err = run([tool("xz", "unxz"), "-k", "f.xz"], t)
+    check("unxz: same data", status == 0 and get(t + "/f") == data, out + err)
+    for name in ("xzcat", "xzdec"):
+        p = subprocess.run([tool("xz", name), "f.xz"], cwd=t, env=ENV, capture_output=True, timeout=50)
+        check(name, p.returncode == 0 and p.stdout == data, p.stderr)
+    status, out, err = run([x, "--format=lzma", "-k", "f"], t)
+    check("xz --format=lzma", status == 0 and os.path.isfile(t + "/f.lzma"), out + err)
+    p = subprocess.run([tool("xz", "xzcat"), "f.lzma"], cwd=t, env=ENV, capture_output=True, timeout=50)
+    check("xzcat reads .lzma", p.returncode == 0 and p.stdout == data, p.stderr)
+    check("no lz* names", not [n for n in os.listdir(os.path.dirname(x)) if "lz" in n and not n.startswith("xz")])
+    put(t + "/bad.xz", get(t + "/f.xz")[:-20])
+    check("xz -t refuses a truncated file", run([x, "-t", "bad.xz"], t)[0] == 1)
+    env = dict(ENV, PATH=os.path.dirname(x) + os.pathsep + ENV["PATH"])
+    status, out, err = run([tool("xz", "xzgrep"), "-c", "line 7 ", "f.xz"], t, env=env)
+    check("xzgrep", status == 0 and out == "1\n", out + err)
+    check("xzdiff: same content", run([tool("xz", "xzdiff"), "f.xz", "f.lzma"], t, env=env)[0] == 0)
+
+
+def zstd(t):
+    z = tool("zstd")
+    data = b"".join(b"line %d of a file to compress\n" % i for i in range(20000)) + os.urandom(100000)
+    put(t + "/f", data)
+    status, out, err = run([z, "-19", "-q", "f"], t)
+    check("zstd -19", status == 0 and len(get(t + "/f.zst")) < len(data) // 2, out + err)
+    check("zstd -t", run([z, "-t", "-q", "f.zst"], t)[0] == 0)
+    os.remove(t + "/f")
+    for name in ("unzstd", "zstdcat", "zstdmt"):
+        path = os.path.join(t, name)        # the names are links made by the package
+        os.symlink(z, path)
+    status, out, err = run([t + "/unzstd", "-q", "f.zst"], t)
+    check("unzstd: same data", status == 0 and get(t + "/f") == data, out + err)
+    p = subprocess.run([t + "/zstdcat", "f.zst"], cwd=t, env=ENV, capture_output=True, timeout=50)
+    check("zstdcat", p.returncode == 0 and p.stdout == data, p.stderr)
+    status, out, err = run([t + "/zstdmt", "-q", "-f", "-o", "mt.zst", "f"], t)
+    check("zstdmt", status == 0 and run([z, "-t", "-q", "mt.zst"], t)[0] == 0, out + err)
+    put(t + "/bad.zst", get(t + "/f.zst")[:-20])
+    check("zstd -t refuses a truncated file", run([z, "-t", "-q", "bad.zst"], t)[0] != 0)
+
+
+NEW = (bc, whois, diffutils, findutils, tcpdump, mtr, xz, zstd)
 
 
 def main():

@@ -32,10 +32,16 @@ OLD = {
 }
 t.PRESENT = (("dpkg", "1.16"), ("firmware", "6.1.6"), ("ncurses", "5.7-15"), ("readline", "6.0-8"),
              ("sqlite3-lib", "3.5.9-2"), ("bash", "4.0"), ("sed", "4.5"), ("openssl", "0.9.8zg-13"), ("libssl3", "3.5.10-1"))
+# not replaced: installed beside xz, which must not take its names
+t.OTHERS["lzma"] = (SAURIK % "lzma_4.32.7-5", "eeb6f7a7859d3f5233bc422d01a54fbdde48490be438131ccbd14df4f24998e8")
 # packages of this repository that the new version of another one needs
 NEEDS = {"tcpdump": ["libpcap"]}
 for name, (deb, sha256) in OLD.items():
     t.OTHERS[name] = (SAURIK % deb, sha256)
+
+
+# packages without one of saurik to upgrade from
+NEW = ("xz", "zstd")
 
 
 def version(deb):
@@ -66,6 +72,31 @@ def upgrade(tmp, name):
     d.audit()
 
 
+def install(tmp, name):
+    d = t.Device(name, tmp)
+    new = t.new(name)
+    d.run("install", "--force-depends", "-i", new)
+    d.check("version", d.version(name) == version(new))
+    d.run("remove", "-r", name)
+    d.run("purge", "-P", name)
+    left = [k for k in d_files(d) if not k.startswith(("var/", "dpkg.log", "private/etc/profile.d/.")) and k != "etc"]
+    d.check("nothing left", not left, str(left[:20]))
+    d.audit()
+
+
+def beside_lzma(tmp):
+    """The lzma package of saurik is on every device: its files stay its own."""
+    d = t.Device("xz beside lzma", tmp)
+    d.run("install lzma of saurik", "--force-depends", "-i", t.old("lzma"))
+    before = d.snapshot("lzma")
+    d.run("install xz beside it", "--force-depends", "-i", t.new("xz"))
+    d.check("lzma untouched", d.snapshot("lzma") == before)
+    d.run("remove xz", "-r", "xz")
+    d.run("purge xz", "-P", "xz")
+    d.check("lzma still untouched", d.snapshot("lzma") == before)
+    d.audit()
+
+
 def d_files(d):
     for folder, _, files in os.walk(d.root):
         for f in files:
@@ -84,15 +115,20 @@ def edited(tmp, name, conffile):
 
 
 def main():
-    names = sys.argv[1:] or list(OLD)    # packages to try, default all
+    names = sys.argv[1:] or list(OLD) + list(NEW)    # packages to try, default all
     for name in names:
-        t.old(name)
+        if name in OLD:
+            t.old(name)
+    if "xz" in names:
+        t.old("lzma")
     tmp = tempfile.mkdtemp(prefix="dpkgcli-", dir=os.environ.get("TEST_TMP"))
     try:
         with concurrent.futures.ThreadPoolExecutor(4) as pool:
-            jobs = [pool.submit(upgrade, tmp, n) for n in names]
+            jobs = [pool.submit(upgrade if n in OLD else install, tmp, n) for n in names]
             jobs += [pool.submit(edited, tmp, n, f) for n, f in (("nano", "etc/nanorc"), ("screen", "etc/screenrc"))
                      if n in names]
+            if "xz" in names:
+                jobs.append(pool.submit(beside_lzma, tmp))
             for job in jobs:
                 job.result()
     finally:
