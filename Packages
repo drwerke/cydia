@@ -312,7 +312,7 @@ Description: terminal emulator for jailbroken iOS 6
 
 Package: io.github.drwerke.vncview
 Name: VNCview
-Version: 0.2.0
+Version: 0.3.0
 Architecture: iphoneos-arm
 Depends: firmware (>= 6.0), firmware (<< 11.0)
 Section: Networking
@@ -321,11 +321,11 @@ Installed-Size: 554
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Author: drwerke
 Homepage: https://github.com/drwerke/VNCview
-Filename: debs/io.github.drwerke.vncview_0.2.0_iphoneos-arm.deb
-Size: 243040
-MD5sum: e341e4c216696142d8cca7de1a12c146
-SHA1: 730b821f3f6f32dbd876ce7a57ca38b8045df93e
-SHA256: 67b2634dfa32c98a78ad1b9c05e21e73eccd3cad2bdda32084a65fd4c82d56bb
+Filename: debs/io.github.drwerke.vncview_0.3.0_iphoneos-arm.deb
+Size: 243030
+MD5sum: 0127940f5842ad573176126fe450474d
+SHA1: b14af63d39cd4f07ed6e565557aee352b0bc838b
+SHA256: 783efa44a8f2d86ce4add141add8a20587c7f7aa8900eb1ad59cb60185259f6d
 Depiction: https://drwerke.github.io/cydia/depictions/io.github.drwerke.vncview.html
 Description: VNC client for jailbroken iOS 6
  View and control computers and iOS devices from an iPhone or iPad. Made to work
