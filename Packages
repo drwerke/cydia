@@ -291,7 +291,7 @@ Description: VNC server for iOS 6 with a page in Settings
 
 Package: io.github.drwerke.openterminal
 Name: OpenTerminal
-Version: 0.1.1
+Version: 0.1.2
 Architecture: iphoneos-arm
 Depends: firmware (>= 6.0), firmware (<< 11.0), ncurses, bash
 Section: Terminal_Support
@@ -300,11 +300,11 @@ Installed-Size: 648
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Author: drwerke
 Homepage: https://github.com/drwerke/openterminal
-Filename: debs/io.github.drwerke.openterminal_0.1.1_iphoneos-arm.deb
-Size: 362102
-MD5sum: e2a60d81cd1919c448b9177d2ae0e07f
-SHA1: 94411a0d8db2933126bd5506fddde3be2ebf53e2
-SHA256: 015ee2ccef48b7ab198c2d5d9a3beeae9eeb0fcb9207bf62f042a8479d368dd6
+Filename: debs/io.github.drwerke.openterminal_0.1.2_iphoneos-arm.deb
+Size: 362082
+MD5sum: fcc1990c978ddb5049f6edab9017e362
+SHA1: 5715e0d8068ba7fed412c7c5085c887aafa73f65
+SHA256: 8bfdef65b7fe0a75c412dc5fbe61ae4cff2534b6c0fb1eb43d6e54145d7eb69e
 Depiction: https://drwerke.github.io/cydia/depictions/io.github.drwerke.openterminal.html
 Description: terminal emulator for jailbroken iOS 6
  Tabs, extra key bar, scrollback, copy and paste, color themes. Runs your shell

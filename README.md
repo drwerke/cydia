@@ -39,7 +39,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `locale-utf8` | 17.0.0-1 | UTF-8 locale files for command line programs (new) |
 | `python3` | 3.15.3-1 | CPython, beside the `python` 2.5.1 of saurik |
 | `fastfetch` | 2.73.1-1 | System information in the terminal, from the [iOS 6 fork](https://github.com/drwerke/fastfetch) |
-| `io.github.drwerke.openterminal` | 0.1.1 | [OpenTerminal](https://github.com/drwerke/openterminal), terminal emulator (early version: the interface has not been tried by hand yet) |
+| `io.github.drwerke.openterminal` | 0.1.2 | [OpenTerminal](https://github.com/drwerke/openterminal), terminal emulator (early version: the interface has not been tried by hand yet) |
 | `io.github.drwerke.ivnc` | 0.1.2 | [iVNC](https://github.com/drwerke/ivnc), VNC server with a page in Settings (early version, needs `preferenceloader`) |
 | `io.github.drwerke.vncview` | 0.2.0 | [VNCview](https://github.com/drwerke/VNCview), VNC client, pairs with iVNC (early version: install and launch tried on an iPhone 3GS and an iPad 4) |
 | `openssl` | 3.5.10-1 | The `openssl` 3.5 command and headers, using `libssl3` |
