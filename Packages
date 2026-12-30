@@ -273,18 +273,18 @@ Description: htop 3.5.3 process viewer for iOS 6 (32-bit)
 
 Package: io.github.drwerke.ivnc
 Name: iVNC
-Version: 0.1.2
+Version: 0.1.3
 Architecture: iphoneos-arm
 Section: Networking
 Depends: firmware (>= 6.0), firmware (<< 7.0), preferenceloader
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Author: drwerke
 Installed-Size: 532
-Filename: debs/io.github.drwerke.ivnc_0.1.2_iphoneos-arm.deb
-Size: 208760
-MD5sum: 5fcb34d43ea9c41d66f2425b2efd9819
-SHA1: ffa46ccc6fc7ce6c5e329287153eafd29f648fb8
-SHA256: b5ffebaeac141e41d9ddd11f80afd299af0787fc363699d0a0c4bdf3af5e2ce7
+Filename: debs/io.github.drwerke.ivnc_0.1.3_iphoneos-arm.deb
+Size: 210282
+MD5sum: 43fe3391dcfb465564bd0bf7077b8151
+SHA1: fe6e9e8fb9908ba27e8417e041abecddad40400a
+SHA256: ee22df4c80f80f283368c333fb58c909417bc34dd038a0ad3d0f856c67998f3a
 Depiction: https://drwerke.github.io/cydia/depictions/io.github.drwerke.ivnc.html
 Description: VNC server for iOS 6 with a page in Settings
  See and control the device from a VNC viewer. Provided as-is, without warranty.
