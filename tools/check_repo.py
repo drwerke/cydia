@@ -93,6 +93,10 @@ EXPECTED["io.github.drwerke.ivnc"] = ["usr/libexec/ivncd", "Library/LaunchDaemon
     "Library/PreferenceLoader/Preferences/iVNC.plist"] + [PANEL + n for n in (
     "iVNC", "Info.plist", "icon.png", "LICENSE.txt", "THIRD_PARTY.txt", "it.lproj/Localizable.strings")]
 
+# built in its own repository: https://github.com/drwerke/VNCview
+EXPECTED["io.github.drwerke.vncview"] = ["Applications/VNCview.app/" + n for n in (
+    "VNCview", "Info.plist", "Icon.png", "Icon@2x.png", "LICENSE")]
+
 # built in its own repository: https://github.com/drwerke/fastfetch
 EXPECTED["fastfetch"] = ["usr/bin/fastfetch", "usr/share/fastfetch/presets/neofetch.jsonc", "usr/share/doc/fastfetch/LICENSE",
                          "usr/share/doc/fastfetch/README.md"]
