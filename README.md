@@ -44,7 +44,7 @@ Source address: `https://drwerke.github.io/cydia/` (set in `repo.conf`, the only
 | `io.github.drwerke.vncview` | 0.2.0 | [VNCview](https://github.com/drwerke/VNCview), VNC client, pairs with iVNC (early version: install and launch tried on an iPhone 3GS and an iPad 4) |
 | `openssl` | 3.5.10-1 | The `openssl` 3.5 command and headers, using `libssl3` |
 | `libssl0.9.8` | 0.9.8zg-14 | The 0.9.8 libraries of saurik, unchanged |
-| `openssh` | 10.6p2-1 | OpenSSH server and client, using `libssl3`; read [openssh](#openssh) before installing |
+| `openssh` | 10.6p2-2 | OpenSSH server and client, using `libssl3`; read [openssh](#openssh) before installing |
 | `bc` | 1.08.2-1 | GNU bc and dc |
 | `whois` | 5.6.6-1 | whois client |
 | `diffutils` | 3.12-1 | GNU diff, diff3, sdiff, cmp |
@@ -313,7 +313,7 @@ Upgraded from 6.7p1-13 with Cydia on an iPhone 3GS with iOS 6.1.6: logins with a
   `/etc/ssh/sshd_config` shows how to turn these off.
 - No PAM (passwords are checked as before), no sandbox, no DSA keys, no protocol 1. Privilege separation user: `sshd`,
   otherwise `_sshd`, otherwise `nobody`.
-- Try it without installing: `sh tests/device/openssh.sh openssh_10.6p2-1_iphoneos-arm.deb` (add `password` to try a
+- Try it without installing: `sh tests/device/openssh.sh openssh_10.6p2-2_iphoneos-arm.deb` (add `password` to try a
   password login), as root with `libssl3` installed.
 - Back to the old server: `cp -p /usr/libexec/openssh-6.7/sshd /usr/sbin/sshd`. Back to the whole old package: from
   Cydia on the device, not through SSH (its install script reloads the service), after copying `sshd_config`.

@@ -36,7 +36,9 @@ selftest() {
     # one real login on 127.0.0.1, with temporary keys and a temporary configuration
     "$B/test-ssh-keygen" -q -t ed25519 -N "" -f "$W/host" < /dev/null || die "the new ssh-keygen does not run"
     "$B/test-ssh-keygen" -q -t ed25519 -N "" -f "$W/user" < /dev/null || die "the new ssh-keygen does not run"
-    me=$(id -un)
+    # not every device has id (coreutils); dpkg runs this script as root
+    me=$(id -un 2> /dev/null) || me=
+    [ -n "$me" ] || me=root
     for port in 22722 23822 24922; do
         { echo "ListenAddress 127.0.0.1"; echo "Port $port"; echo "HostKey $W/host"; echo "PidFile none"
           echo "AuthorizedKeysFile $W/user.pub"; echo "StrictModes no"; echo "PasswordAuthentication no"

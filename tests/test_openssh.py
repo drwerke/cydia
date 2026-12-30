@@ -57,7 +57,41 @@ def keygen(path, kind, *extra):
         sys.exit(err)
 
 
+def preinst_without_id():
+    """preinst on a device with no id command (iPad 4, iOS 6.1.3): it must log in as root. Stub programs, no build."""
+    d = tempfile.mkdtemp(prefix="ssh-noid-", dir=os.environ.get("TEST_TMP"))
+    try:
+        tools, root, control = d + "/bin", d + "/root", d + "/control"
+        for path in (tools, root + "/etc/ssh", root + "/usr/sbin", control):
+            os.makedirs(path)
+        for name in ("chmod", "cp", "cat", "mkdir", "rm", "sleep"):
+            os.symlink(shutil.which(name), tools + "/" + name)
+        with open(root + "/usr/sbin/sshd", "w") as f:
+            f.write("old sshd")
+        stubs = {
+            "ssh-keygen": 'while [ $# -gt 1 ]; do shift; done; echo key > "$1"; echo key > "$1.pub"',
+            "sshd": "exec sleep 20",
+            "ssh": 'case " $* " in *" root@127.0.0.1 "*) echo openssh-selftest-ok ;; *) exit 255 ;; esac',
+            "sshd-session": "exit 0",
+            "sshd-auth": "exit 0",
+        }
+        for name, body in stubs.items():
+            with open(control + "/test-" + name, "w") as f:
+                f.write("#!/bin/sh\n%s\n" % body)
+        shutil.copy(os.path.join(ROOT, "packaging/openssh/preinst"), control)
+        rc, out, err = run("/bin/sh", control + "/preinst", "upgrade", "6.7p1-13",
+                           env={"PATH": tools, "DPKG_ROOT": root, "OPENSSH_SELFTEST_BIN": control})
+        check("preinst without id", rc == 0 and "test login ok" in out, out + err)
+    finally:
+        shutil.rmtree(d)
+
+
 def main():
+    preinst_without_id()
+    if not os.path.exists(b("sshd")):
+        print("skip  everything else: no host build (tools/build_openssh.sh host)")
+        print("%d failures" % len(failures))
+        sys.exit(1 if failures else 0)
     d = tempfile.mkdtemp(prefix="ssh-", dir=os.environ.get("TEST_TMP"))
     server = None
     try:

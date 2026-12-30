@@ -588,7 +588,7 @@ Description: Text editor for iOS 6 (32-bit)
 
 Package: openssh
 Name: OpenSSH
-Version: 10.6p2-1
+Version: 10.6p2-2
 Architecture: iphoneos-arm
 Pre-Depends: dpkg (>= 1.14.25-8), libssl3 (>= 3.5.10-1)
 Depends: libssl3 (>= 3.5.10-1), firmware (>= 6.0), firmware (<< 11.0)
@@ -597,11 +597,11 @@ Priority: important
 Installed-Size: 4676
 Maintainer: drwerke <370680006+drwerke@users.noreply.github.com>
 Homepage: https://www.openssh.com/portable.html
-Filename: debs/openssh_10.6p2-1_iphoneos-arm.deb
-Size: 3103180
-MD5sum: 7b0c81293be6ae8fed1ca4b843e05f9d
-SHA1: 4cf1f5f8b695c5e009af05efac94d1f7feeca65d
-SHA256: 30a2d590387783baf67d6d83793b128da9a8c41dbf575695c264adff7774ab1b
+Filename: debs/openssh_10.6p2-2_iphoneos-arm.deb
+Size: 3103232
+MD5sum: a769214438676d7b66f8cbb0c48c5b4f
+SHA1: d497e1545c89c1eae8dada25c0625017dd2be48d
+SHA256: ed7894ba02e25d35fcad2ca421d302082a85e8677799c36a75c3b06b827a98f5
 Depiction: https://drwerke.github.io/cydia/depictions/openssh.html
 Description: OpenSSH 10.6 for iOS 6 (32-bit)
  Update of the openssh package: ssh server and client, scp, sftp. Compiled for
