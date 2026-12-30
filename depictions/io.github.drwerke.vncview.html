@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VNCview 0.3.0</title>
+<title>VNCview 0.4.0</title>
 <style>
 body{font-family:Helvetica,Arial,sans-serif;margin:0 auto;max-width:36em;padding:12px;line-height:1.4;color:#222;background:#fff}
 h1{font-size:1.4em}h2{font-size:1.1em}code{font-family:Courier,monospace;word-wrap:break-word}
 </style>
 </head>
 <body>
-<h1>VNCview 0.3.0</h1>
+<h1>VNCview 0.4.0</h1>
 <p><b>VNCview</b> is a VNC client for jailbroken iPhone and iPad with iOS 6 (32-bit).</p>
 <ul>
 <li>RFB 3.3, 3.7 and 3.8; Tight (with JPEG), ZRLE, Hextile, Zlib, RRE, CopyRect and Raw encodings</li>
+<li>H.264 video (Open H.264, as iVNC sends it), in hardware with this package where the device allows it (tried on an
+iPad 4), otherwise in software</li>
 <li>VNC password authentication, or none; passwords are kept in the Keychain</li>
 <li>Touch pointer with gestures, trackpad mode, zoom and pan</li>
 <li>Keyboard with Esc, Tab, Ctrl, Alt, Cmd/Super, arrows and function keys; text clipboard</li>
@@ -25,8 +27,8 @@ Use a network you trust, an SSH tunnel or a VPN. The app sends data only to the 
 analytics.</p>
 <h2>Status</h2>
 <p>Early version. An iPhone 3GS running iVNC has been viewed from an iPad 4. This package has been installed on an
-iPhone 3GS and an iPad 4 (version 0.2.0) and the app starts; direct touch and other features have not all been tried on a
-device yet. Use iVNC 0.1.3 or later: with 0.1.2, continuous updates are slower on high-latency Wi-Fi.</p>
+iPhone 3GS and an iPad 4. Version 0.4.0 has shown the 3GS on the iPad 4 with H.264 decoded in hardware (about 9 ms
+per frame); direct touch and other features have not all been tried on a device yet. Use iVNC 0.1.3 or later: with 0.1.2, continuous updates are slower on high-latency Wi-Fi.</p>
 <h2>Limits</h2>
 <ul>
 <li>Servers that require TLS, VeNCrypt or other security types are not supported, nor is Apple Remote Desktop
@@ -35,7 +37,10 @@ authentication (user name and password). For macOS Screen Sharing, set a VNC vie
 not move over.</li>
 </ul>
 <h2>License</h2>
-<p>GPL-3.0-or-later.</p>
+<p>GPL-3.0-or-later. Includes FFmpeg 7.1.6's H.264 decoder (LGPL-2.1-or-later), linked statically; the LGPL text and
+FFmpeg's notice are in the app (COPYING.LGPLv2.1, THIRD_PARTY.md). FFmpeg source: the official 7.1.6 release; build
+script, options and VNCview source: <a href="https://github.com/drwerke/VNCview">github.com/drwerke/VNCview</a>
+(THIRD_PARTY.md, tools/build_ffmpeg.sh).</p>
 <p>Provided as-is, without warranty of any kind. Use at your own risk.</p>
 </body>
 </html>
